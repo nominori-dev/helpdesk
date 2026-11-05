@@ -1,0 +1,35 @@
+package com.nominori.helpdesk.connection.dto
+
+import com.nominori.helpdesk.connection.model.ConnectionType
+
+/** Describes one configuration field; the UI builds forms from these. */
+data class FieldSpec(
+    val name: String,
+    val label: String,
+    val secret: Boolean = false,
+    val required: Boolean = true,
+    val multiline: Boolean = false,
+    val placeholder: String = "",
+    val default: String = "",
+)
+
+data class ActionResult(val success: Boolean, val message: String, val url: String? = null)
+
+/** Secret values are blanked ([values] never contains them). */
+data class ConnectionDto(
+    val id: Long,
+    val name: String,
+    val type: ConnectionType,
+    val description: String?,
+    val summary: String,
+    val values: Map<String, String>,
+)
+
+data class ConnectionSaveRequest(
+    val id: Long? = null,
+    val name: String,
+    val type: ConnectionType,
+    val description: String? = null,
+    /** A blank secret keeps the stored one. */
+    val values: Map<String, String> = emptyMap(),
+)

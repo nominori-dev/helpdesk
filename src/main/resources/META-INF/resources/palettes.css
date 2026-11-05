@@ -1,0 +1,144 @@
+/*
+ * Helpdesk theme: YouTrack-inspired light/dark surfaces, brand gradient and accent palettes.
+ * Everything uses light-dark(), so it follows the active color-scheme. The accent palette is chosen by the
+ * data-palette attribute on <html> (set from the user's profile); the default accent is YouTrack blue.
+ */
+
+:root {
+  --hd-grad: linear-gradient(135deg, #7c4dff 0%, #e0359a 55%, #ff8a00 100%);
+  --hd-grad-soft: linear-gradient(135deg, color-mix(in srgb, #7c4dff 14%, transparent), color-mix(in srgb, #e0359a 10%, transparent) 55%, color-mix(in srgb, #ff8a00 12%, transparent));
+  --hd-nav-bg: light-dark(#1b1b1f, #121316);
+
+  --lumo-base-color: light-dark(#ffffff, #1b1c1f);
+  --lumo-body-text-color: light-dark(#1d2125, #e6e8ec);
+  --lumo-header-text-color: light-dark(#10141a, #f5f6f8);
+  --lumo-secondary-text-color: light-dark(#5c6670, #9aa3ae);
+  --lumo-contrast-5pct: light-dark(#f4f6f9, #25272b);
+  --lumo-contrast-10pct: light-dark(#e9edf2, #2f3237);
+  --lumo-contrast-20pct: light-dark(#d7dde5, #3c4047);
+
+  --lumo-primary-color: light-dark(#1a6dff, #4c9aff);
+  --lumo-primary-text-color: light-dark(#1259d6, #7db6ff);
+  --lumo-primary-color-50pct: color-mix(in srgb, var(--lumo-primary-color) 55%, transparent);
+  --lumo-primary-color-10pct: color-mix(in srgb, var(--lumo-primary-color) 13%, transparent);
+  --lumo-primary-contrast-color: #fff;
+
+  --lumo-border-radius-m: 6px;
+  --lumo-border-radius-l: 10px;
+}
+
+body { background: var(--lumo-base-color); }
+
+/* ---- App shell: dark navbar like YouTrack, gradient hairline, tinted drawer ---- */
+vaadin-app-layout::part(navbar) {
+  background: var(--hd-nav-bg);
+  color: #fff;
+  border-bottom: 3px solid transparent;
+  border-image: var(--hd-grad) 1;
+}
+vaadin-app-layout::part(drawer) { background: var(--lumo-contrast-5pct); border-inline-end: 1px solid var(--lumo-contrast-10pct); }
+.hd-header { color: #fff; }
+.hd-header vaadin-button, .hd-header vaadin-drawer-toggle { color: #fff; }
+.hd-header vaadin-button:hover, .hd-header vaadin-drawer-toggle:hover { background: rgb(255 255 255 / 0.12); }
+.hd-logo {
+  display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px;
+  border-radius: 9px; background: var(--hd-grad); color: #fff; box-shadow: 0 2px 8px rgb(224 53 154 / 0.45);
+}
+.hd-brand { color: #fff; font-weight: 700; letter-spacing: 0.01em; font-size: var(--lumo-font-size-l); margin: 0; }
+.hd-user { opacity: 0.85; font-size: var(--lumo-font-size-s); }
+
+vaadin-side-nav-item::part(item) { border-radius: var(--lumo-border-radius-m); font-weight: 500; }
+vaadin-side-nav-item[current]::part(item) {
+  background: var(--hd-grad-soft);
+  box-shadow: inset 3px 0 0 #e0359a;
+  color: var(--lumo-header-text-color);
+}
+
+/* ---- Buttons ---- */
+vaadin-button[theme~="primary"]:not([theme~="error"]) {
+  background-image: linear-gradient(135deg, var(--lumo-primary-color), color-mix(in srgb, var(--lumo-primary-color) 65%, #7c4dff));
+  border: 0;
+}
+vaadin-button[theme~="primary"]:not([theme~="error"]):hover { filter: brightness(1.08); }
+
+/* ---- Badges: pill shaped, bolder, with colour ---- */
+[theme~="badge"] { border-radius: 999px; font-weight: 600; letter-spacing: 0.02em; padding-inline: 0.7em; }
+[theme~="badge"][theme~="success"] { --lumo-success-color: light-dark(#1b8a4b, #3ecf8e); }
+.hd-sev-critical { box-shadow: inset 4px 0 0 #e5384f; }
+.hd-sev-high     { box-shadow: inset 4px 0 0 #ff8a00; }
+.hd-sev-medium   { box-shadow: inset 4px 0 0 #1a6dff; }
+.hd-sev-low      { box-shadow: inset 4px 0 0 #8c96a3; }
+
+/* ---- Kanban ---- */
+.hd-col { border-top: 3px solid var(--hd-col, var(--lumo-contrast-20pct)); }
+.hd-card { transition: transform .12s ease, box-shadow .12s ease; border: 1px solid var(--lumo-contrast-10pct); }
+.hd-card:hover { transform: translateY(-1px); box-shadow: var(--lumo-box-shadow-s) !important; }
+.hd-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--hd-col); display: inline-block; }
+
+/* ---- Grid ---- */
+vaadin-grid { border-radius: var(--lumo-border-radius-l); border-color: var(--lumo-contrast-10pct); }
+vaadin-grid::part(header-cell) { background: var(--lumo-contrast-5pct); font-weight: 600; }
+
+/* ---- Login ---- */
+.hd-login {
+  background:
+    radial-gradient(900px 500px at 15% 10%, color-mix(in srgb, #7c4dff 45%, transparent), transparent 60%),
+    radial-gradient(800px 500px at 90% 90%, color-mix(in srgb, #ff8a00 35%, transparent), transparent 60%),
+    radial-gradient(700px 500px at 85% 15%, color-mix(in srgb, #e0359a 40%, transparent), transparent 60%),
+    light-dark(#f4f1fb, #101114);
+}
+.hd-login vaadin-login-form { border-radius: 16px; overflow: hidden; box-shadow: var(--lumo-box-shadow-xl); }
+
+/* ---- Accent color palettes (override the YouTrack blue default) ---- */
+
+:root:root[data-palette="ocean"] {
+  --lumo-primary-color: light-dark(#00838f, #00a3b4);
+  --lumo-primary-text-color: light-dark(#006c77, #6fdbe8);
+  --lumo-primary-color-50pct: color-mix(in srgb, var(--lumo-primary-color) 60%, transparent);
+  --lumo-primary-color-10pct: color-mix(in srgb, var(--lumo-primary-color) 13%, transparent);
+  --lumo-primary-contrast-color: #fff;
+}
+
+:root:root[data-palette="forest"] {
+  --lumo-primary-color: light-dark(#2e7d32, #3a9a40);
+  --lumo-primary-text-color: light-dark(#1f6023, #8fd694);
+  --lumo-primary-color-50pct: color-mix(in srgb, var(--lumo-primary-color) 60%, transparent);
+  --lumo-primary-color-10pct: color-mix(in srgb, var(--lumo-primary-color) 13%, transparent);
+  --lumo-primary-contrast-color: #fff;
+}
+
+:root:root[data-palette="sunset"] {
+  --lumo-primary-color: light-dark(#d84315, #e8590c);
+  --lumo-primary-text-color: light-dark(#b23610, #ffab91);
+  --lumo-primary-color-50pct: color-mix(in srgb, var(--lumo-primary-color) 60%, transparent);
+  --lumo-primary-color-10pct: color-mix(in srgb, var(--lumo-primary-color) 13%, transparent);
+  --lumo-primary-contrast-color: #fff;
+}
+
+:root:root[data-palette="rose"] {
+  --lumo-primary-color: light-dark(#c2185b, #d81b60);
+  --lumo-primary-text-color: light-dark(#a0124a, #f48fb1);
+  --lumo-primary-color-50pct: color-mix(in srgb, var(--lumo-primary-color) 60%, transparent);
+  --lumo-primary-color-10pct: color-mix(in srgb, var(--lumo-primary-color) 13%, transparent);
+  --lumo-primary-contrast-color: #fff;
+}
+
+:root:root[data-palette="purple"] {
+  --lumo-primary-color: light-dark(#6a1b9a, #8e3bc4);
+  --lumo-primary-text-color: light-dark(#561580, #d1a3f0);
+  --lumo-primary-color-50pct: color-mix(in srgb, var(--lumo-primary-color) 60%, transparent);
+  --lumo-primary-color-10pct: color-mix(in srgb, var(--lumo-primary-color) 13%, transparent);
+  --lumo-primary-contrast-color: #fff;
+}
+
+:root:root[data-palette="slate"] {
+  --lumo-primary-color: light-dark(#455a64, #607d8b);
+  --lumo-primary-text-color: light-dark(#37474f, #b0bec5);
+  --lumo-primary-color-50pct: color-mix(in srgb, var(--lumo-primary-color) 60%, transparent);
+  --lumo-primary-color-10pct: color-mix(in srgb, var(--lumo-primary-color) 13%, transparent);
+  --lumo-primary-contrast-color: #fff;
+}
+
+/* ---- Dialogs ---- */
+vaadin-dialog-overlay::part(footer), vaadin-confirm-dialog-overlay::part(footer) { background: var(--lumo-contrast-5pct); }
+vaadin-dialog-overlay::part(overlay), vaadin-confirm-dialog-overlay::part(overlay) { border: 1px solid var(--lumo-contrast-10pct); }

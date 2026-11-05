@@ -1,5 +1,12 @@
 package com.nominori.helpdesk.ui
 
+import com.nominori.helpdesk.connection.ui.ConnectionsView
+import com.nominori.helpdesk.pipeline.ui.PipelineEditorView
+import com.nominori.helpdesk.project.ui.ProjectsView
+import com.nominori.helpdesk.report.ui.KanbanView
+import com.nominori.helpdesk.report.ui.ReportsView
+import com.nominori.helpdesk.security.ui.ProfileView
+import com.nominori.helpdesk.security.ui.UsersView
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -13,12 +20,9 @@ import kotlin.test.assertNotNull
 class UiSmokeTests(@Autowired val ctx: ApplicationContext) {
     @Test
     fun `views construct`() {
-        listOf(ReportsView::class.java, ProjectsView::class.java, UsersView::class.java, ProfileView::class.java)
-            .forEach { assertNotNull(ctx.autowireCapableBeanFactory.createBean(it), it.simpleName) }
-    }
-
-    @Test
-    fun `pipeline editor constructs`() {
-        assertNotNull(ctx.autowireCapableBeanFactory.createBean(PipelineEditorView::class.java))
+        listOf(
+            ReportsView::class.java, KanbanView::class.java, ProjectsView::class.java, UsersView::class.java,
+            ProfileView::class.java, ConnectionsView::class.java, PipelineEditorView::class.java,
+        ).forEach { assertNotNull(ctx.autowireCapableBeanFactory.createBean(it), it.simpleName) }
     }
 }

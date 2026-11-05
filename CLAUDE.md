@@ -9,7 +9,12 @@ Stack: Kotlin 2.3, Spring Boot 4.1, Vaadin 25 (Flow, Kotlin), JPA, Gradle KTS, J
 - Build: `./gradlew build -x test`
 
 ## Layout (src/main/kotlin/com/nominori/helpdesk)
-report/ project/ summary/ pipeline/ security/ ui/ — one package per feature; UI only calls services, never repositories.
+report/ project/ connection/ summary/ pipeline/ security/ ui/(shared shell, theme) — one package per feature slice.
+Each slice is layered: `ui/` (Vaadin views) → `dto/` → `service/` (interface + `*Impl`) → `repository/` → `model/` (entities).
+UI only calls service interfaces and only sees DTOs (enums are fine), never repositories or entities.
+Slices avoid cycles via events (`ProjectDeletingEvent`, `ReportDeletingEvent`, `ConnectionDeletingEvent`).
+Credentials live in `connection/` (encrypted); pipeline steps reference a connection by id.
+Themes: `ui/AppShell` (Lumo + `META-INF/resources/palettes.css`), per-user scheme/palette in `security` prefs.
 
 ## Conventions
 - Constructor injection, no field `@Autowired`. allOpen is configured for JPA entities; use `val` ids with defaults.
