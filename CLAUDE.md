@@ -1,0 +1,34 @@
+# Helpdesk
+
+Bug-report collector: POST /api/v1/reports -> route by project -> run pipeline (GitHub/GitLab/custom HTTP).
+Stack: Kotlin 2.3, Spring Boot 4.1, Vaadin 25 (Flow, Kotlin), JPA, Gradle KTS, JDK 21. DB: H2 (dev), MySQL (prod).
+
+## Commands
+- Run (dev): `./gradlew bootRun --args='--spring.profiles.active=dev'`
+- Test all: `./gradlew test`   Single: `./gradlew test --tests '*AnonymizerTest'`
+- Build: `./gradlew build -x test`
+
+## Layout (src/main/kotlin/com/nominori/helpdesk)
+report/ project/ summary/ pipeline/ security/ ui/ — one package per feature; UI only calls services, never repositories.
+
+## Conventions
+- Constructor injection, no field `@Autowired`. allOpen is configured for JPA entities; use `val` ids with defaults.
+- DTOs separate from entities. Validate input with Jakarta Validation at the controller.
+- New pipeline action = implement `ActionHandler` + register by type; no changes to PipelineRunner.
+- Never log secrets, API keys, tokens, or raw report bodies. Secrets encrypted at rest.
+- DB schema changes only via Flyway migrations in `db/migration`.
+- Tests: add/adjust a test with every behaviour change; mock external HTTP, never call real GitHub/GitLab.
+
+## Git
+- Commit messages follow Conventional Commits: `type(scope): imperative summary` (≤72 chars), e.g. `feat(pipeline): add GitLab action`.
+  Types: feat, fix, refactor, perf, test, docs, build, ci, chore. Scope = package (report, project, pipeline, summary, security, ui).
+- Body (optional) explains why, wrapped at 100 cols. Breaking change: `!` after type/scope + `BREAKING CHANGE:` footer.
+- One logical change per commit; never commit secrets, `data/`, or generated Vaadin bundles.
+
+## Working rules (token economy)
+- Read only files you need; Grep/Glob before reading; read line ranges for big files.
+- Don't re-read files you just edited. Pipe long output through `head`/`tail`.
+- Prefer `./gradlew test --tests <X>` while iterating; run the full suite once before finishing.
+- Plan first for changes touching >3 files. Keep answers short; no recap of diffs.
+- `/clear` between unrelated tasks, `/compact` at ~60% context. Delegate broad searches to subagents.
+- Ignore: `build/`, `.gradle/`, `node_modules/`, `src/main/bundles/`, `src/main/frontend/generated/`.

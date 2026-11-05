@@ -1,0 +1,7 @@
+spring:
+  datasource:
+    url: ${HELPDESK_DB_URL}
+    username: ${HELPDESK_DB_USER}
+    password: ${HELPDESK_DB_PASSWORD}
+vaadin:
+  productionMode: true

@@ -1,0 +1,24 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: helpdesk
+      MYSQL_USER: helpdesk
+      MYSQL_PASSWORD: ${HELPDESK_DB_PASSWORD:?set in .env}
+      MYSQL_ROOT_PASSWORD: ${HELPDESK_DB_ROOT_PASSWORD:?set in .env}
+    volumes:
+      - dbdata:/var/lib/mysql
+  app:
+    build: .
+    depends_on: [mysql]
+    ports: ["8080:8080"]
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      HELPDESK_DB_URL: jdbc:mysql://mysql:3306/helpdesk
+      HELPDESK_DB_USER: helpdesk
+      HELPDESK_DB_PASSWORD: ${HELPDESK_DB_PASSWORD}
+      HELPDESK_SECRET_KEY: ${HELPDESK_SECRET_KEY:?set in .env}
+      HELPDESK_ADMIN_USER: ${HELPDESK_ADMIN_USER:-admin}
+      HELPDESK_ADMIN_PASSWORD: ${HELPDESK_ADMIN_PASSWORD:?set in .env}
+volumes:
+  dbdata:

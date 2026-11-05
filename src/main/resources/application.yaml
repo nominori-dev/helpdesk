@@ -1,0 +1,23 @@
+vaadin:
+  launch-browser: false
+spring:
+  application:
+    name: helpdesk
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-request-size: 1MB
+server:
+  tomcat:
+    max-swallow-size: 1MB
+helpdesk:
+  default-project-name: Default
+  secret-key: ${HELPDESK_SECRET_KEY:}
+  bootstrap-admin:
+    username: ${HELPDESK_ADMIN_USER:}
+    password: ${HELPDESK_ADMIN_PASSWORD:}
