@@ -53,3 +53,7 @@ Decisions applied: [ADR-0001](adr/0001-split-public-and-internal-api.md),
 - Every Vaadin screen has the internal endpoints it needs, documented in the `internal` OpenAPI group.
 - A pipeline interrupted by a restart completes after startup without duplicate external issues.
 - Tests cover each new endpoint and the retry/idempotency behaviour; external HTTP is mocked.
+
+## Next
+
+Continued in [milestone 2 — admin frontend](milestone-2-admin-frontend.md).
