@@ -5,6 +5,8 @@ Versions are `YYYY.M.N`: release year, month, and the number of the release with
 
 ## [Unreleased]
 
+## [2026.12.1] - 2026-12-11
+
 First release of the API-only backend with the separate admin frontend.
 
 ### Added
