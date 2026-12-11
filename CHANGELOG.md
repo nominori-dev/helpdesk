@@ -1,0 +1,27 @@
+# Changelog
+
+Versions are `YYYY.M.N`: release year, month, and the number of the release within that month
+(see [docs/releasing.md](docs/releasing.md)). Format follows [Keep a Changelog](https://keepachangelog.com/).
+
+## [Unreleased]
+
+First release of the API-only backend with the separate admin frontend.
+
+### Added
+- Admin frontend (`frontend/`): Vite + React + TypeScript, Tailwind/shadcn, Motion; reports list and detail with
+  a live pipeline timeline, kanban board with drag and drop, projects with a drag-to-reorder pipeline editor,
+  connections, users, settings, ⌘K command menu. English, Polish, Ukrainian and Russian.
+- Internal API (`/internal/api/**`, session + CSRF) on its own port for the frontend, with OpenAPI documents and a
+  generated TypeScript client.
+- Durable pipeline runs: stored events survive restarts, retries with backoff for transient failures, no duplicate
+  issues when a run is repeated, live progress over server-sent events.
+- Production Docker setup: backend and frontend images, `compose.yaml` with MySQL on a named volume,
+  backup and restore scripts, health checks.
+- Release version (`VERSION`) in the build, `/actuator/info`, the OpenAPI documents and the frontend user menu.
+
+### Changed
+- Theme and accent colour are stored in the user's `ui_settings` (Flyway V9 moves existing values).
+
+### Removed
+- Vaadin UI. The backend serves only the public and internal APIs; any other path answers 401/403.
+- `PATCH /internal/api/me/preferences` (replaced by `PUT /internal/api/me/ui-settings`).
