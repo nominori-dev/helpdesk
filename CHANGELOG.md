@@ -5,6 +5,8 @@ Versions are `YYYY.M.N`: release year, month, and the number of the release with
 
 ## [Unreleased]
 
+## [2026.12.2] - 2026-12-11
+
 First published release; `2026.12.1` was tagged but never built or published.
 
 ### Fixed
