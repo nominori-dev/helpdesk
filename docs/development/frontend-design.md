@@ -1,6 +1,6 @@
 # Frontend design spec
 
-Stack: [ADR-0005](adr/0005-frontend-stack.md). API: `internal` OpenAPI group (ADR-0001/0002).
+Stack: [ADR-0005](../adr/0005-frontend-stack.md). API: `internal` OpenAPI group (ADR-0001/0002).
 
 ## 1. Principles
 

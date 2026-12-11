@@ -33,7 +33,7 @@ import ukSettings from './locales/uk/settings.json'
 import ukCommon from './locales/uk/common.json'
 import ukReports from './locales/uk/reports.json'
 
-/** Supported UI languages (docs/frontend-design.md §6). `uk` is the ISO code for Ukrainian. */
+/** Supported UI languages (docs/development/frontend-design.md §6). `uk` is the ISO code for Ukrainian. */
 export const LANGUAGES = ['en', 'pl', 'uk', 'ru'] as const
 export type Language = (typeof LANGUAGES)[number]
 export const DEFAULT_LANGUAGE: Language = 'en'

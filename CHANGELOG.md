@@ -1,9 +1,13 @@
 # Changelog
 
 Versions are `YYYY.M.N`: release year, month, and the number of the release within that month
-(see [docs/releasing.md](docs/releasing.md)). Format follows [Keep a Changelog](https://keepachangelog.com/).
+(see [Releasing](https://github.com/nominori-dev/helpdesk/blob/master/docs/development/releasing.md)). Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
+
+### Added
+- Documentation site (VitePress, `docs/`) with a public API reference generated from the OpenAPI document,
+  published to GitHub Pages.
 
 ## [2026.12.2] - 2026-12-11
 

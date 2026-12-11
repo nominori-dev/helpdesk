@@ -6,7 +6,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design tokens (docs/frontend-design.md §2): Vercel/Geist-like monochrome scale.
+ * Design tokens (docs/development/frontend-design.md §2): Vercel/Geist-like monochrome scale.
  * shadcn components read the semantic names below; --brand is the user's accent palette.
  */
 :root {

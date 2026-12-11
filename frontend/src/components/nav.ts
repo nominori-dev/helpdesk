@@ -8,7 +8,7 @@ export interface NavItem {
   adminOnly?: boolean
 }
 
-/** Top-level pages (docs/frontend-design.md §5); admin pages are hidden for USER accounts. */
+/** Top-level pages (docs/development/frontend-design.md §5); admin pages are hidden for USER accounts. */
 export const NAV_ITEMS: NavItem[] = [
   { to: '/reports', labelKey: 'nav.reports', icon: LayoutList },
   { to: '/board', labelKey: 'nav.board', icon: SquareKanban },

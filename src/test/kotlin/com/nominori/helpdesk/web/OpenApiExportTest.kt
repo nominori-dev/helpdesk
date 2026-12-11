@@ -8,6 +8,7 @@ import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequ
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import tools.jackson.databind.json.JsonMapper
+import tools.jackson.databind.node.ObjectNode
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.assertTrue
@@ -15,6 +16,10 @@ import kotlin.test.assertTrue
 /**
  * Writes the OpenAPI documents of both API groups to `build/openapi/` (ADR-0002). The frontend generates its typed
  * client from `build/openapi/internal.json` (`npm run api:generate` in frontend/), so run the backend tests first.
+ *
+ * The public document is also written to `docs/reference/public-api.json`, which is committed: the documentation
+ * site renders it, and its diff shows public API changes in review. That copy drops the release version and server
+ * URL, so it changes only when the API does; CI fails when it is out of date.
  */
 @SpringBootTest(properties = ["springdoc.api-docs.enabled=true"])
 @AutoConfigureMockMvc
@@ -31,6 +36,15 @@ class OpenApiExportTest(@Autowired val mvc: MockMvc) {
             val tree = json.readTree(body)
             assertTrue(tree.path("paths").size() > 0, "OpenAPI group '$group' has no paths: $body")
             Files.writeString(out.resolve("$group.json"), json.writerWithDefaultPrettyPrinter().writeValueAsString(tree))
+            if (group == "public") {
+                val stable = (tree as ObjectNode).deepCopy()
+                stable.remove("servers")
+                (stable.path("info") as? ObjectNode)?.remove("version")
+                Files.writeString(
+                    Path.of("docs/reference/public-api.json"),
+                    json.writerWithDefaultPrettyPrinter().writeValueAsString(stable) + "\n",
+                )
+            }
         }
     }
 }

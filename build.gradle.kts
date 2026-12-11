@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.nominori"
-// Calendar versioning YYYY.M.N (N = release number within the month); see docs/releasing.md.
+// Calendar versioning YYYY.M.N (N = release number within the month); see docs/development/releasing.md.
 version = rootProject.file("VERSION").readText().trim()
 description = "helpdesk"
 

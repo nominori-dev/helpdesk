@@ -14,7 +14,7 @@ import { Logo } from './logo'
 import { NAV_ITEMS } from './nav'
 import { UserMenu } from './user-menu'
 
-/** Vercel-style shell (docs/frontend-design.md §3): top bar, tab row with sliding underline, animated content. */
+/** Vercel-style shell (docs/development/frontend-design.md §3): top bar, tab row with sliding underline, animated content. */
 export function AppShell({ me }: { me: CurrentUserDto }) {
   const { t, i18n } = useTranslation()
   const theme = useTheme()

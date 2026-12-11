@@ -1,7 +1,7 @@
 # Milestone 2 — Admin frontend
 
-Goal: every screen of the Vaadin UI has a working replacement in `frontend/` (React SPA, [ADR-0005](adr/0005-frontend-stack.md)),
-built to [frontend-design.md](frontend-design.md), so that Vaadin can be removed in milestone 3.
+Goal: every screen of the Vaadin UI has a working replacement in `frontend/` (React SPA, [ADR-0005](../adr/0005-frontend-stack.md)),
+built to [frontend-design.md](../development/frontend-design.md), so that Vaadin can be removed in milestone 3.
 
 Follows [milestone 1](milestone-1-frontend-preparation.md) (internal API, durable pipeline).
 
@@ -78,7 +78,7 @@ Not possible yet: renaming a project (the API has no rename endpoint).
 - [x] Copy `color_scheme`/`palette` into `ui_settings` with a Flyway migration, then drop the columns (ADR-0004 note;
       `V9__Theme_into_ui_settings`, `PATCH /me/preferences` removed).
 - [x] Production deployment: frontend nginx container on the internal network in front of port 8081; public API
-      only on 8080 (`compose.yaml`, [deployment.md](deployment.md)); calendar versions and release workflow
-      ([releasing.md](releasing.md)).
+      only on 8080 (`compose.yaml`, [deployment.md](../guide/deployment.md)); calendar versions and release workflow
+      ([releasing.md](../development/releasing.md)).
 - [ ] Later, separately: OIDC login (ADR-0001 follow-up); job claiming or RabbitMQ before running more than one
       backend instance (ADR-0003).

@@ -1,6 +1,6 @@
 import type { Transition } from 'motion/react'
 
-/** Motion tokens (docs/frontend-design.md §4). Tune here, not in components. */
+/** Motion tokens (docs/development/frontend-design.md §4). Tune here, not in components. */
 export const spring = {
   /** Hover, toggles, badges. */
   ui: { type: 'spring', stiffness: 500, damping: 40 } satisfies Transition,

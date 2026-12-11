@@ -1,0 +1,86 @@
+import { defineConfig } from 'vitepress'
+
+const repo = 'https://github.com/nominori-dev/helpdesk'
+
+// Site for docs/ (see development/documentation.md). DOCS_BASE is the path the site is served under,
+// e.g. /helpdesk/ on GitHub Pages; the docs workflow sets it.
+export default defineConfig({
+  title: 'Helpdesk',
+  description: 'Bug-report collector: routes reports by project and runs a pipeline per project.',
+  base: process.env.DOCS_BASE ?? '/',
+  cleanUrls: true,
+  lastUpdated: true,
+  // GitHub shows README.md for a folder; the site serves it as the folder's index page.
+  rewrites: { 'adr/README.md': 'adr/index.md' },
+  srcExclude: ['node_modules/**', 'scripts/**'],
+  themeConfig: {
+    nav: [
+      { text: 'Guide', link: '/guide/', activeMatch: '^/guide/' },
+      { text: 'API', link: '/reference/api', activeMatch: '^/reference/' },
+      { text: 'Development', link: '/development/', activeMatch: '^/development/' },
+      { text: 'Decisions', link: '/adr/', activeMatch: '^/adr/' },
+      { text: 'Changelog', link: '/changelog' },
+    ],
+    sidebar: {
+      '/guide/': [
+        {
+          text: 'Guide',
+          items: [
+            { text: 'Introduction', link: '/guide/' },
+            { text: 'Sending reports', link: '/guide/sending-reports' },
+            { text: 'Deployment', link: '/guide/deployment' },
+          ],
+        },
+        { text: 'Reference', items: [{ text: 'Public API', link: '/reference/api' }] },
+      ],
+      '/reference/': [
+        { text: 'Reference', items: [{ text: 'Public API', link: '/reference/api' }] },
+        { text: 'Guide', items: [{ text: 'Sending reports', link: '/guide/sending-reports' }] },
+      ],
+      '/development/': [
+        {
+          text: 'Development',
+          items: [
+            { text: 'Local setup', link: '/development/' },
+            { text: 'Releasing', link: '/development/releasing' },
+            { text: 'Documentation', link: '/development/documentation' },
+            { text: 'Frontend design spec', link: '/development/frontend-design' },
+          ],
+        },
+        {
+          text: 'Roadmap',
+          items: [
+            { text: 'Milestone 1: frontend preparation', link: '/project/milestone-1-frontend-preparation' },
+            { text: 'Milestone 2: admin frontend', link: '/project/milestone-2-admin-frontend' },
+          ],
+        },
+      ],
+      '/project/': [
+        {
+          text: 'Roadmap',
+          items: [
+            { text: 'Milestone 1: frontend preparation', link: '/project/milestone-1-frontend-preparation' },
+            { text: 'Milestone 2: admin frontend', link: '/project/milestone-2-admin-frontend' },
+          ],
+        },
+      ],
+      '/adr/': [
+        {
+          text: 'Decisions',
+          items: [
+            { text: 'Overview', link: '/adr/' },
+            { text: '0001 Public and internal API', link: '/adr/0001-split-public-and-internal-api' },
+            { text: '0002 REST + OpenAPI', link: '/adr/0002-rest-openapi-for-internal-api' },
+            { text: '0003 Durable pipeline events', link: '/adr/0003-durable-pipeline-events' },
+            { text: '0004 Frontend data in the backend', link: '/adr/0004-frontend-data-in-backend' },
+            { text: '0005 Frontend stack', link: '/adr/0005-frontend-stack' },
+          ],
+        },
+      ],
+    },
+    search: { provider: 'local' },
+    socialLinks: [{ icon: 'github', link: repo }],
+    editLink: { pattern: `${repo}/edit/master/docs/:path`, text: 'Edit this page on GitHub' },
+    outline: [2, 3],
+  },
+})

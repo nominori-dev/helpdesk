@@ -82,7 +82,7 @@ export const BoardCard = memo(function BoardCard({ card, justDropped, onOpen }: 
 })
 
 /**
- * The lifted card under the pointer (docs/frontend-design.md §4.1): scales up, gains a shadow, inverts its fill,
+ * The lifted card under the pointer (docs/development/frontend-design.md §4.1): scales up, gains a shadow, inverts its fill,
  * and tilts with horizontal velocity. Memoised so pointer moves never re-render it (no layout animation lag).
  */
 export const LiftedCard = memo(function LiftedCard({ card }: { card: ReportRow }) {

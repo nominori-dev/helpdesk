@@ -1,6 +1,6 @@
 # Deployment
 
-Production runs three containers from [compose.yaml](../compose.yaml):
+Production runs three containers from [compose.yaml](https://github.com/nominori-dev/helpdesk/blob/master/compose.yaml):
 
 | Service | Image | Published | Purpose |
 |---|---|---|---|
@@ -52,7 +52,7 @@ BACKUP_DIR=/mnt/backup scripts/backup.sh
 The dump is consistent while the application keeps running (`mysqldump --single-transaction`). Schedule it with
 cron and copy `backups/` off the host:
 
-```cron
+```text
 15 3 * * *  cd /opt/helpdesk && scripts/backup.sh >> backups/backup.log 2>&1
 ```
 

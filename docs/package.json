@@ -1,0 +1,14 @@
+{
+  "name": "helpdesk-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "reference": "node scripts/api-reference.mjs",
+    "dev": "npm run reference && vitepress dev",
+    "build": "npm run reference && vitepress build",
+    "preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.4"
+  }
+}

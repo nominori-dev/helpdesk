@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { cn } from '@/lib/utils'
 
 /**
- * Login background (docs/frontend-design.md §4.3): bugs drawn into a tiny offscreen buffer (one pixel per glyph
+ * Login background (docs/development/frontend-design.md §4.3): bugs drawn into a tiny offscreen buffer (one pixel per glyph
  * cell) and re-rendered as monospace glyphs whose density follows the buffer's alpha — an "ASCII swarm".
  * Bugs wander on smooth paths, steer away from the pointer, fade near the edges and under the login card,
  * and scatter outwards when `scatter` turns true.

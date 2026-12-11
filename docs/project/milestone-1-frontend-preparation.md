@@ -3,15 +3,15 @@
 Goal: the backend exposes everything the admin UI needs through a documented internal API, pipeline
 processing is durable, and Vaadin can be removed screen by screen. No frontend code in this milestone.
 
-Decisions applied: [ADR-0001](adr/0001-split-public-and-internal-api.md),
-[ADR-0002](adr/0002-rest-openapi-for-internal-api.md), [ADR-0003](adr/0003-durable-pipeline-events.md),
-[ADR-0004](adr/0004-frontend-data-in-backend.md).
+Decisions applied: [ADR-0001](../adr/0001-split-public-and-internal-api.md),
+[ADR-0002](../adr/0002-rest-openapi-for-internal-api.md), [ADR-0003](../adr/0003-durable-pipeline-events.md),
+[ADR-0004](../adr/0004-frontend-data-in-backend.md).
 
 ## Open decisions (settle before starting)
 
 - [x] **Migration strategy**: Vaadin and the new frontend run side by side; screens move one at a time.
 - [x] **Operator auth**: session login (JSON `POST /internal/api/auth/login`) for now; OIDC later.
-- [x] **Frontend stack**: see [ADR-0005](adr/0005-frontend-stack.md) and [frontend-design.md](frontend-design.md).
+- [x] **Frontend stack**: see [ADR-0005](../adr/0005-frontend-stack.md) and [frontend-design.md](../development/frontend-design.md).
 
 ## Tasks
 

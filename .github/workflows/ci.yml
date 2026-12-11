@@ -25,6 +25,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - name: Build and test
         run: ./gradlew build
+      - name: Public API document is up to date
+        run: |
+          git diff --exit-code -- docs/reference/public-api.json \
+            || { echo "::error::Run ./gradlew test --tests '*OpenApiExportTest' and commit docs/reference/public-api.json"; exit 1; }
       - uses: actions/setup-node@v5
         with:
           node-version: 26

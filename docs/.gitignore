@@ -1,0 +1,4 @@
+.vitepress/cache
+.vitepress/dist
+# generated from public-api.json by scripts/api-reference.mjs
+reference/api.md

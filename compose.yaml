@@ -1,4 +1,4 @@
-# Production stack: MySQL, backend, admin frontend. See docs/deployment.md.
+# Production stack: MySQL, backend, admin frontend. See docs/guide/deployment.md.
 #   cp .env.example .env   # fill in the secrets
 #   docker compose up -d   # pulls the release images (or builds them from this checkout)
 name: helpdesk

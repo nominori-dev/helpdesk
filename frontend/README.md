@@ -1,7 +1,7 @@
 # Helpdesk frontend
 
 Admin UI for the helpdesk backend. Stack and design: [ADR-0005](../docs/adr/0005-frontend-stack.md),
-[frontend design spec](../docs/frontend-design.md).
+[frontend design spec](../docs/development/frontend-design.md).
 
 ## Develop
 
