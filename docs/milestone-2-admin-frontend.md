@@ -21,21 +21,23 @@ Follows [milestone 1](milestone-1-frontend-preparation.md) (internal API, durabl
 
 Order is a suggestion: each item is one PR. Replaces the Vaadin view in brackets.
 
-1. [ ] **Report detail** `/reports/:id` (`ReportDetailDialog`): header with workflow status menu, description, repro
+1. [x] **Report detail** `/reports/:id` (`ReportDetailDialog`): header with workflow status menu, description, repro
        steps, environment, collapsible stack trace, summary, pipeline timeline live over SSE
        (`/internal/api/pipeline/events`), assign / re-run / delete.
-2. [ ] **New issue dialog** (`NewIssueDialog`): from Reports and Board; inline validation; the new row/card animates in.
-3. [ ] **Projects** `/projects` (`ProjectsView`): list, create, API key shown once in a reveal-and-copy dialog.
-4. [ ] **Project** `/projects/:id` (`PipelineEditorView`): Pipeline tab (drag to reorder steps — second use of
+2. [x] **New issue dialog** (`NewIssueDialog`): from Reports and Board; inline validation; the new row/card animates in.
+3. [x] **Projects** `/projects` (`ProjectsView`): list, create, API key shown once in a reveal-and-copy dialog.
+4. [x] **Project** `/projects/:id` (`PipelineEditorView`): Pipeline tab (drag to reorder steps — second use of
        design 4.1, enable switch, step sheet with the dynamic form, "Test step"); Settings tab (rename, rotate key, delete).
-5. [ ] **Connections** `/connections` (`ConnectionsView`, `FieldForm`): grouped by type, dynamic form, write-only
+5. [x] **Connections** `/connections` (`ConnectionsView`, `FieldForm`): grouped by type, dynamic form, write-only
        secrets, "Test connection" result inline.
-6. [ ] **Users** `/users` (`UsersView`, admin): table, create, role, enable/disable, reset password, delete.
-7. [ ] **Settings** `/settings` (`ProfileView`): profile, change password, theme, accent colour, language.
-8. [ ] **Command menu search**: jump to a report by id or title and to a project (pages and actions already work).
+6. [x] **Users** `/users` (`UsersView`, admin): table, create, role, enable/disable, reset password, delete.
+7. [x] **Settings** `/settings` (`ProfileView`): profile, change password, theme, accent colour, language.
+8. [x] **Command menu search**: jump to a report by id or title and to a project (pages and actions already work).
 
-Shared pieces to extract while building these: dynamic form renderer for `FieldSpec` (steps and connections),
-confirm dialog for deletes and key rotation, sortable list for drag-to-reorder.
+Shared pieces: `components/dynamic-fields.tsx` (FieldSpec forms, write-only secrets), `confirm-dialog.tsx`,
+`key-reveal-dialog.tsx`, `action-result.tsx` (test results), `underline-tabs.tsx`. Admin pages use `lib/guards.ts`.
+
+Not possible yet: renaming a project (the API has no rename endpoint).
 
 ## Backend tasks
 
@@ -43,6 +45,8 @@ confirm dialog for deletes and key rotation, sortable list for drag-to-reorder.
       frontend can translate errors; it falls back to the English `detail` until then.
 - [ ] Translate `FieldSpec` labels by field key on the frontend (fallback: the English label).
 - [ ] Revoke a project API key without issuing a new one (left over from milestone 1).
+- [ ] Project rename endpoint (`PATCH /projects/{id}`), then a rename field on the project Settings tab.
+- [ ] Accept `stackTrace` in the internal create-issue request (the New issue dialog can't send one today).
 - [ ] Optional: manual card order within a board column (needs a position column + move endpoint change; today
       columns are sorted newest first).
 
