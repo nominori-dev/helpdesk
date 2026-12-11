@@ -5,7 +5,7 @@ import org.springframework.stereotype.Component
 
 /**
  * CSRF token store of the internal API chain, shared with the JSON login so it can rotate the token after login.
- * Deliberately not a `CsrfTokenRepository` bean, so the Vaadin chain keeps its own default.
+ * Deliberately not a `CsrfTokenRepository` bean, so other filter chains keep their own default.
  */
 @Component
 class InternalCsrf {

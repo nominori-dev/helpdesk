@@ -43,9 +43,5 @@ out/
 ### Helpdesk ###
 data/
 .env
-src/main/bundles/
-frontend/generated/
 node_modules/
-src/main/frontend/generated/
-target/
 .claude/

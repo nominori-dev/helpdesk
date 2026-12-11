@@ -22,7 +22,7 @@ data class ProjectCreateRequest(@field:NotBlank @field:Size(max = 150) val name:
 
 /**
  * Projects for the admin frontend. Reading is open to every operator (report filters need the names);
- * changes are admin-only, like the Vaadin projects view. API keys are returned once, never their hashes.
+ * changes are admin-only. API keys are returned once, never their hashes.
  */
 @RestController
 @RequestMapping("${InternalApi.PREFIX}/projects")

@@ -7,7 +7,6 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.http.MediaType
-import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
@@ -46,18 +45,6 @@ class SecurityHardeningTests(
         // a valid key from the blocked address is refused too; other addresses are unaffected
         api("10.1.0.1", key, """{"title":"x"}""").andExpect(status().isTooManyRequests)
         api("10.1.0.2", key, """{"title":"x"}""").andExpect(status().isAccepted)
-    }
-
-    @Test
-    fun `repeated bad logins are throttled with 429`() {
-        fun login(pw: String) = mvc.perform(
-            post("/login").with(csrf()).param("username", "admin").param("password", pw)
-                .with { it.remoteAddr = "10.2.0.1"; it }
-        )
-        repeat(5) { login("wrong-$it").andExpect(status().is3xxRedirection) }
-        login("wrong-again").andExpect(status().isTooManyRequests)
-        // the right password is refused as well while locked out
-        login("test-password-123").andExpect(status().isTooManyRequests)
     }
 
     @Test

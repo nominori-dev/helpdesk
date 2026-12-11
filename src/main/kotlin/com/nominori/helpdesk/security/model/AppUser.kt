@@ -18,7 +18,7 @@ enum class ColorSchemePreference(val label: String) {
     DARK("Dark"),
 }
 
-/** Accent color palettes, implemented as CSS overrides of the Lumo primary color (see palettes.css). */
+/** Accent color palettes; the admin frontend maps each to its swatch colour (frontend/src/lib/theme.tsx). */
 enum class ColorPalette(val label: String, val swatch: String) {
     DEFAULT("YouTrack blue", "#1a6dff"),
     OCEAN("Ocean", "#00838f"),

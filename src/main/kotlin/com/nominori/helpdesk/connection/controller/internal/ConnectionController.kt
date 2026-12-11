@@ -47,7 +47,7 @@ data class ConnectionTestRequest(
 )
 
 /**
- * Connections (credentials of external systems), admin-only like the Vaadin connections view.
+ * Connections (credentials of external systems), admin-only.
  * Secrets are write-only: responses carry secret fields as empty strings, never their values.
  */
 @RestController

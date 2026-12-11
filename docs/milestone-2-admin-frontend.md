@@ -73,7 +73,7 @@ Not possible yet: renaming a project (the API has no rename endpoint).
 
 # Milestone 3 — Remove Vaadin (outline)
 
-- [ ] Delete the `*/ui` Vaadin packages, `ui/AppShell`, `palettes.css`, the Vaadin security chain and dependencies;
+- [x] Delete the `*/ui` Vaadin packages, `ui/AppShell`, `palettes.css`, the Vaadin security chain and dependencies;
       remove the internal API fallback controller workaround for Vaadin's servlet.
 - [ ] Copy `color_scheme`/`palette` into `ui_settings` with a Flyway migration, then drop the columns (ADR-0004 note).
 - [ ] Production deployment: frontend nginx container on the internal network in front of port 8081; public API

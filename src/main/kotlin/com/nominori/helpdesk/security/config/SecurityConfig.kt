@@ -2,17 +2,12 @@ package com.nominori.helpdesk.security.config
 
 import com.nominori.helpdesk.security.filter.ApiKeyAuthenticator
 import com.nominori.helpdesk.security.filter.ApiKeyFilter
-import com.nominori.helpdesk.security.filter.LoginThrottle
-import com.nominori.helpdesk.security.filter.LoginThrottleFilter
-import com.nominori.helpdesk.security.ui.LoginView
 import com.nominori.helpdesk.web.InternalApi
-import com.vaadin.flow.spring.security.VaadinSecurityConfigurer
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.annotation.Order
 import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
-import org.springframework.security.config.Customizer
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.http.SessionCreationPolicy
@@ -20,12 +15,14 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.HttpStatusEntryPoint
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler
 import org.springframework.security.web.savedrequest.NullRequestCache
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter
 
-/** `@PreAuthorize("hasRole('ADMIN')")` guards admin-only internal endpoints; Vaadin views keep `@RolesAllowed`. */
+/**
+ * The backend is API-only (ADR-0001, ADR-0005): the admin frontend is a separate SPA. `@PreAuthorize("hasRole('ADMIN')")`
+ * guards admin-only internal endpoints.
+ */
 @Configuration
 @EnableMethodSecurity
 class SecurityConfig {
@@ -72,21 +69,23 @@ class SecurityConfig {
         return http.build()
     }
 
-    /** Web UI: form login, session based. Must stay last (no request matcher). */
+    /**
+     * Everything else. Must stay last (no request matcher). `/error` stays reachable so error dispatches of the APIs
+     * (400 validation, 413 ...) keep their real status; OpenAPI docs and Swagger UI (dev only) need an internal API
+     * session; any other path is refused.
+     */
     @Bean
     @Order(3)
-    fun vaadinFilterChain(http: HttpSecurity, throttle: LoginThrottle): SecurityFilterChain {
-        // Static accent-palette stylesheet must load for anonymous visitors too (login page), otherwise
-        // it is redirected to the login form and the palette never applies.
-        // /error must be reachable too: error dispatches of /api/** (400 validation, 413 ...) land here, and
-        // without it API clients would be redirected to the login form instead of seeing the real status.
-        // OpenAPI docs/Swagger UI (enabled in dev only) are for logged-in users, never anonymous.
+    fun fallbackFilterChain(http: HttpSecurity): SecurityFilterChain {
         http.authorizeHttpRequests {
-            it.requestMatchers("/palettes.css", "/error").permitAll()
+            it.requestMatchers("/error").permitAll()
                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").authenticated()
+                .anyRequest().denyAll()
         }
-        http.addFilterBefore(LoginThrottleFilter(throttle), UsernamePasswordAuthenticationFilter::class.java)
-        http.with(VaadinSecurityConfigurer.vaadin()) { it.loginView(LoginView::class.java) }
+            .exceptionHandling { it.authenticationEntryPoint(HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)) }
+            .requestCache { it.requestCache(NullRequestCache()) }
+            .httpBasic { it.disable() }
+            .formLogin { it.disable() }
         return http.build()
     }
 }
