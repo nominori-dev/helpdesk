@@ -1,0 +1,27 @@
+{
+  "title": "Отчёты",
+  "description": "Все отчёты об ошибках из ваших приложений и созданные вручную.",
+  "search": "Поиск по названию, описанию или #id",
+  "anyProject": "Все проекты",
+  "anyStatus": "Любой статус конвейера",
+  "anyWorkflow": "Любой этап",
+  "anySeverity": "Любая важность",
+  "columns": {
+    "id": "ID",
+    "title": "Название",
+    "project": "Проект",
+    "severity": "Важность",
+    "status": "Конвейер",
+    "workflow": "Этап",
+    "received": "Получен"
+  },
+  "emptyTitle": "Отчётов пока нет",
+  "emptyDescription": "Отчёты появятся здесь, как только приложение отправит первый, или создайте отчёт вручную.",
+  "emptyFilteredTitle": "Нет подходящих отчётов",
+  "emptyFilteredDescription": "Измените поиск или сбросьте фильтры.",
+  "count_one": "{{count}} отчёт",
+  "count_few": "{{count}} отчёта",
+  "count_many": "{{count}} отчётов",
+  "count_other": "{{count}} отчёта",
+  "detailTitle": "Отчёт #{{id}}"
+}

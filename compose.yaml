@@ -21,5 +21,10 @@ services:
       HELPDESK_SECRET_KEY: ${HELPDESK_SECRET_KEY:?set in .env}
       HELPDESK_ADMIN_USER: ${HELPDESK_ADMIN_USER:-admin}
       HELPDESK_ADMIN_PASSWORD: ${HELPDESK_ADMIN_PASSWORD:?set in .env}
+  frontend:
+    build: ./frontend
+    depends_on: [app]
+    # Admin UI (ADR-0005); internal network only, like the internal API it proxies to.
+    ports: ["127.0.0.1:8090:80"]
 volumes:
   dbdata:

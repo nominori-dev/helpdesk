@@ -1,0 +1,27 @@
+{
+  "title": "Звіти",
+  "description": "Усі звіти про помилки з ваших застосунків і створені вручну.",
+  "search": "Пошук за назвою, описом або #id",
+  "anyProject": "Усі проєкти",
+  "anyStatus": "Будь-який статус конвеєра",
+  "anyWorkflow": "Будь-який етап",
+  "anySeverity": "Будь-яка важливість",
+  "columns": {
+    "id": "ID",
+    "title": "Назва",
+    "project": "Проєкт",
+    "severity": "Важливість",
+    "status": "Конвеєр",
+    "workflow": "Етап",
+    "received": "Отримано"
+  },
+  "emptyTitle": "Звітів ще немає",
+  "emptyDescription": "Звіти з’являться тут, щойно застосунок надішле перший, або створіть звіт вручну.",
+  "emptyFilteredTitle": "Немає відповідних звітів",
+  "emptyFilteredDescription": "Змініть пошук або скиньте фільтри.",
+  "count_one": "{{count}} звіт",
+  "count_few": "{{count}} звіти",
+  "count_many": "{{count}} звітів",
+  "count_other": "{{count}} звіту",
+  "detailTitle": "Звіт #{{id}}"
+}

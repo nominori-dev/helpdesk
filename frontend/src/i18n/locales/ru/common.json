@@ -1,0 +1,76 @@
+{
+  "appName": "Helpdesk",
+  "nav": {
+    "reports": "Отчёты",
+    "board": "Доска",
+    "projects": "Проекты",
+    "connections": "Подключения",
+    "users": "Пользователи",
+    "settings": "Настройки"
+  },
+  "actions": {
+    "save": "Сохранить",
+    "cancel": "Отмена",
+    "delete": "Удалить",
+    "create": "Создать",
+    "retry": "Повторить",
+    "close": "Закрыть",
+    "newIssue": "Новый отчёт",
+    "clearFilters": "Сбросить фильтры",
+    "signOut": "Выйти",
+    "previous": "Назад",
+    "next": "Вперёд"
+  },
+  "userMenu": {
+    "signedInAs": "Вы вошли как",
+    "theme": "Тема",
+    "language": "Язык",
+    "commandMenu": "Меню команд"
+  },
+  "theme": {
+    "system": "Системная",
+    "light": "Светлая",
+    "dark": "Тёмная"
+  },
+  "severity": {
+    "LOW": "Низкая",
+    "MEDIUM": "Средняя",
+    "HIGH": "Высокая",
+    "CRITICAL": "Критическая"
+  },
+  "reportStatus": {
+    "NEW": "Новый",
+    "PROCESSING": "Обработка",
+    "DONE": "Готово",
+    "FAILED": "Ошибка",
+    "MANUAL": "Вручную"
+  },
+  "workflowStatus": {
+    "OPEN": "Открыт",
+    "IN_PROGRESS": "В работе",
+    "RESOLVED": "Решён",
+    "CLOSED": "Закрыт"
+  },
+  "source": {
+    "API": "API",
+    "MANUAL": "Вручную"
+  },
+  "state": {
+    "error": "Что-то пошло не так",
+    "errorDescription": "Запрос не выполнен. Проверьте соединение и попробуйте снова.",
+    "sessionExpired": "Сессия истекла. Войдите снова.",
+    "comingSoon": "Скоро",
+    "comingSoonDescription": "Эта страница появится на следующем этапе фронтенда."
+  },
+  "pagination": {
+    "range": "{{from}}–{{to}} из {{total}}"
+  },
+  "command": {
+    "placeholder": "Введите команду или поиск…",
+    "noResults": "Ничего не найдено.",
+    "navigation": "Навигация",
+    "preferences": "Настройки",
+    "toggleTheme": "Сменить тему",
+    "switchLanguage": "Язык: {{language}}"
+  }
+}

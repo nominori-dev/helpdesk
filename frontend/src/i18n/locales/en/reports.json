@@ -1,0 +1,25 @@
+{
+  "title": "Reports",
+  "description": "Every bug report received from your apps or entered by hand.",
+  "search": "Search title, description or #id",
+  "anyProject": "All projects",
+  "anyStatus": "Any pipeline status",
+  "anyWorkflow": "Any workflow",
+  "anySeverity": "Any severity",
+  "columns": {
+    "id": "ID",
+    "title": "Title",
+    "project": "Project",
+    "severity": "Severity",
+    "status": "Pipeline",
+    "workflow": "Workflow",
+    "received": "Received"
+  },
+  "emptyTitle": "No reports yet",
+  "emptyDescription": "Reports appear here as soon as an app sends one, or create one by hand.",
+  "emptyFilteredTitle": "No matching reports",
+  "emptyFilteredDescription": "Try a different search or clear the filters.",
+  "count_one": "{{count}} report",
+  "count_other": "{{count}} reports",
+  "detailTitle": "Report #{{id}}"
+}

@@ -1,0 +1,76 @@
+{
+  "appName": "Helpdesk",
+  "nav": {
+    "reports": "Звіти",
+    "board": "Дошка",
+    "projects": "Проєкти",
+    "connections": "Підключення",
+    "users": "Користувачі",
+    "settings": "Налаштування"
+  },
+  "actions": {
+    "save": "Зберегти",
+    "cancel": "Скасувати",
+    "delete": "Видалити",
+    "create": "Створити",
+    "retry": "Спробувати ще",
+    "close": "Закрити",
+    "newIssue": "Новий звіт",
+    "clearFilters": "Скинути фільтри",
+    "signOut": "Вийти",
+    "previous": "Попередня",
+    "next": "Наступна"
+  },
+  "userMenu": {
+    "signedInAs": "Ви увійшли як",
+    "theme": "Тема",
+    "language": "Мова",
+    "commandMenu": "Меню команд"
+  },
+  "theme": {
+    "system": "Системна",
+    "light": "Світла",
+    "dark": "Темна"
+  },
+  "severity": {
+    "LOW": "Низька",
+    "MEDIUM": "Середня",
+    "HIGH": "Висока",
+    "CRITICAL": "Критична"
+  },
+  "reportStatus": {
+    "NEW": "Новий",
+    "PROCESSING": "Обробка",
+    "DONE": "Готово",
+    "FAILED": "Помилка",
+    "MANUAL": "Вручну"
+  },
+  "workflowStatus": {
+    "OPEN": "Відкрито",
+    "IN_PROGRESS": "В роботі",
+    "RESOLVED": "Вирішено",
+    "CLOSED": "Закрито"
+  },
+  "source": {
+    "API": "API",
+    "MANUAL": "Вручну"
+  },
+  "state": {
+    "error": "Щось пішло не так",
+    "errorDescription": "Запит не вдався. Перевірте з’єднання та спробуйте ще раз.",
+    "sessionExpired": "Сесія завершилася. Увійдіть знову.",
+    "comingSoon": "Незабаром",
+    "comingSoonDescription": "Ця сторінка з’явиться в наступному етапі фронтенду."
+  },
+  "pagination": {
+    "range": "{{from}}–{{to}} з {{total}}"
+  },
+  "command": {
+    "placeholder": "Введіть команду або пошук…",
+    "noResults": "Нічого не знайдено.",
+    "navigation": "Навігація",
+    "preferences": "Налаштування",
+    "toggleTheme": "Змінити тему",
+    "switchLanguage": "Мова: {{language}}"
+  }
+}

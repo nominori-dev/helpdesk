@@ -1,0 +1,76 @@
+{
+  "appName": "Helpdesk",
+  "nav": {
+    "reports": "Zgłoszenia",
+    "board": "Tablica",
+    "projects": "Projekty",
+    "connections": "Połączenia",
+    "users": "Użytkownicy",
+    "settings": "Ustawienia"
+  },
+  "actions": {
+    "save": "Zapisz",
+    "cancel": "Anuluj",
+    "delete": "Usuń",
+    "create": "Utwórz",
+    "retry": "Spróbuj ponownie",
+    "close": "Zamknij",
+    "newIssue": "Nowe zgłoszenie",
+    "clearFilters": "Wyczyść filtry",
+    "signOut": "Wyloguj się",
+    "previous": "Poprzednia",
+    "next": "Następna"
+  },
+  "userMenu": {
+    "signedInAs": "Zalogowano jako",
+    "theme": "Motyw",
+    "language": "Język",
+    "commandMenu": "Menu poleceń"
+  },
+  "theme": {
+    "system": "Systemowy",
+    "light": "Jasny",
+    "dark": "Ciemny"
+  },
+  "severity": {
+    "LOW": "Niski",
+    "MEDIUM": "Średni",
+    "HIGH": "Wysoki",
+    "CRITICAL": "Krytyczny"
+  },
+  "reportStatus": {
+    "NEW": "Nowe",
+    "PROCESSING": "Przetwarzanie",
+    "DONE": "Gotowe",
+    "FAILED": "Błąd",
+    "MANUAL": "Ręczne"
+  },
+  "workflowStatus": {
+    "OPEN": "Otwarte",
+    "IN_PROGRESS": "W toku",
+    "RESOLVED": "Rozwiązane",
+    "CLOSED": "Zamknięte"
+  },
+  "source": {
+    "API": "API",
+    "MANUAL": "Ręcznie"
+  },
+  "state": {
+    "error": "Coś poszło nie tak",
+    "errorDescription": "Żądanie nie powiodło się. Sprawdź połączenie i spróbuj ponownie.",
+    "sessionExpired": "Sesja wygasła. Zaloguj się ponownie.",
+    "comingSoon": "Wkrótce",
+    "comingSoonDescription": "Ta strona jest częścią kolejnego etapu frontendu."
+  },
+  "pagination": {
+    "range": "{{from}}–{{to}} z {{total}}"
+  },
+  "command": {
+    "placeholder": "Wpisz polecenie lub wyszukaj…",
+    "noResults": "Brak wyników.",
+    "navigation": "Nawigacja",
+    "preferences": "Preferencje",
+    "toggleTheme": "Przełącz motyw",
+    "switchLanguage": "Język: {{language}}"
+  }
+}

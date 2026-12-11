@@ -1,0 +1,27 @@
+{
+  "title": "Zgłoszenia",
+  "description": "Wszystkie zgłoszenia błędów z Twoich aplikacji i wprowadzone ręcznie.",
+  "search": "Szukaj w tytule, opisie lub #id",
+  "anyProject": "Wszystkie projekty",
+  "anyStatus": "Dowolny status potoku",
+  "anyWorkflow": "Dowolny etap",
+  "anySeverity": "Dowolny priorytet",
+  "columns": {
+    "id": "ID",
+    "title": "Tytuł",
+    "project": "Projekt",
+    "severity": "Priorytet",
+    "status": "Potok",
+    "workflow": "Etap",
+    "received": "Otrzymano"
+  },
+  "emptyTitle": "Brak zgłoszeń",
+  "emptyDescription": "Zgłoszenia pojawią się tu, gdy tylko aplikacja jakieś wyśle. Możesz też dodać je ręcznie.",
+  "emptyFilteredTitle": "Brak pasujących zgłoszeń",
+  "emptyFilteredDescription": "Zmień wyszukiwanie lub wyczyść filtry.",
+  "count_one": "{{count}} zgłoszenie",
+  "count_few": "{{count}} zgłoszenia",
+  "count_many": "{{count}} zgłoszeń",
+  "count_other": "{{count}} zgłoszenia",
+  "detailTitle": "Zgłoszenie #{{id}}"
+}

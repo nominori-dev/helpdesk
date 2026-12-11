@@ -1,0 +1,76 @@
+{
+  "appName": "Helpdesk",
+  "nav": {
+    "reports": "Reports",
+    "board": "Board",
+    "projects": "Projects",
+    "connections": "Connections",
+    "users": "Users",
+    "settings": "Settings"
+  },
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "create": "Create",
+    "retry": "Retry",
+    "close": "Close",
+    "newIssue": "New issue",
+    "clearFilters": "Clear filters",
+    "signOut": "Sign out",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "userMenu": {
+    "signedInAs": "Signed in as",
+    "theme": "Theme",
+    "language": "Language",
+    "commandMenu": "Command menu"
+  },
+  "theme": {
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "severity": {
+    "LOW": "Low",
+    "MEDIUM": "Medium",
+    "HIGH": "High",
+    "CRITICAL": "Critical"
+  },
+  "reportStatus": {
+    "NEW": "New",
+    "PROCESSING": "Processing",
+    "DONE": "Done",
+    "FAILED": "Failed",
+    "MANUAL": "Manual"
+  },
+  "workflowStatus": {
+    "OPEN": "Open",
+    "IN_PROGRESS": "In progress",
+    "RESOLVED": "Resolved",
+    "CLOSED": "Closed"
+  },
+  "source": {
+    "API": "API",
+    "MANUAL": "Manual"
+  },
+  "state": {
+    "error": "Something went wrong",
+    "errorDescription": "The request failed. Check your connection and try again.",
+    "sessionExpired": "Your session has expired. Please sign in again.",
+    "comingSoon": "Coming soon",
+    "comingSoonDescription": "This page is part of the next frontend milestone."
+  },
+  "pagination": {
+    "range": "{{from}}–{{to}} of {{total}}"
+  },
+  "command": {
+    "placeholder": "Type a command or search…",
+    "noResults": "No results.",
+    "navigation": "Navigation",
+    "preferences": "Preferences",
+    "toggleTheme": "Toggle theme",
+    "switchLanguage": "Language: {{language}}"
+  }
+}
