@@ -60,7 +60,7 @@ class ProfileView(private val users: UserService) : VerticalLayout() {
 
         fun current() = UserPreferencesDto(scheme.value ?: ColorSchemePreference.SYSTEM, palette.value ?: ColorPalette.DEFAULT)
         // Live preview: applied to this browser tab immediately, persisted on Save.
-        val preview = { UI.getCurrent()?.let { ThemeSupport.apply(it, current()) }; Unit }
+        val preview = { UI.getCurrent()?.let { ThemeSupport.apply(it, current().toTheme()) }; Unit }
         scheme.addValueChangeListener { preview() }
         palette.addValueChangeListener { preview() }
 
