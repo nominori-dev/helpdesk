@@ -26,7 +26,7 @@ Decisions applied: [ADR-0001](adr/0001-split-public-and-internal-api.md),
 ### B. API conventions (ADR-0002)
 - [x] Global `ProblemDetail` error handling incl. validation field errors.
 - [x] Shared paging DTO and query parameter handling.
-- [ ] Contract check in CI for the `public` OpenAPI group (breaking-change diff) — open: the repo has no CI yet.
+- [ ] Contract check in CI for the `public` OpenAPI group (breaking-change diff) — CI exists now; check still open.
 
 ### C. Internal endpoints (one slice per PR)
 - [x] `security`: `/me`, preferences, user management (admin).
@@ -46,7 +46,7 @@ Decisions applied: [ADR-0001](adr/0001-split-public-and-internal-api.md),
 
 ### E. User data (ADR-0004)
 - [x] Flyway migration: `ui_settings` JSON column (V6).
-- [ ] Copy `color_scheme`/`palette` into `ui_settings` — deferred until Vaadin is removed (see ADR-0004 note).
+- [x] Copy `color_scheme`/`palette` into `ui_settings` — done after the Vaadin removal (`V9__Theme_into_ui_settings`).
 - [x] `/me` read/update; size limit on `ui_settings`.
 
 ## Done when

@@ -52,7 +52,7 @@ Not possible yet: renaming a project (the API has no rename endpoint).
 
 ## Tooling
 
-- [ ] CI (none yet): backend `./gradlew test`; frontend `typecheck`, `test` (includes the i18n key check), `build`;
+- [x] CI (`.github/workflows/ci.yml`): backend `./gradlew build`; frontend `typecheck`, `test` (includes the i18n key check), `build`;
       fail when the generated API client is out of date with the exported OpenAPI document.
 - [ ] Contract check for the `public` OpenAPI group (left over from milestone 1).
 - [ ] Split the main frontend chunk (~600 kB before gzip) with manual chunks or lazy-loaded vendor code.
@@ -77,7 +77,8 @@ Not possible yet: renaming a project (the API has no rename endpoint).
       remove the internal API fallback controller workaround for Vaadin's servlet.
 - [x] Copy `color_scheme`/`palette` into `ui_settings` with a Flyway migration, then drop the columns (ADR-0004 note;
       `V9__Theme_into_ui_settings`, `PATCH /me/preferences` removed).
-- [ ] Production deployment: frontend nginx container on the internal network in front of port 8081; public API
-      only on 8080.
+- [x] Production deployment: frontend nginx container on the internal network in front of port 8081; public API
+      only on 8080 (`compose.yaml`, [deployment.md](deployment.md)); calendar versions and release workflow
+      ([releasing.md](releasing.md)).
 - [ ] Later, separately: OIDC login (ADR-0001 follow-up); job claiming or RabbitMQ before running more than one
       backend instance (ADR-0003).
