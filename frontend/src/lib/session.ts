@@ -1,11 +1,11 @@
 import { type QueryClient, queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import i18n, { isLanguage, type Language, rememberLanguage } from '@/i18n'
-import { getMeMeQueryKey, meMe, mePatchPreferences, meReplaceUiSettings } from '@/lib/api/generated/me/me'
+import { getMeMeQueryKey, meMe, meReplaceUiSettings } from '@/lib/api/generated/me/me'
 import type { CurrentUserDto } from '@/lib/api/generated/model'
 import { authLogin } from '@/lib/api/generated/auth/auth'
 import { API_PREFIX, apiFetch } from '@/lib/api/http'
-import { type Palette, type ThemePreference, useTheme } from '@/lib/theme'
+import { type Palette, PALETTES, type ThemePreference, useTheme } from '@/lib/theme'
 
 /** The signed-in user; a 401 means "not signed in". Cached for the whole session. */
 export const meQuery = queryOptions({
@@ -32,17 +32,29 @@ export async function logout(queryClient: QueryClient) {
   }
 }
 
-const toPreference = (s: string): ThemePreference => (s === 'DARK' ? 'dark' : s === 'LIGHT' ? 'light' : 'system')
-const toServerScheme = (p: ThemePreference) => p.toUpperCase() as 'SYSTEM' | 'LIGHT' | 'DARK'
+type UiSettings = Record<string, unknown>
 
-/** Applies the server-side preferences (theme, accent, language) once the user is known. */
+const THEMES: readonly ThemePreference[] = ['system', 'light', 'dark']
+
+/**
+ * Theme, accent and language live in the user's `uiSettings` (ADR-0004) as `theme`, `palette` and `language`.
+ * Missing or unknown values fall back to the defaults, so an empty object means "system theme, default accent".
+ */
+export function readUiPreferences(settings: UiSettings) {
+  const theme = THEMES.includes(settings.theme as ThemePreference) ? (settings.theme as ThemePreference) : 'system'
+  const palette = (settings.palette as string) in PALETTES ? (settings.palette as Palette) : 'DEFAULT'
+  const language = isLanguage(settings.language) ? settings.language : undefined
+  return { theme, palette, language }
+}
+
+/** Applies the account's theme, accent and language once the user is known. */
 export function applyUserPreferences(me: CurrentUserDto, theme: ReturnType<typeof useTheme>) {
-  theme.setPreference(toPreference(me.preferences.colorScheme))
-  theme.setPalette(me.preferences.palette as Palette)
-  const language = (me.uiSettings as Record<string, unknown>).language
-  if (isLanguage(language) && language !== i18n.language) {
-    rememberLanguage(language)
-    void i18n.changeLanguage(language)
+  const prefs = readUiPreferences(me.uiSettings as UiSettings)
+  theme.setPreference(prefs.theme)
+  theme.setPalette(prefs.palette)
+  if (prefs.language && prefs.language !== i18n.language) {
+    rememberLanguage(prefs.language)
+    void i18n.changeLanguage(prefs.language)
   }
 }
 
@@ -52,40 +64,47 @@ export function usePreferenceActions() {
   const queryClient = useQueryClient()
   const me = useMe().data
 
-  const savePreferences = useMutation({
-    mutationFn: (body: Parameters<typeof mePatchPreferences>[0]) => mePatchPreferences(body),
-    onSuccess: (preferences) =>
-      queryClient.setQueryData(meQuery.queryKey, (old) => (old ? { ...old, preferences } : old)),
-  })
   const saveUiSettings = useMutation({
-    mutationFn: (body: Parameters<typeof meReplaceUiSettings>[0]) => meReplaceUiSettings(body),
+    mutationFn: (body: UiSettings) => meReplaceUiSettings(body),
     onSuccess: (uiSettings) =>
       queryClient.setQueryData(meQuery.queryKey, (old) => (old ? { ...old, uiSettings } : old)),
   })
 
+  /** Merges into the latest cached settings, so quick successive changes never overwrite each other. */
+  const save = useCallback(
+    (patch: UiSettings) => {
+      const current = queryClient.getQueryData(meQuery.queryKey)
+      if (!current) return
+      const next = { ...(current.uiSettings as UiSettings), ...patch }
+      queryClient.setQueryData(meQuery.queryKey, { ...current, uiSettings: next })
+      saveUiSettings.mutate(next)
+    },
+    [queryClient, saveUiSettings],
+  )
+
   const setTheme = useCallback(
     (preference: ThemePreference) => {
       theme.setPreference(preference)
-      if (me) savePreferences.mutate({ colorScheme: toServerScheme(preference) })
+      if (me) save({ theme: preference })
     },
-    [theme, me, savePreferences],
+    [theme, me, save],
   )
 
   const setLanguage = useCallback(
     (language: Language) => {
       rememberLanguage(language)
       void i18n.changeLanguage(language)
-      if (me) saveUiSettings.mutate({ ...(me.uiSettings as Record<string, unknown>), language })
+      if (me) save({ language })
     },
-    [me, saveUiSettings],
+    [me, save],
   )
 
   const setPalette = useCallback(
     (palette: Palette) => {
       theme.setPalette(palette)
-      if (me) savePreferences.mutate({ palette })
+      if (me) save({ palette })
     },
-    [theme, me, savePreferences],
+    [theme, me, save],
   )
 
   return { setTheme, setLanguage, setPalette }

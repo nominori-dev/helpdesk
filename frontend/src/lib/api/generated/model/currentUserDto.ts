@@ -6,12 +6,10 @@
  */
 import type { CurrentUserDtoRole } from './currentUserDtoRole';
 import type { CurrentUserDtoUiSettings } from './currentUserDtoUiSettings';
-import type { UserPreferencesDto } from './userPreferencesDto';
 
 export interface CurrentUserDto {
   id: number;
   username: string;
   role: CurrentUserDtoRole;
-  preferences: UserPreferencesDto;
   uiSettings: CurrentUserDtoUiSettings;
 }

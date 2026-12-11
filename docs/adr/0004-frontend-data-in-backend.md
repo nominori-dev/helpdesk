@@ -45,3 +45,6 @@ Milestone 1 adds the nullable `ui_settings` column (Flyway `V6__ui_settings.sql`
 16 KB limit) and `GET /internal/api/me`, `PATCH /internal/api/me/preferences` and `PUT /internal/api/me/ui-settings`.
 `color_scheme` and `palette` stay typed columns for now because Vaadin and the new frontend run side by side
 and Vaadin still reads them; they move into `ui_settings` (copied by a Flyway migration) when Vaadin is removed.
+
+Update (Vaadin removed): `V9__Theme_into_ui_settings` copied the non-default values into `ui_settings` as
+`theme` (system/light/dark) and `palette`, then dropped both columns; `PATCH /internal/api/me/preferences` is gone.

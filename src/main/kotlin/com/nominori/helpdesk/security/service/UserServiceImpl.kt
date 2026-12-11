@@ -2,8 +2,6 @@ package com.nominori.helpdesk.security.service
 
 import com.nominori.helpdesk.security.dto.CurrentUserDto
 import com.nominori.helpdesk.security.dto.UserDto
-import com.nominori.helpdesk.security.dto.UserPreferencesDto
-import com.nominori.helpdesk.security.dto.preferences
 import com.nominori.helpdesk.security.dto.toDto
 import com.nominori.helpdesk.security.model.AppUser
 import com.nominori.helpdesk.security.model.Role
@@ -88,17 +86,6 @@ class UserServiceImpl(
     }
 
     @Transactional(readOnly = true)
-    override fun preferences(username: String): UserPreferencesDto =
-        users.findByUsernameIgnoreCase(username)?.preferences() ?: UserPreferencesDto()
-
-    @Transactional
-    override fun updatePreferences(username: String, preferences: UserPreferencesDto) {
-        val u = users.findByUsernameIgnoreCase(username) ?: error("Unknown user")
-        u.colorScheme = preferences.colorScheme
-        u.palette = preferences.palette
-    }
-
-    @Transactional(readOnly = true)
     override fun get(id: Long): UserDto = users.findById(id).orElseThrow().toDto()
 
     @Transactional
@@ -111,7 +98,7 @@ class UserServiceImpl(
     @Transactional(readOnly = true)
     override fun currentUser(username: String): CurrentUserDto {
         val u = users.findByUsernameIgnoreCase(username) ?: throw NoSuchElementException("Unknown user")
-        return CurrentUserDto(u.id!!, u.username, u.role, u.preferences(), readUiSettings(u.uiSettings))
+        return CurrentUserDto(u.id!!, u.username, u.role, readUiSettings(u.uiSettings))
     }
 
     @Transactional

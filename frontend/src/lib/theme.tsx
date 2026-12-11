@@ -3,7 +3,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 export type ThemePreference = 'system' | 'light' | 'dark'
 export type Palette = 'DEFAULT' | 'OCEAN' | 'FOREST' | 'SUNSET' | 'ROSE' | 'PURPLE' | 'SLATE'
 
-/** Accent colours, same swatches as the backend's ColorPalette enum. */
+/** Accent colours; the chosen key is saved as `palette` in the user's uiSettings. */
 export const PALETTES: Record<Palette, string> = {
   DEFAULT: '#1a6dff',
   OCEAN: '#00838f',
@@ -34,7 +34,7 @@ function stored<T extends string>(key: string, allowed: readonly T[], fallback: 
   return allowed.includes(value as T) ? (value as T) : fallback
 }
 
-/** Theme and accent are applied instantly from localStorage (see index.html) and synced with the server preferences. */
+/** Theme and accent are applied instantly from localStorage (see index.html) and synced with the account's uiSettings. */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [preference, setPreferenceState] = useState<ThemePreference>(() =>
     stored(THEME_KEY, ['system', 'light', 'dark'], 'system'),

@@ -27,9 +27,7 @@ import type {
   ChangeOwnPasswordRequest,
   CurrentUserDto,
   MeReplaceUiSettings200,
-  MeReplaceUiSettingsBody,
-  PreferencesPatchRequest,
-  UserPreferencesDto
+  MeReplaceUiSettingsBody
 } from '../model';
 
 import { apiFetch } from '../../http';
@@ -207,73 +205,6 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getMeChangePasswordMutationOptions(options), queryClient);
-    }
-    export const getMePatchPreferencesUrl = () => {
-
-
-
-
-  return `/internal/api/me/preferences`
-}
-
-export const mePatchPreferences = async (preferencesPatchRequest: PreferencesPatchRequest, options?: Parameters<typeof apiFetch>[1]): Promise<UserPreferencesDto> => {
-
-  return apiFetch<UserPreferencesDto>(getMePatchPreferencesUrl(),
-  {
-    ...options,
-    method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(preferencesPatchRequest)
-  }
-);}
-
-
-
-
-
-export const getMePatchPreferencesMutationKey = () => ['mePatchPreferences'] as const;
-
-export const getMePatchPreferencesMutationOptions = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mePatchPreferences>>, TError,MePatchPreferencesMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof mePatchPreferences>>, TError,MePatchPreferencesMutationVariables, TContext> => {
-
-const mutationKey = getMePatchPreferencesMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof mePatchPreferences>>, MePatchPreferencesMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  mePatchPreferences(data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type MePatchPreferencesMutationResult = NonNullable<Awaited<ReturnType<typeof mePatchPreferences>>>
-    export type MePatchPreferencesMutationBody = PreferencesPatchRequest
-    export type MePatchPreferencesMutationError = unknown
-    export type MePatchPreferencesMutationVariables = {data: PreferencesPatchRequest}
-
-    export const useMePatchPreferences = <TError = unknown,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof mePatchPreferences>>, TError,MePatchPreferencesMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof mePatchPreferences>>,
-        TError,
-        MePatchPreferencesMutationVariables,
-        TContext
-      > => {
-      return useMutation(getMePatchPreferencesMutationOptions(options), queryClient);
     }
     export const getMeMeUrl = () => {
 

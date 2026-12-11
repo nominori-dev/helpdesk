@@ -21,7 +21,7 @@ describe('apiFetch', () => {
     fetchMock.mockImplementation(async () => json(200, { ok: true }))
 
     await apiFetch('/internal/api/me')
-    await apiFetch('/internal/api/me/preferences', { method: 'PATCH', body: '{}' })
+    await apiFetch('/internal/api/me/ui-settings', { method: 'PUT', body: '{}' })
 
     const [, readInit] = fetchMock.mock.calls[0]!
     const [, writeInit] = fetchMock.mock.calls[1]!

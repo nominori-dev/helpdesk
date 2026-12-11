@@ -39,39 +39,24 @@ class MeControllerTests(@Autowired val mvc: MockMvc, @Autowired val users: UserS
     }
 
     @Test
-    fun `me returns profile, default preferences and empty ui settings`() {
+    fun `me returns profile and empty ui settings`() {
         val (name, auth) = newUser()
         client.perform(auth, get("/internal/api/me"))
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.id").isNumber)
             .andExpect(jsonPath("$.username").value(name))
             .andExpect(jsonPath("$.role").value("USER"))
-            .andExpect(jsonPath("$.preferences.colorScheme").value("SYSTEM"))
-            .andExpect(jsonPath("$.preferences.palette").value("DEFAULT"))
+            .andExpect(jsonPath("$.preferences").doesNotExist())
             .andExpect(jsonPath("$.uiSettings").isMap)
             .andExpect(jsonPath("$.uiSettings").isEmpty)
             .andExpect(jsonPath("$.passwordHash").doesNotExist())
     }
 
     @Test
-    fun `preferences are patched partially`() {
+    fun `the old preferences endpoint is gone`() {
         val (_, auth) = newUser()
         client.perform(auth, json(patch("/internal/api/me/preferences"), """{"colorScheme":"DARK"}"""))
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$.colorScheme").value("DARK"))
-            .andExpect(jsonPath("$.palette").value("DEFAULT"))
-        client.perform(auth, json(patch("/internal/api/me/preferences"), """{"palette":"OCEAN"}"""))
-            .andExpect(status().isOk)
-        client.perform(auth, get("/internal/api/me"))
-            .andExpect(jsonPath("$.preferences.colorScheme").value("DARK"))
-            .andExpect(jsonPath("$.preferences.palette").value("OCEAN"))
-    }
-
-    @Test
-    fun `unknown preference value is rejected`() {
-        val (_, auth) = newUser()
-        client.perform(auth, json(patch("/internal/api/me/preferences"), """{"palette":"NEON"}"""))
-            .andExpect(status().isBadRequest)
+            .andExpect(status().isNotFound)
     }
 
     @Test
