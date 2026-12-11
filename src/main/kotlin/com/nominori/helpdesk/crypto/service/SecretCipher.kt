@@ -1,4 +1,4 @@
-package com.nominori.helpdesk.security.service
+package com.nominori.helpdesk.crypto.service
 
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component

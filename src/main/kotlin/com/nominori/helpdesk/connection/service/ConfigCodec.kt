@@ -1,7 +1,7 @@
 package com.nominori.helpdesk.connection.service
 
 import com.nominori.helpdesk.connection.dto.FieldSpec
-import com.nominori.helpdesk.security.service.SecretCipher
+import com.nominori.helpdesk.crypto.service.SecretCipher
 import org.springframework.stereotype.Component
 import tools.jackson.databind.json.JsonMapper
 import tools.jackson.module.kotlin.readValue

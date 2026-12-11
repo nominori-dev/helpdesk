@@ -1,4 +1,4 @@
-package com.nominori.helpdesk.security.service
+package com.nominori.helpdesk.crypto.service
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
