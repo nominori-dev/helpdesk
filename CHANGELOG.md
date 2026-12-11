@@ -5,6 +5,12 @@ Versions are `YYYY.M.N`: release year, month, and the number of the release with
 
 ## [Unreleased]
 
+First published release; `2026.12.1` was tagged but never built or published.
+
+### Fixed
+- The generated API client has a fixed header, so a version bump no longer changes it and fails CI.
+- `.env.example` states the minimum lengths: secret key 16 characters, admin password 10.
+
 ## [2026.12.1] - 2026-12-11
 
 First release of the API-only backend with the separate admin frontend.
