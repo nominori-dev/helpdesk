@@ -1,12 +1,11 @@
 package com.nominori.helpdesk.security.filter
 
-import com.nominori.helpdesk.project.dto.ProjectDto
-import com.nominori.helpdesk.project.service.ProjectService
 import jakarta.servlet.FilterChain
 import jakarta.servlet.ReadListener
 import jakarta.servlet.ServletInputStream
 import jakarta.servlet.http.HttpServletRequestWrapper
 import java.io.IOException
+import java.security.Principal
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
@@ -14,8 +13,13 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.web.filter.OncePerRequestFilter
 
-/** Authenticated reporter: the project that owns the presented API key. */
-class ProjectPrincipal(val project: ProjectDto)
+/**
+ * Resolves an API key to the principal it authenticates, or null if the key is unknown.
+ * Implemented by the slice that owns the keys, so `security` does not depend on it.
+ */
+fun interface ApiKeyAuthenticator {
+    fun authenticate(apiKey: String): Principal?
+}
 
 /** Counts a request body's bytes and fails once [limit] is exceeded, so chunked uploads cannot dodge the Content-Length check. */
 private class LimitedRequest(req: HttpServletRequest, private val limit: Long) : HttpServletRequestWrapper(req) {
@@ -38,7 +42,7 @@ private class LimitedRequest(req: HttpServletRequest, private val limit: Long) :
 }
 
 class ApiKeyFilter(
-    private val projects: ProjectService,
+    private val authenticator: ApiKeyAuthenticator,
     private val failures: AttemptLimiter = AttemptLimiter(maxFailures = 20, windowMillis = 60_000),
 ) : OncePerRequestFilter() {
 
@@ -54,11 +58,11 @@ class ApiKeyFilter(
             return
         }
         val key = req.getHeader("X-Api-Key")
-        val project = key?.takeIf { it.isNotBlank() }?.let(projects::findByApiKey)
-        if (project == null) failures.recordFailure(client)
-        if (project != null) {
+        val principal = key?.takeIf { it.isNotBlank() }?.let(authenticator::authenticate)
+        if (principal == null) failures.recordFailure(client)
+        if (principal != null) {
             SecurityContextHolder.getContext().authentication = UsernamePasswordAuthenticationToken(
-                ProjectPrincipal(project), null, listOf(SimpleGrantedAuthority("ROLE_REPORTER"))
+                principal, null, listOf(SimpleGrantedAuthority("ROLE_REPORTER"))
             )
         }
         chain.doFilter(LimitedRequest(req, MAX_BODY_BYTES), res)

@@ -1,6 +1,6 @@
 package com.nominori.helpdesk.security.config
 
-import com.nominori.helpdesk.project.service.ProjectService
+import com.nominori.helpdesk.security.filter.ApiKeyAuthenticator
 import com.nominori.helpdesk.security.filter.ApiKeyFilter
 import com.nominori.helpdesk.security.filter.LoginThrottle
 import com.nominori.helpdesk.security.filter.LoginThrottleFilter
@@ -30,11 +30,11 @@ class SecurityConfig {
     /** Machine API: stateless, API-key authenticated, no CSRF/session. */
     @Bean
     @Order(1)
-    fun apiFilterChain(http: HttpSecurity, projects: ProjectService): SecurityFilterChain {
+    fun apiFilterChain(http: HttpSecurity, authenticator: ApiKeyAuthenticator): SecurityFilterChain {
         http.securityMatcher("/api/**")
             .csrf { it.disable() }
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
-            .addFilterBefore(ApiKeyFilter(projects), BasicAuthenticationFilter::class.java)
+            .addFilterBefore(ApiKeyFilter(authenticator), BasicAuthenticationFilter::class.java)
             .authorizeHttpRequests { it.anyRequest().hasRole("REPORTER") }
             .exceptionHandling { it.authenticationEntryPoint(HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)) }
             .httpBasic { it.disable() }

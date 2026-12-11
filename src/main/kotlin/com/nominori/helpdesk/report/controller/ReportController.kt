@@ -1,9 +1,9 @@
 package com.nominori.helpdesk.report.controller
 
+import com.nominori.helpdesk.project.dto.ProjectPrincipal
 import com.nominori.helpdesk.report.dto.ReportAccepted
 import com.nominori.helpdesk.report.dto.ReportRequest
 import com.nominori.helpdesk.report.service.ReportService
-import com.nominori.helpdesk.security.filter.ProjectPrincipal
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
