@@ -1,0 +1,16 @@
+{
+  "title": "Tablica",
+  "description": "Przeciągaj zgłoszenia między kolumnami, aby przesuwać je przez kolejne etapy.",
+  "allProjects": "Wszystkie projekty",
+  "emptyColumn": "Upuść zgłoszenia tutaj",
+  "moveFailed": "Nie udało się przenieść #{{id}}. Przywrócono poprzednie miejsce.",
+  "moved": "Przeniesiono #{{id}} do: {{column}}",
+  "a11y": {
+    "instructions": "Aby podnieść zgłoszenie, naciśnij spację lub Enter. Strzałkami przenieś je do innej kolumny, a następnie naciśnij spację lub Enter, aby upuścić, albo Escape, aby anulować.",
+    "pickedUp": "Podniesiono: {{title}}.",
+    "over": "{{title}} nad kolumną {{column}}.",
+    "notOver": "{{title}} nie jest nad żadną kolumną.",
+    "dropped": "Przeniesiono {{title}} do: {{column}}.",
+    "cancelled": "Anulowano przenoszenie: {{title}}."
+  }
+}

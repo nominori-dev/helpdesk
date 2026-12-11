@@ -1,15 +1,19 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import enAuth from './locales/en/auth.json'
+import enBoard from './locales/en/board.json'
 import enCommon from './locales/en/common.json'
 import enReports from './locales/en/reports.json'
 import plAuth from './locales/pl/auth.json'
+import plBoard from './locales/pl/board.json'
 import plCommon from './locales/pl/common.json'
 import plReports from './locales/pl/reports.json'
 import ruAuth from './locales/ru/auth.json'
+import ruBoard from './locales/ru/board.json'
 import ruCommon from './locales/ru/common.json'
 import ruReports from './locales/ru/reports.json'
 import ukAuth from './locales/uk/auth.json'
+import ukBoard from './locales/uk/board.json'
 import ukCommon from './locales/uk/common.json'
 import ukReports from './locales/uk/reports.json'
 
@@ -27,10 +31,10 @@ export const LANGUAGE_NAMES: Record<Language, string> = {
 }
 
 export const resources = {
-  en: { common: enCommon, auth: enAuth, reports: enReports },
-  pl: { common: plCommon, auth: plAuth, reports: plReports },
-  uk: { common: ukCommon, auth: ukAuth, reports: ukReports },
-  ru: { common: ruCommon, auth: ruAuth, reports: ruReports },
+  en: { common: enCommon, auth: enAuth, reports: enReports, board: enBoard },
+  pl: { common: plCommon, auth: plAuth, reports: plReports, board: plBoard },
+  uk: { common: ukCommon, auth: ukAuth, reports: ukReports, board: ukBoard },
+  ru: { common: ruCommon, auth: ruAuth, reports: ruReports, board: ruBoard },
 } as const
 
 const STORAGE_KEY = 'helpdesk.language'
@@ -61,7 +65,7 @@ void i18n.use(initReactI18next).init({
   fallbackLng: DEFAULT_LANGUAGE,
   supportedLngs: LANGUAGES,
   defaultNS: 'common',
-  ns: ['common', 'auth', 'reports'],
+  ns: ['common', 'auth', 'reports', 'board'],
   interpolation: { escapeValue: false },
   returnNull: false,
 })

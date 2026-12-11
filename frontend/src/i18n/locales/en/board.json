@@ -1,0 +1,16 @@
+{
+  "title": "Board",
+  "description": "Drag issues between columns to move them through the workflow.",
+  "allProjects": "All projects",
+  "emptyColumn": "Drop issues here",
+  "moveFailed": "Couldn't move #{{id}}. It was put back.",
+  "moved": "#{{id}} moved to {{column}}",
+  "a11y": {
+    "instructions": "To pick up an issue, press space or enter. Use the arrow keys to move it to another column, then press space or enter to drop it, or escape to cancel.",
+    "pickedUp": "Picked up {{title}}.",
+    "over": "{{title}} is over {{column}}.",
+    "notOver": "{{title}} is not over a column.",
+    "dropped": "{{title}} moved to {{column}}.",
+    "cancelled": "Moving {{title}} was cancelled."
+  }
+}

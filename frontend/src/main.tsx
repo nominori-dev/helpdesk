@@ -5,6 +5,7 @@ import { createRouter, RouterProvider } from '@tanstack/react-router'
 import { MotionConfig } from 'motion/react'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { RouteError } from '@/components/route-error'
 import { ApiError, onUnauthorized } from '@/lib/api/http'
 import { ThemeProvider } from '@/lib/theme'
 import { routeTree } from './routeTree.gen'
@@ -25,6 +26,7 @@ const router = createRouter({
   context: { queryClient },
   defaultPreload: 'intent',
   defaultPreloadStaleTime: 0,
+  defaultErrorComponent: RouteError,
   scrollRestoration: true,
 })
 

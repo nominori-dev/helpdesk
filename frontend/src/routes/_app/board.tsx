@@ -1,10 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useTranslation } from 'react-i18next'
-import { ComingSoon } from '@/components/coming-soon'
+import { z } from 'zod'
+import { BoardPage } from '@/features/board/board-page'
 
 export const Route = createFileRoute('/_app/board')({
-  component: function Page() {
-    const { t } = useTranslation()
-    return <ComingSoon title={t('nav.board')} />
+  validateSearch: z.object({ projectId: z.coerce.number().int().positive().optional().catch(undefined) }),
+  component: function Board() {
+    return <BoardPage projectId={Route.useSearch().projectId} />
   },
 })
