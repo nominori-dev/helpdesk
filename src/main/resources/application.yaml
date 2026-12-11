@@ -9,6 +9,10 @@ spring:
     open-in-view: false
   flyway:
     enabled: true
+  data:
+    web:
+      pageable:
+        max-page-size: 200
   servlet:
     multipart:
       max-request-size: 1MB
@@ -17,6 +21,9 @@ server:
     max-swallow-size: 1MB
 helpdesk:
   default-project-name: Default
+  # Port of the internal API connector (ADR-0001); 0 serves the internal API on the main port (dev/test only).
+  internal-api:
+    port: ${HELPDESK_INTERNAL_PORT:0}
   secret-key: ${HELPDESK_SECRET_KEY:}
   bootstrap-admin:
     username: ${HELPDESK_ADMIN_USER:}

@@ -35,6 +35,9 @@ class UserServiceImpl(
     @Transactional(readOnly = true)
     override fun list(): List<UserDto> = users.findAll().sortedBy { it.username.lowercase() }.map { it.toDto() }
 
+    @Transactional(readOnly = true)
+    override fun findByUsername(username: String): UserDto? = users.findByUsernameIgnoreCase(username)?.toDto()
+
     override fun count(): Long = users.count()
 
     @Transactional

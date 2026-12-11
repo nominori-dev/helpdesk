@@ -9,10 +9,14 @@ Stack: Kotlin 2.3, Spring Boot 4.1, Vaadin 25 (Flow, Kotlin), JPA, Gradle KTS, J
 - Build: `./gradlew build -x test`
 
 ## Layout (src/main/kotlin/com/nominori/helpdesk)
-report/ project/ connection/ summary/ pipeline/ security/ ui/(shared shell, theme) — one package per feature slice.
+report/ project/ connection/ summary/ pipeline/ security/ ui/(shared shell, theme) web/(shared HTTP API infra) — one package per feature slice.
 Each slice is layered: `ui/` (Vaadin views) → `dto/` → `service/` (interface + `*Impl`) → `repository/` → `model/` (entities).
 UI only calls service interfaces and only sees DTOs (enums are fine), never repositories or entities.
 Slices avoid cycles via events (`ProjectDeletingEvent`, `ReportDeletingEvent`, `ConnectionDeletingEvent`).
+Two HTTP APIs (docs/adr/0001): public `/api/v1/**` (API key) and internal `/internal/api/**` (session + CSRF, for the
+admin frontend). Internal controllers go in `<slice>/controller/internal/`, map under `InternalApi.PREFIX`, return DTOs
+or `PageDto`; errors are ProblemDetail via `web/ApiExceptionHandler` (NoSuchElement→404, require→400, check→409).
+Admin-only endpoints use `@PreAuthorize("hasRole('ADMIN')")`. Tests log in with `web/InternalApiTestClient` (test sources).
 Credentials live in `connection/` (encrypted); pipeline steps reference a connection by id.
 Themes: `ui/AppShell` (Lumo + `META-INF/resources/palettes.css`), per-user scheme/palette in `security` prefs.
 

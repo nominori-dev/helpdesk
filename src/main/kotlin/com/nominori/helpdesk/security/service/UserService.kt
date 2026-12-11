@@ -7,6 +7,7 @@ import org.springframework.security.core.userdetails.UserDetailsService
 
 interface UserService : UserDetailsService {
     fun list(): List<UserDto>
+    fun findByUsername(username: String): UserDto?
     fun create(username: String, rawPassword: String, role: Role): UserDto
     fun changePassword(username: String, rawPassword: String)
     fun changeOwnPassword(username: String, currentPassword: String, newPassword: String)

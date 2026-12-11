@@ -11,7 +11,8 @@ services:
   app:
     build: .
     depends_on: [mysql]
-    ports: ["8080:8080"]
+    # 8081 is the internal API (admin frontend); bind it to the host loopback / internal network only.
+    ports: ["8080:8080", "127.0.0.1:8081:8081"]
     environment:
       SPRING_PROFILES_ACTIVE: prod
       HELPDESK_DB_URL: jdbc:mysql://mysql:3306/helpdesk
