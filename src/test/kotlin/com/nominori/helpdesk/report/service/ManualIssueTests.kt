@@ -103,6 +103,6 @@ class ManualIssueTests(
         val all = reports.board(null).map { it.id }
         assertTrue(all.containsAll(listOf(ia, ib, viaApi)))
         assertEquals(WorkflowStatus.IN_PROGRESS, reports.board(null).first { it.id == ia }.workflowStatus)
-        assertFailsWith<IllegalArgumentException> { reports.moveToWorkflow(Long.MAX_VALUE, WorkflowStatus.CLOSED) }
+        assertFailsWith<NoSuchElementException> { reports.moveToWorkflow(Long.MAX_VALUE, WorkflowStatus.CLOSED) }
     }
 }

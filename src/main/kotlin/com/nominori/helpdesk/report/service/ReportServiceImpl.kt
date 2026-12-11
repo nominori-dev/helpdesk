@@ -19,10 +19,15 @@ import com.nominori.helpdesk.report.dto.ReportSource
 import com.nominori.helpdesk.report.dto.ReportStatus
 import com.nominori.helpdesk.report.dto.WorkflowStatus
 import com.nominori.helpdesk.report.repository.BugReportRepository
+import com.nominori.helpdesk.report.repository.ReportSpecifications
+import com.nominori.helpdesk.report.dto.ReportFilter
 import com.nominori.helpdesk.summary.service.SummaryGenerator
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.context.event.EventListener
+import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import tools.jackson.databind.json.JsonMapper
@@ -103,12 +108,27 @@ class ReportServiceImpl(
         else reports.findRecentByProject(projectId, PageRequest.of(0, limit))).map { it.toRow() }
 
     @Transactional(readOnly = true)
+    override fun search(filter: ReportFilter, pageable: Pageable): Page<ReportRow> {
+        val orders = pageable.sort.map { order ->
+            require(order.property in ReportService.SORTABLE) {
+                "Cannot sort by '${order.property}'; allowed: ${ReportService.SORTABLE.joinToString()}"
+            }
+            if (order.property == "project") order.withProperty("project.name") else order
+        }.toList()
+        // newest first by default; id breaks ties so pages are stable
+        val sort = Sort.by(orders.ifEmpty { listOf(Sort.Order.desc("receivedAt")) })
+            .let { if (orders.any { it.property == "id" }) it else it.and(Sort.by(Sort.Order.desc("id"))) }
+        val page = PageRequest.of(pageable.pageNumber, pageable.pageSize, sort)
+        return reports.findAll(ReportSpecifications.matching(filter), page).map { it.toRow() }
+    }
+
+    @Transactional(readOnly = true)
     override fun detail(id: Long): ReportDetailDto? = reports.findWithProject(id)?.toDetail()
 
     @Transactional
     override fun assign(reportId: Long, projectId: Long) {
-        val report = reports.findWithProject(reportId) ?: error("Report not found")
-        val target = projectRepo.findById(projectId).orElseThrow()
+        val report = reports.findWithProject(reportId) ?: throw NoSuchElementException("Report not found")
+        val target = projectRepo.findById(projectId).orElseThrow { IllegalArgumentException("Project not found") }
         report.project = target
         report.status = if (target.isDefault) ReportStatus.MANUAL else ReportStatus.NEW
         if (!target.isDefault) publisher.publishEvent(ReportAttachedEvent(reportId))
@@ -116,11 +136,12 @@ class ReportServiceImpl(
 
     @Transactional
     override fun moveToWorkflow(reportId: Long, status: WorkflowStatus) {
-        reports.findById(reportId).orElseThrow { IllegalArgumentException("Report not found") }.workflowStatus = status
+        reports.findById(reportId).orElseThrow { NoSuchElementException("Report not found") }.workflowStatus = status
     }
 
     @Transactional
     override fun delete(reportId: Long) {
+        if (!reports.existsById(reportId)) throw NoSuchElementException("Report not found")
         publisher.publishEvent(ReportDeletingEvent(reportId))
         reports.deleteById(reportId)
     }

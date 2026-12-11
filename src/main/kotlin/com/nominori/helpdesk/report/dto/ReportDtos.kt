@@ -34,6 +34,15 @@ data class CreateIssueRequest(
     val runPipeline: Boolean = false,
 )
 
+/** Filters of the paged report list; null means "any". [q] searches title and description (case-insensitive). */
+data class ReportFilter(
+    val projectId: Long? = null,
+    val status: ReportStatus? = null,
+    val workflowStatus: WorkflowStatus? = null,
+    val severity: Severity? = null,
+    val q: String? = null,
+)
+
 data class ReportAccepted(val id: Long, val project: String, val status: ReportStatus)
 
 data class ReportRow(

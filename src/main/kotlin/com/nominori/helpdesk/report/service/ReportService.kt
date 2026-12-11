@@ -4,10 +4,13 @@ import com.nominori.helpdesk.project.dto.ProjectDto
 import com.nominori.helpdesk.report.dto.CreateIssueRequest
 import com.nominori.helpdesk.report.dto.ReportAccepted
 import com.nominori.helpdesk.report.dto.ReportDetailDto
+import com.nominori.helpdesk.report.dto.ReportFilter
 import com.nominori.helpdesk.report.dto.ReportRequest
 import com.nominori.helpdesk.report.dto.ReportRow
 import com.nominori.helpdesk.report.dto.ReportStatus
 import com.nominori.helpdesk.report.dto.WorkflowStatus
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 
 interface ReportService {
     /**
@@ -28,6 +31,13 @@ interface ReportService {
     /** Reports of one project, or of all projects when [projectId] is null (used by the kanban board). */
     fun board(projectId: Long?, limit: Int = 500): List<ReportRow>
 
+    /**
+     * Paged, filtered list. Sortable by [SORTABLE] properties (default: newest first); `project` sorts by project
+     * name, `severity`/`status`/`workflowStatus` sort by their name. Unknown sort properties throw
+     * IllegalArgumentException.
+     */
+    fun search(filter: ReportFilter, pageable: Pageable): Page<ReportRow>
+
     fun detail(id: Long): ReportDetailDto?
 
     /** Manual triage: attach a report (typically from Default) to a project and fire its pipeline. */
@@ -39,4 +49,9 @@ interface ReportService {
 
     /** Updates the technical pipeline status (used by the pipeline slice while it runs). */
     fun updateStatus(reportId: Long, status: ReportStatus)
+
+    companion object {
+        /** Sort properties accepted by [search]. */
+        val SORTABLE = setOf("id", "title", "project", "severity", "status", "workflowStatus", "source", "receivedAt")
+    }
 }
