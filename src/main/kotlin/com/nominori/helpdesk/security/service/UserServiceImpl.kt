@@ -1,5 +1,6 @@
 package com.nominori.helpdesk.security.service
 
+import com.nominori.helpdesk.security.dto.CurrentUserDto
 import com.nominori.helpdesk.security.dto.UserDto
 import com.nominori.helpdesk.security.dto.UserPreferencesDto
 import com.nominori.helpdesk.security.dto.preferences
@@ -14,11 +15,14 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import tools.jackson.core.type.TypeReference
+import tools.jackson.databind.json.JsonMapper
 
 @Service
 class UserServiceImpl(
     private val users: AppUserRepository,
     private val encoder: PasswordEncoder,
+    private val json: JsonMapper,
 ) : UserService {
 
     @Transactional(readOnly = true)
@@ -94,6 +98,40 @@ class UserServiceImpl(
         u.palette = preferences.palette
     }
 
+    @Transactional(readOnly = true)
+    override fun get(id: Long): UserDto = users.findById(id).orElseThrow().toDto()
+
+    @Transactional
+    override fun resetPassword(id: Long, rawPassword: String) {
+        requireStrong(rawPassword)
+        val u = users.findById(id).orElseThrow()
+        u.passwordHash = encoder.encode(rawPassword)!!
+    }
+
+    @Transactional(readOnly = true)
+    override fun currentUser(username: String): CurrentUserDto {
+        val u = users.findByUsernameIgnoreCase(username) ?: throw NoSuchElementException("Unknown user")
+        return CurrentUserDto(u.id!!, u.username, u.role, u.preferences(), readUiSettings(u.uiSettings))
+    }
+
+    @Transactional
+    override fun replaceUiSettings(username: String, settings: Map<String, Any?>): Map<String, Any?> {
+        val serialized = json.writeValueAsString(settings)
+        require(serialized.toByteArray(Charsets.UTF_8).size <= UserService.MAX_UI_SETTINGS_BYTES) {
+            "UI settings must not exceed ${UserService.MAX_UI_SETTINGS_BYTES} bytes"
+        }
+        val u = users.findByUsernameIgnoreCase(username) ?: throw NoSuchElementException("Unknown user")
+        u.uiSettings = serialized
+        return readUiSettings(serialized)
+    }
+
+    private fun readUiSettings(stored: String?): Map<String, Any?> =
+        if (stored.isNullOrBlank()) emptyMap() else json.readValue(stored, uiSettingsType)
+
     private fun requireStrong(pw: String) =
         require(pw.length >= 10) { "Password must be at least 10 characters" }
+
+    private companion object {
+        val uiSettingsType = object : TypeReference<Map<String, Any?>>() {}
+    }
 }

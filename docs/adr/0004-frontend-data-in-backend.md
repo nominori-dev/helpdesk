@@ -38,3 +38,10 @@ account in the `security` slice. No separate frontend database.
   consistency boundary for a few rows per user.
 - **localStorage only** — preferences lost per browser/device; acceptable only for view state.
 - **Typed column per setting** — strong validation, but a migration and DTO change for every UI tweak.
+
+## Implementation note
+
+Milestone 1 adds the nullable `ui_settings` column (Flyway `V6__ui_settings.sql`, JSON object stored as text,
+16 KB limit) and `GET /internal/api/me`, `PATCH /internal/api/me/preferences` and `PUT /internal/api/me/ui-settings`.
+`color_scheme` and `palette` stay typed columns for now because Vaadin and the new frontend run side by side
+and Vaadin still reads them; they move into `ui_settings` (copied by a Flyway migration) when Vaadin is removed.

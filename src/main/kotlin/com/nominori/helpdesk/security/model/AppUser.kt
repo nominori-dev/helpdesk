@@ -45,6 +45,9 @@ class AppUser(
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     var palette: ColorPalette = ColorPalette.DEFAULT,
+    /** Opaque JSON object owned by the frontend (ADR-0004); null means no settings saved yet. */
+    @Column(name = "ui_settings", columnDefinition = "TEXT")
+    var uiSettings: String? = null,
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null,
 )

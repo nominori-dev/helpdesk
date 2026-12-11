@@ -14,3 +14,12 @@ data class UserPreferencesDto(
 
 fun AppUser.toDto() = UserDto(id!!, username, role, enabled)
 fun AppUser.preferences() = UserPreferencesDto(colorScheme, palette)
+
+/** The signed-in user as the frontend loads it at start (ADR-0004); `uiSettings` is `{}` when unset. */
+data class CurrentUserDto(
+    val id: Long,
+    val username: String,
+    val role: Role,
+    val preferences: UserPreferencesDto,
+    val uiSettings: Map<String, Any?>,
+)
