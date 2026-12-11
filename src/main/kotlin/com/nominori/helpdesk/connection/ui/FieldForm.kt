@@ -1,4 +1,4 @@
-package com.nominori.helpdesk.ui
+package com.nominori.helpdesk.connection.ui
 
 import com.nominori.helpdesk.connection.dto.FieldSpec
 import com.vaadin.flow.component.AbstractField

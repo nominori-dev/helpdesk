@@ -4,7 +4,6 @@ import com.nominori.helpdesk.connection.dto.ConnectionDto
 import com.nominori.helpdesk.connection.dto.ConnectionSaveRequest
 import com.nominori.helpdesk.connection.model.ConnectionType
 import com.nominori.helpdesk.connection.service.ConnectionService
-import com.nominori.helpdesk.ui.FieldForm
 import com.nominori.helpdesk.ui.MainLayout
 import com.nominori.helpdesk.ui.confirm
 import com.nominori.helpdesk.ui.error
