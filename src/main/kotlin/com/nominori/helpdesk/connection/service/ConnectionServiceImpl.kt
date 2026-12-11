@@ -3,6 +3,7 @@ package com.nominori.helpdesk.connection.service
 import com.nominori.helpdesk.connection.dto.ActionResult
 import com.nominori.helpdesk.connection.dto.ConnectionDto
 import com.nominori.helpdesk.connection.dto.ConnectionSaveRequest
+import com.nominori.helpdesk.connection.dto.ConnectionTypeDto
 import com.nominori.helpdesk.connection.dto.FieldSpec
 import com.nominori.helpdesk.connection.event.ConnectionDeletingEvent
 import com.nominori.helpdesk.connection.model.Connection
@@ -25,6 +26,9 @@ class ConnectionServiceImpl(
     private fun provider(type: ConnectionType) = providerByType.getValue(type)
 
     override fun fields(type: ConnectionType): List<FieldSpec> = provider(type).fields
+
+    override fun types(): List<ConnectionTypeDto> =
+        ConnectionType.entries.filter { it in providerByType }.map { ConnectionTypeDto(it, it.label, provider(it).fields) }
 
     @Transactional(readOnly = true)
     override fun list(type: ConnectionType?): List<ConnectionDto> =

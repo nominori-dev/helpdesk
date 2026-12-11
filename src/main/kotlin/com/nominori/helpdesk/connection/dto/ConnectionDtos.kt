@@ -33,3 +33,6 @@ data class ConnectionSaveRequest(
     /** A blank secret keeps the stored one. */
     val values: Map<String, String> = emptyMap(),
 )
+
+/** A connection type with the fields its configuration form needs. */
+data class ConnectionTypeDto(val type: ConnectionType, val label: String, val fields: List<FieldSpec>)

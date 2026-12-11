@@ -3,11 +3,15 @@ package com.nominori.helpdesk.connection.service
 import com.nominori.helpdesk.connection.dto.ActionResult
 import com.nominori.helpdesk.connection.dto.ConnectionDto
 import com.nominori.helpdesk.connection.dto.ConnectionSaveRequest
+import com.nominori.helpdesk.connection.dto.ConnectionTypeDto
 import com.nominori.helpdesk.connection.dto.FieldSpec
 import com.nominori.helpdesk.connection.model.ConnectionType
 
 interface ConnectionService {
     fun fields(type: ConnectionType): List<FieldSpec>
+
+    /** All supported connection types with their field specs. */
+    fun types(): List<ConnectionTypeDto>
     fun list(type: ConnectionType? = null): List<ConnectionDto>
     fun get(id: Long): ConnectionDto?
     fun save(req: ConnectionSaveRequest): ConnectionDto
