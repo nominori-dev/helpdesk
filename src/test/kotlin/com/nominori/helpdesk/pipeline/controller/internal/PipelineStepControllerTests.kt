@@ -112,6 +112,11 @@ class PipelineStepControllerTests(
             .andExpect(jsonPath("$.id").value(id))
             .andExpect(jsonPath("$.values.body").value("""{"x":1}"""))
             .andExpect(jsonPath("$.enabled").value(false))
+            .andExpect(jsonPath("$.projectId").value(project.id))
+        call(get("/internal/api/steps/$id")).andExpect(status().isOk)
+            .andExpect(jsonPath("$.projectId").value(project.id))
+            .andExpect(jsonPath("$.connectionName").value(hook.name))
+        call(get("/internal/api/steps/999999999")).andExpect(status().isNotFound)
 
         call(get("/internal/api/projects/${project.id}/steps")).andExpect(status().isOk)
             .andExpect(jsonPath("$", hasSize<Any>(1)))

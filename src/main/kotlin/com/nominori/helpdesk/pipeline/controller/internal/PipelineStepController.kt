@@ -42,11 +42,13 @@ class PipelineStepController(private val pipeline: PipelineService) {
     fun create(@PathVariable projectId: Long, @Valid @RequestBody req: StepWriteRequest): StepDto =
         pipeline.save(req.toSave(projectId, null))
 
-    // PipelineService.save ignores projectId for an existing step (the step keeps its project); there is no
-    // lookup of a step's project by id, so a placeholder is passed.
+    @GetMapping("/steps/{id}")
+    fun get(@PathVariable id: Long): StepDto = pipeline.get(id)
+
+    /** A step keeps its project; the project is taken from the stored step. */
     @PutMapping("/steps/{id}")
     fun update(@PathVariable id: Long, @Valid @RequestBody req: StepWriteRequest): StepDto =
-        pipeline.save(req.toSave(UNKNOWN_PROJECT, id))
+        pipeline.save(req.toSave(pipeline.get(id).projectId, id))
 
     @DeleteMapping("/steps/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -71,8 +73,4 @@ class PipelineStepController(private val pipeline: PipelineService) {
     private fun StepWriteRequest.toSave(projectId: Long, stepId: Long?) = StepSaveRequest(
         projectId, stepId, type!!, connectionId!!, values, minSeverity, stopOnFailure, enabled,
     )
-
-    private companion object {
-        const val UNKNOWN_PROJECT = 0L
-    }
 }

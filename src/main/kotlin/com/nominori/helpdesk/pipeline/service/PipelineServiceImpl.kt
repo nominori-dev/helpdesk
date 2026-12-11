@@ -49,6 +49,12 @@ class PipelineServiceImpl(
         return steps.findByProjectIdOrderBySortOrderAsc(projectId).map { toDto(it, names) }
     }
 
+    @Transactional(readOnly = true)
+    override fun get(stepId: Long): StepDto {
+        val step = steps.findById(stepId).orElseThrow { NoSuchElementException("Step not found") }
+        return toDto(step, step.connectionId?.let { id -> connections.get(id)?.let { mapOf(id to it.name) } }.orEmpty())
+    }
+
     @Transactional
     override fun save(req: StepSaveRequest): StepDto {
         val connectionId = req.connectionId

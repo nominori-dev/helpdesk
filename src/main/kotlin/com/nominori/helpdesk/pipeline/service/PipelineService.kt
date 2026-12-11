@@ -13,6 +13,8 @@ interface PipelineService {
     fun fields(type: StepType): List<FieldSpec>
 
     fun list(projectId: Long): List<StepDto>
+    /** One step; throws [NoSuchElementException] when unknown. */
+    fun get(stepId: Long): StepDto
     fun save(req: StepSaveRequest): StepDto
     fun delete(stepId: Long)
     fun move(stepId: Long, delta: Int)
