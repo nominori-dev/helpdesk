@@ -1,0 +1,29 @@
+# Architecture Decision Records
+
+Short records of decisions that shape the system. One file per decision, numbered, never rewritten:
+a changed decision gets a new ADR that supersedes the old one.
+
+Status values: Proposed → Accepted → (Deprecated | Superseded by ADR-NNNN).
+
+| ADR | Title | Status |
+|---|---|---|
+| [0001](0001-split-public-and-internal-api.md) | Split public and internal API inside one application | Proposed |
+| [0002](0002-rest-openapi-for-internal-api.md) | REST + OpenAPI for the internal API | Proposed |
+| [0003](0003-durable-pipeline-events.md) | Durable pipeline execution via persisted events, no broker yet | Proposed |
+| [0004](0004-frontend-data-in-backend.md) | Frontend/user data lives in the backend database | Proposed |
+
+Milestone plan that applies these decisions: [milestone-1-frontend-preparation.md](../milestone-1-frontend-preparation.md).
+
+## Template
+
+```markdown
+# NNNN. Title
+
+- Status: Proposed
+- Date: YYYY-MM-DD
+
+## Context
+## Decision
+## Consequences
+## Alternatives considered
+```
