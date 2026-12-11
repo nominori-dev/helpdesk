@@ -1,8 +1,8 @@
-.git
-.gradle
-build
-data
-node_modules
-frontend/node_modules
-frontend/dist
-.claude
+# Backend build context: only the Gradle build and its sources are needed.
+*
+!gradlew
+!gradle/
+!settings.gradle.kts
+!build.gradle.kts
+!VERSION
+!src/

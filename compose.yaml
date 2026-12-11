@@ -1,18 +1,45 @@
+# Production stack: MySQL, backend, admin frontend. See docs/deployment.md.
+#   cp .env.example .env   # fill in the secrets
+#   docker compose up -d   # pulls the release images (or builds them from this checkout)
+name: helpdesk
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   mysql:
     image: mysql:8.4
+    restart: unless-stopped
     environment:
       MYSQL_DATABASE: helpdesk
       MYSQL_USER: helpdesk
       MYSQL_PASSWORD: ${HELPDESK_DB_PASSWORD:?set in .env}
       MYSQL_ROOT_PASSWORD: ${HELPDESK_DB_ROOT_PASSWORD:?set in .env}
     volumes:
-      - dbdata:/var/lib/mysql
-  app:
-    build: .
-    depends_on: [mysql]
-    # 8081 is the internal API (admin frontend); bind it to the host loopback / internal network only.
-    ports: ["8080:8080", "127.0.0.1:8081:8081"]
+      # All production data. Back it up with scripts/backup.sh (a consistent SQL dump).
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysqladmin ping -h 127.0.0.1 -uroot --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    networks: [data]
+    logging: *logging
+
+  backend:
+    image: ghcr.io/nominori-dev/helpdesk-backend:${HELPDESK_VERSION:?set in .env}
+    build:
+      context: .
+      args:
+        APP_VERSION: ${HELPDESK_VERSION}
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: prod
       HELPDESK_DB_URL: jdbc:mysql://mysql:3306/helpdesk
@@ -21,10 +48,36 @@ services:
       HELPDESK_SECRET_KEY: ${HELPDESK_SECRET_KEY:?set in .env}
       HELPDESK_ADMIN_USER: ${HELPDESK_ADMIN_USER:-admin}
       HELPDESK_ADMIN_PASSWORD: ${HELPDESK_ADMIN_PASSWORD:?set in .env}
+      TZ: ${TZ:-UTC}
+    # Public API (/api/v1) only. Put a TLS reverse proxy in front of it. The internal API (8081) stays on the
+    # compose network for the frontend; health (8082) stays inside the container.
+    ports:
+      - "${HELPDESK_PUBLIC_BIND:-8080}:8080"
+    networks: [data, app]
+    logging: *logging
+
   frontend:
-    build: ./frontend
-    depends_on: [app]
-    # Admin UI (ADR-0005); internal network only, like the internal API it proxies to.
-    ports: ["127.0.0.1:8090:80"]
+    image: ghcr.io/nominori-dev/helpdesk-frontend:${HELPDESK_VERSION:?set in .env}
+    build:
+      context: ./frontend
+      args:
+        APP_VERSION: ${HELPDESK_VERSION}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      HELPDESK_BACKEND_URL: http://backend:8081
+    # Admin UI: internal network only (loopback by default; set an internal interface address to share it).
+    ports:
+      - "${HELPDESK_ADMIN_BIND:-127.0.0.1:8090}:8080"
+    networks: [app]
+    logging: *logging
+
+networks:
+  data: {}
+  app: {}
+
 volumes:
-  dbdata:
+  mysql-data:
+    name: ${HELPDESK_DB_VOLUME:-helpdesk-mysql}

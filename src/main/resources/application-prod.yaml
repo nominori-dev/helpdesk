@@ -6,3 +6,10 @@ spring:
 helpdesk:
   internal-api:
     port: ${HELPDESK_INTERNAL_PORT:8081}
+management:
+  server:
+    port: ${HELPDESK_MANAGEMENT_PORT:8082}
+server:
+  # Honour X-Forwarded-For/-Proto from proxies on private networks (the frontend's nginx, a reverse proxy),
+  # so login and API-key throttling see the real client address.
+  forward-headers-strategy: native
