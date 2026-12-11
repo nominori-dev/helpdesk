@@ -11,7 +11,7 @@ Decisions applied: [ADR-0001](adr/0001-split-public-and-internal-api.md),
 
 - [x] **Migration strategy**: Vaadin and the new frontend run side by side; screens move one at a time.
 - [x] **Operator auth**: session login (JSON `POST /internal/api/auth/login`) for now; OIDC later.
-- [ ] **Frontend stack** (after this milestone's API exists).
+- [x] **Frontend stack**: see [ADR-0005](adr/0005-frontend-stack.md) and [frontend-design.md](frontend-design.md).
 
 ## Tasks
 

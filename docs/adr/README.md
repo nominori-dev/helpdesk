@@ -11,6 +11,7 @@ Status values: Proposed → Accepted → (Deprecated | Superseded by ADR-NNNN).
 | [0002](0002-rest-openapi-for-internal-api.md) | REST + OpenAPI for the internal API | Proposed |
 | [0003](0003-durable-pipeline-events.md) | Durable pipeline execution via persisted events, no broker yet | Proposed |
 | [0004](0004-frontend-data-in-backend.md) | Frontend/user data lives in the backend database | Proposed |
+| [0005](0005-frontend-stack.md) | Frontend stack: Vite SPA with React, Tailwind, shadcn/ui and Motion | Proposed |
 
 Milestone plan that applies these decisions: [milestone-1-frontend-preparation.md](../milestone-1-frontend-preparation.md).
 
