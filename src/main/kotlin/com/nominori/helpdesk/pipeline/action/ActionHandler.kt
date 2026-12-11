@@ -3,7 +3,10 @@ package com.nominori.helpdesk.pipeline.action
 import com.nominori.helpdesk.connection.dto.ActionResult
 import com.nominori.helpdesk.connection.dto.FieldSpec
 import com.nominori.helpdesk.pipeline.model.StepType
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Component
+import org.springframework.web.client.ResourceAccessException
+import org.springframework.web.client.RestClientResponseException
 import tools.jackson.databind.json.JsonMapper
 
 /**
@@ -14,6 +17,26 @@ class ActionContext(val vars: MutableMap<String, String>) {
     val title: String get() = vars["report.title"].orEmpty()
     val summary: String get() = vars["summary"].orEmpty()
 }
+
+/**
+ * Runs one HTTP-based action attempt and turns exceptions into a classified failure: network errors, timeouts,
+ * HTTP 5xx and 429 are retryable; other 4xx and configuration errors are permanent. Retrying is left to the
+ * pipeline runner (with backoff), so this never retries itself.
+ */
+fun classifiedHttpCall(block: () -> ActionResult): ActionResult =
+    try {
+        block()
+    } catch (e: RestClientResponseException) {
+        val status = e.statusCode
+        ActionResult(
+            false, "HTTP ${status.value()}: ${e.responseBodyAsString.take(300)}",
+            retryable = status.is5xxServerError || status.value() == HttpStatus.TOO_MANY_REQUESTS.value(),
+        )
+    } catch (e: ResourceAccessException) {
+        ActionResult(false, "Connection error: ${e.message?.take(300)}", retryable = true)
+    } catch (e: Exception) {
+        ActionResult(false, "${e.javaClass.simpleName}: ${e.message?.take(300)}")
+    }
 
 /**
  * Implement + register as a Spring bean to add a new pipeline action type.

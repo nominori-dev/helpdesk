@@ -59,3 +59,20 @@ Introducing a broker later is a transport change, not a redesign: `spring-moduli
 - **JobRunr / db-scheduler** — solid DB-backed job queues; viable, but a second mechanism next to the
   Modulith events we already structure the code around.
 - **Keep `@Async`** — not acceptable for production: work is lost on restart.
+
+## Implementation notes
+
+- `PipelineRunner` listens with `@ApplicationModuleListener(propagation = NOT_SUPPORTED)` to
+  `ReportAttachedEvent` and `PipelineRunRequestedEvent` (operator re-run, startup sweep). The run has no
+  surrounding transaction on purpose: each step execution commits on its own, so progress is visible and a crash
+  keeps the record of steps that already succeeded (which idempotency relies on). The registry still records and
+  completes the publication. Runs of the same report are serialised in-process.
+- Registry table: Flyway `V7__event_publication.sql`, based on Modulith's MySQL schema, but with `id BINARY(16)`
+  because the JPA registry's UUID id is mapped by Hibernate as `binary(16)` on MySQL.
+- Retry: `ActionResult.retryable` marks transient failures (network/timeout, 5xx, 429); the runner retries with
+  exponential backoff (`helpdesk.pipeline.retry.*`). Pipeline handlers no longer use `HttpSupport.run`'s built-in retry.
+- Bounded executor: `helpdesk.pipeline.executor.*`; a rejected run stays incomplete in the registry until restart.
+- Startup sweep re-queues NEW/PROCESSING reports without an incomplete publication (needs
+  `spring-modulith-events-core` on the compile classpath for `EventPublicationRegistry`).
+- SSE: `GET /internal/api/pipeline/events[?reportId=]`, events named `pipeline` with `PipelineProgressDto`.
+- Single instance only: per-report locking and SSE fan-out are in-memory; see Consequences for multi-instance.

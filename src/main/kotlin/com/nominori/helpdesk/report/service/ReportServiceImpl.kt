@@ -161,4 +161,10 @@ class ReportServiceImpl(
     override fun updateStatus(reportId: Long, status: ReportStatus) {
         reports.updateStatus(reportId, status)
     }
+
+    // --- Pipeline execution (ADR-0003) -------------------------------------------------------------------------
+
+    @Transactional(readOnly = true)
+    override fun idsWithStatus(statuses: Set<ReportStatus>): List<Long> =
+        if (statuses.isEmpty()) emptyList() else reports.findIdsByStatusIn(statuses)
 }

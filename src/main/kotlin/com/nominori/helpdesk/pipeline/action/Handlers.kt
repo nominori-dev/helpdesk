@@ -18,7 +18,7 @@ class GithubActionHandler(private val http: HttpSupport) : ActionHandler {
     )
 
     override fun execute(ctx: ActionContext, connection: Map<String, String>, config: Map<String, String>): ActionResult =
-        http.run {
+        classifiedHttpCall {
             val repo = config.value("repo")
             require(Regex("[\\w.-]+/[\\w.-]+").matches(repo)) { "Repository must look like owner/name" }
             val base = http.requireHttpUrl(connection.value("apiUrl", "https://api.github.com")).toString().trimEnd('/')
@@ -44,7 +44,7 @@ class GitlabActionHandler(private val http: HttpSupport) : ActionHandler {
     )
 
     override fun execute(ctx: ActionContext, connection: Map<String, String>, config: Map<String, String>): ActionResult =
-        http.run {
+        classifiedHttpCall {
             val base = http.requireHttpUrl(connection.value("baseUrl", "https://gitlab.com")).toString().trimEnd('/')
             val body = mapOf(
                 "title" to ctx.title,
@@ -75,7 +75,7 @@ class CustomHttpActionHandler(private val http: HttpSupport) : ActionHandler {
     )
 
     override fun execute(ctx: ActionContext, connection: Map<String, String>, config: Map<String, String>): ActionResult =
-        http.run {
+        classifiedHttpCall {
             val uri = http.requireHttpUrl(connection.value("url"))
             val method = HttpMethod.valueOf(config.value("method", "POST").uppercase())
             require(method in setOf(HttpMethod.POST, HttpMethod.PUT, HttpMethod.PATCH)) { "Method must be POST, PUT or PATCH" }

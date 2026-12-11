@@ -24,6 +24,7 @@ import com.nominori.helpdesk.report.dto.WorkflowStatus
 import com.nominori.helpdesk.summary.dto.SummaryInput
 import com.nominori.helpdesk.summary.service.SummaryGenerator
 import java.time.Instant
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -37,6 +38,7 @@ class PipelineServiceImpl(
     private val connections: ConnectionService,
     private val runner: PipelineRunner,
     private val summaries: SummaryGenerator,
+    private val publisher: ApplicationEventPublisher,
 ) : PipelineService {
 
     override fun fields(type: StepType): List<FieldSpec> = actions.handler(type).fields
@@ -126,7 +128,12 @@ class PipelineServiceImpl(
         return runner.runAction(step, ActionContext(runner.varsFor(sample)))
     }
 
-    override fun rerun(reportId: Long) = runner.runAsync(reportId)
+    /**
+     * Durable re-run: the event is stored with this transaction and processed asynchronously. Steps that already
+     * succeeded for the report are skipped, so only failed and not-yet-run steps execute again.
+     */
+    @Transactional
+    override fun rerun(reportId: Long) = publisher.publishEvent(PipelineRunRequestedEvent(reportId))
 
     @Transactional(readOnly = true)
     override fun executions(reportId: Long): List<StepExecutionDto> =

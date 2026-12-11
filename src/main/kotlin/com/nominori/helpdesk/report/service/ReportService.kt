@@ -50,6 +50,11 @@ interface ReportService {
     /** Updates the technical pipeline status (used by the pipeline slice while it runs). */
     fun updateStatus(reportId: Long, status: ReportStatus)
 
+    // --- Pipeline execution (ADR-0003) -------------------------------------------------------------------------
+
+    /** Ids of reports in one of [statuses]; used by the pipeline's startup sweep for unfinished work. */
+    fun idsWithStatus(statuses: Set<ReportStatus>): List<Long>
+
     companion object {
         /** Sort properties accepted by [search]. */
         val SORTABLE = setOf("id", "title", "project", "severity", "status", "workflowStatus", "source", "receivedAt")

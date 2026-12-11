@@ -13,7 +13,16 @@ data class FieldSpec(
     val default: String = "",
 )
 
-data class ActionResult(val success: Boolean, val message: String, val url: String? = null)
+/**
+ * Outcome of an action or connection test. [retryable] marks a transient failure (network error, timeout,
+ * HTTP 5xx or 429) that the pipeline may retry; other failures are permanent.
+ */
+data class ActionResult(
+    val success: Boolean,
+    val message: String,
+    val url: String? = null,
+    val retryable: Boolean = false,
+)
 
 /** Secret values are blanked ([values] never contains them). */
 data class ConnectionDto(

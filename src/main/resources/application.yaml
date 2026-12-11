@@ -13,6 +13,14 @@ spring:
     web:
       pageable:
         max-page-size: 200
+  modulith:
+    events:
+      # Pipeline events are stored in event_publication (Flyway V7); never let Modulith create schema.
+      jdbc:
+        schema-initialization:
+          enabled: false
+      # Re-run pipeline work whose event was stored but not completed (crash/restart) at startup (ADR-0003).
+      republish-outstanding-events-on-restart: true
   servlet:
     multipart:
       max-request-size: 1MB
@@ -28,6 +36,23 @@ helpdesk:
   bootstrap-admin:
     username: ${HELPDESK_ADMIN_USER:}
     password: ${HELPDESK_ADMIN_PASSWORD:}
+  # Pipeline execution (ADR-0003).
+  pipeline:
+    executor:
+      pool-size: 4
+      queue-capacity: 500
+      # On shutdown, running pipelines get this long to finish; unfinished ones are re-run on the next start.
+      await-termination: 30s
+    retry:
+      # Attempts per step for transient failures (network, timeouts, HTTP 5xx/429); 1 disables retries.
+      max-attempts: 4
+      initial-backoff: 2s
+      multiplier: 2.0
+      max-backoff: 1m
+    # Re-queue reports left NEW/PROCESSING without pending work when the application starts.
+    startup-sweep: true
+    # Server-Sent Events stream lifetime; the browser's EventSource reconnects after it.
+    sse-timeout: 30m
 springdoc:
   api-docs:
     enabled: false

@@ -115,6 +115,27 @@ class HandlersTest {
     }
 
     @Test
+    fun `failures are classified as retryable only for 5xx, 429 and network errors`() {
+        fun retryable(code: Int): Boolean {
+            stop()
+            val base = start(code, "x")
+            return CustomHttpActionHandler(http).execute(ctx(), mapOf("url" to "$base/x"), mapOf("body" to "{}")).retryable
+        }
+        assertTrue(retryable(503))
+        assertTrue(retryable(500))
+        assertTrue(retryable(429))
+        assertFalse(retryable(400))
+        assertFalse(retryable(401))
+        assertFalse(retryable(404))
+        val refused = GithubActionHandler(http).execute(ctx(), mapOf("token" to "t", "apiUrl" to "http://127.0.0.1:1"), mapOf("repo" to "o/r"))
+        assertFalse(refused.success)
+        assertTrue(refused.retryable, refused.message)
+        val config = GithubActionHandler(http).execute(ctx(), mapOf("token" to "t"), mapOf("repo" to "not a repo"))
+        assertFalse(config.success)
+        assertFalse(config.retryable)
+    }
+
+    @Test
     fun `connection providers test credentials against the remote api`() {
         val gh = start(200, """{"login":"octo"}""")
         val ok = GithubConnectionProvider(http).test(mapOf("token" to "tok", "apiUrl" to gh))

@@ -5,22 +5,37 @@ import com.nominori.helpdesk.connection.service.ConfigCodec
 import com.nominori.helpdesk.connection.service.ConnectionService
 import com.nominori.helpdesk.pipeline.action.ActionContext
 import com.nominori.helpdesk.pipeline.action.ActionRegistry
+import com.nominori.helpdesk.pipeline.dto.PipelineProgressDto
+import com.nominori.helpdesk.pipeline.dto.ProgressKind
 import com.nominori.helpdesk.pipeline.model.ExecStatus
 import com.nominori.helpdesk.pipeline.model.PipelineStep
 import com.nominori.helpdesk.pipeline.model.StepExecution
 import com.nominori.helpdesk.pipeline.repository.PipelineStepRepository
 import com.nominori.helpdesk.pipeline.repository.StepExecutionRepository
 import com.nominori.helpdesk.report.dto.ReportDetailDto
+import com.nominori.helpdesk.report.dto.ReportStatus
 import com.nominori.helpdesk.report.event.ReportAttachedEvent
 import com.nominori.helpdesk.report.service.ReportService
-import com.nominori.helpdesk.report.dto.ReportStatus
 import com.nominori.helpdesk.summary.service.Anonymizer
 import org.slf4j.LoggerFactory
-import org.springframework.scheduling.annotation.Async
+import org.springframework.modulith.events.ApplicationModuleListener
 import org.springframework.stereotype.Service
-import org.springframework.transaction.event.TransactionPhase
-import org.springframework.transaction.event.TransactionalEventListener
+import org.springframework.transaction.annotation.Propagation
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
+/**
+ * Runs a project's pipeline for a report (ADR-0003).
+ *
+ * Triggered by durable events (stored in the event publication registry by the publishing transaction and
+ * re-submitted after a restart). Runs are idempotent: a step that already has a SUCCESS execution for the report
+ * is skipped and its result URL is restored, so a re-run only executes failed and not-yet-run steps and never
+ * creates duplicate external issues. Transient step failures are retried with exponential backoff.
+ *
+ * Listeners run without a surrounding transaction (each step execution is committed on its own), so progress is
+ * visible while the run is going and a crash mid-run keeps the record of the steps that already succeeded.
+ */
 @Service
 class PipelineRunner(
     private val reports: ReportService,
@@ -30,15 +45,16 @@ class PipelineRunner(
     private val codec: ConfigCodec,
     private val connections: ConnectionService,
     private val anonymizer: Anonymizer,
+    private val props: PipelineProperties,
+    private val progress: PipelineProgressBroadcaster,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
-    @Async
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @ApplicationModuleListener(propagation = Propagation.NOT_SUPPORTED)
     fun onAttached(event: ReportAttachedEvent) = execute(event.reportId)
 
-    @Async
-    fun runAsync(reportId: Long) = execute(reportId)
+    @ApplicationModuleListener(propagation = Propagation.NOT_SUPPORTED)
+    fun onRunRequested(event: PipelineRunRequestedEvent) = execute(event.reportId)
 
     /** Template variables; every piece of free text is anonymised before it can leave the system. */
     fun varsFor(r: ReportDetailDto): MutableMap<String, String> = mutableMapOf(
@@ -55,40 +71,108 @@ class PipelineRunner(
         "summary" to r.summaryMarkdown.orEmpty(),
     )
 
-    /** Runs one action: resolves the step's connection and executes the handler. Never throws. */
+    /** Runs one action attempt: resolves the step's connection and executes the handler. Never throws. */
     fun runAction(step: PipelineStep, ctx: ActionContext): ActionResult = runCatching {
         val connectionId = step.connectionId ?: error("No connection selected for this step")
         actions.handler(step.type).execute(ctx, connections.resolve(connectionId), codec.decode(step.config))
     }.getOrElse { ActionResult(false, "${it.javaClass.simpleName}: ${it.message}") }
 
-    fun execute(reportId: Long) {
+    /** Runs the pipeline; runs of the same report are serialised so the idempotency check cannot race. */
+    fun execute(reportId: Long) = withReportLock(reportId) { run(reportId) }
+
+    private fun run(reportId: Long) {
         val report = reports.detail(reportId) ?: return
         reports.updateStatus(reportId, ReportStatus.PROCESSING)
+        progress.publish(PipelineProgressDto(ProgressKind.RUN_STARTED, reportId, ReportStatus.PROCESSING))
         val ctx = ActionContext(varsFor(report))
+        // Latest SUCCESS per step: those steps are done for this report and must not run again.
+        val succeeded = executions.findByReportIdOrderByStartedAtAsc(reportId)
+            .filter { it.status == ExecStatus.SUCCESS && it.stepId != null }
+            .associateBy { it.stepId!! }
         var failed = false
         try {
             for (step in steps.findByProjectIdOrderBySortOrderAsc(report.project.id)) {
                 if (!step.enabled) continue
+                val done = succeeded[step.id]
+                if (done != null) {
+                    done.resultUrl?.let { ctx.vars[urlVar(step)] = it }
+                    stepProgress(reportId, step, ExecStatus.SKIPPED, done.resultUrl)
+                    continue
+                }
                 if (step.minSeverity != null && report.severity < step.minSeverity!!) {
                     record(report, step, ExecStatus.SKIPPED, "Below minimum severity ${step.minSeverity}", null)
                     continue
                 }
-                val result = runAction(step, ctx)
-                record(report, step, if (result.success) ExecStatus.SUCCESS else ExecStatus.FAILED, result.message, result.url)
-                result.url?.let { ctx.vars["steps.${step.type.name.lowercase()}.url"] = it }
+                val result = runWithRetry(reportId, step, ctx)
+                val status = if (result.success) ExecStatus.SUCCESS else ExecStatus.FAILED
+                record(report, step, status, result.message, result.url)
+                result.url?.let { ctx.vars[urlVar(step)] = it }
                 if (!result.success) {
                     failed = true
                     if (step.stopOnFailure) break
                 }
             }
+        } catch (e: InterruptedException) {
+            // Shutting down: leave the report PROCESSING and the event publication incomplete; it is re-run on start.
+            Thread.currentThread().interrupt()
+            throw e
         } catch (e: Exception) {
             log.error("Pipeline for report {} crashed", reportId, e)
             failed = true
         }
-        reports.updateStatus(reportId, if (failed) ReportStatus.FAILED else ReportStatus.DONE)
+        val final = if (failed) ReportStatus.FAILED else ReportStatus.DONE
+        reports.updateStatus(reportId, final)
+        progress.publish(PipelineProgressDto(ProgressKind.RUN_FINISHED, reportId, final))
     }
+
+    /** Retries transient failures ([ActionResult.retryable]) with exponential backoff; others fail immediately. */
+    private fun runWithRetry(reportId: Long, step: PipelineStep, ctx: ActionContext): ActionResult {
+        val retry = props.retry
+        var attempt = 1
+        while (true) {
+            val result = runAction(step, ctx)
+            if (result.success || !result.retryable || attempt >= retry.maxAttempts) {
+                return if (!result.success && attempt > 1) result.copy(message = "${result.message} (after $attempt attempts)")
+                else result
+            }
+            val delay = retry.backoff(attempt)
+            // the result message may echo remote response bodies; keep it out of the log
+            log.info(
+                "Step {} ({}) of report {} failed transiently, attempt {}/{}; retrying in {} ms",
+                step.id, step.type, reportId, attempt, retry.maxAttempts, delay.toMillis(),
+            )
+            Thread.sleep(delay.toMillis())
+            attempt++
+        }
+    }
+
+    private fun urlVar(step: PipelineStep) = "steps.${step.type.name.lowercase()}.url"
 
     private fun record(report: ReportDetailDto, step: PipelineStep, status: ExecStatus, message: String, url: String?) {
         executions.save(StepExecution(report.id, step.id, step.type, status, resultUrl = url, message = message.take(2000)))
+        stepProgress(report.id, step, status, url)
+    }
+
+    private fun stepProgress(reportId: Long, step: PipelineStep, status: ExecStatus, url: String?) =
+        progress.publish(
+            PipelineProgressDto(
+                ProgressKind.STEP, reportId, ReportStatus.PROCESSING, step.id, step.type, step.type.label, status, url,
+            )
+        )
+
+    private class ReportLock {
+        val lock = ReentrantLock()
+        var holders = 0
+    }
+
+    private val locks = ConcurrentHashMap<Long, ReportLock>()
+
+    private fun <T> withReportLock(reportId: Long, block: () -> T): T {
+        val entry = locks.compute(reportId) { _, l -> (l ?: ReportLock()).also { it.holders++ } }!!
+        try {
+            return entry.lock.withLock(block)
+        } finally {
+            locks.compute(reportId) { _, l -> if (l == null || --l.holders == 0) null else l }
+        }
     }
 }

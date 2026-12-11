@@ -39,4 +39,9 @@ interface BugReportRepository : JpaRepository<BugReport, Long>, JpaSpecification
     @Modifying
     @Query("update BugReport r set r.project = :to, r.status = :status where r.project = :from")
     fun moveAll(@Param("from") from: Project, @Param("to") to: Project, @Param("status") status: ReportStatus): Int
+
+    // --- Pipeline execution (ADR-0003) -------------------------------------------------------------------------
+
+    @Query("select r.id from BugReport r where r.status in :statuses")
+    fun findIdsByStatusIn(@Param("statuses") statuses: Collection<ReportStatus>): List<Long>
 }
