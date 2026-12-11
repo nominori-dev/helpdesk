@@ -9,45 +9,45 @@ Decisions applied: [ADR-0001](adr/0001-split-public-and-internal-api.md),
 
 ## Open decisions (settle before starting)
 
-- [ ] **Migration strategy**: run Vaadin and the new frontend side by side and move screen by screen
-      (recommended), or switch in one go.
-- [ ] **Operator auth**: keep form login + session now, or move to OIDC (e.g. Keycloak) in this milestone.
+- [x] **Migration strategy**: Vaadin and the new frontend run side by side; screens move one at a time.
+- [x] **Operator auth**: session login (JSON `POST /internal/api/auth/login`) for now; OIDC later.
 - [ ] **Frontend stack** (after this milestone's API exists).
 
 ## Tasks
 
 ### A. API split and security (ADR-0001)
-- [ ] Internal `SecurityFilterChain` for `/internal/api/**`: session cookie, CSRF (cookie token for SPA),
+- [x] Internal `SecurityFilterChain` for `/internal/api/**`: session cookie, CSRF (cookie token for SPA),
       JSON 401/403 instead of login redirects, login/logout endpoints, keep `LoginThrottle`.
-- [ ] Second Tomcat connector for the internal port; reject internal requests on the public port
+- [x] Second Tomcat connector for the internal port; reject internal requests on the public port
       (dev profile may allow both).
-- [ ] Two springdoc groups: `public` and `internal`.
-- [ ] Package convention for internal controllers; extend the module-boundary test to enforce it.
+- [x] Two springdoc groups: `public` and `internal`.
+- [x] Package convention for internal controllers; extend the module-boundary test to enforce it.
 
 ### B. API conventions (ADR-0002)
-- [ ] Global `ProblemDetail` error handling incl. validation field errors.
-- [ ] Shared paging DTO and query parameter handling.
-- [ ] Contract check in CI for the `public` OpenAPI group (breaking-change diff).
+- [x] Global `ProblemDetail` error handling incl. validation field errors.
+- [x] Shared paging DTO and query parameter handling.
+- [ ] Contract check in CI for the `public` OpenAPI group (breaking-change diff) — open: the repo has no CI yet.
 
 ### C. Internal endpoints (one slice per PR)
-- [ ] `security`: `/me`, preferences, user management (admin).
-- [ ] `project`: CRUD, API key create/rotate/revoke.
-- [ ] `connection`: CRUD, test connection; secrets write-only, never returned.
-- [ ] `pipeline`: steps CRUD + reorder, available action types and their config schema.
-- [ ] `report`: list with filters/paging, detail with executions, status change, delete, re-run pipeline.
-- [ ] `summary`: preview endpoint if the UI needs it.
+- [x] `security`: `/me`, preferences, user management (admin).
+- [x] `project`: CRUD, API key create/rotate. (Revoke without issuing a new key: not done.)
+- [x] `connection`: CRUD, test connection; secrets write-only, never returned.
+- [x] `pipeline`: steps CRUD + reorder, available action types and their config schema.
+- [x] `report`: list with filters/paging, detail with executions, status change, delete, re-run pipeline.
+- [x] `summary`: no endpoint needed; the summary is part of report detail.
 
 ### D. Durable pipeline (ADR-0003)
-- [ ] Add `spring-modulith-starter-jpa`; Flyway migration for the event publication table.
-- [ ] Switch `PipelineRunner` to `@ApplicationModuleListener`; remove the `@Async` path.
-- [ ] Idempotent steps (skip steps already `SUCCESS` for the report, restore their URL variables).
-- [ ] Retry with backoff for transient errors; final `FAILED` state; manual re-run endpoint.
-- [ ] Bounded executor config; startup sweep for reports stuck in `PROCESSING`.
-- [ ] SSE endpoint for report/pipeline progress.
+- [x] Add `spring-modulith-starter-jpa`; Flyway migration for the event publication table.
+- [x] Switch `PipelineRunner` to `@ApplicationModuleListener`; remove the `@Async` path.
+- [x] Idempotent steps (skip steps already `SUCCESS` for the report, restore their URL variables).
+- [x] Retry with backoff for transient errors; final `FAILED` state; manual re-run endpoint.
+- [x] Bounded executor config; startup sweep for reports stuck in `PROCESSING`.
+- [x] SSE endpoint for report/pipeline progress.
 
 ### E. User data (ADR-0004)
-- [ ] Flyway migration: `ui_settings` JSON column; copy `color_scheme`/`palette` into it.
-- [ ] `/me` read/update; size limit on `ui_settings`.
+- [x] Flyway migration: `ui_settings` JSON column (V6).
+- [ ] Copy `color_scheme`/`palette` into `ui_settings` — deferred until Vaadin is removed (see ADR-0004 note).
+- [x] `/me` read/update; size limit on `ui_settings`.
 
 ## Done when
 - Every Vaadin screen has the internal endpoints it needs, documented in the `internal` OpenAPI group.
