@@ -19,7 +19,15 @@
     "clearFilters": "Скинути фільтри",
     "signOut": "Вийти",
     "previous": "Попередня",
-    "next": "Наступна"
+    "next": "Наступна",
+    "edit": "Редагувати",
+    "rerun": "Перезапустити конвеєр",
+    "test": "Перевірити",
+    "testing": "Перевірка…",
+    "saving": "Збереження…",
+    "back": "Назад",
+    "more": "Інші дії",
+    "open": "Відкрити"
   },
   "userMenu": {
     "signedInAs": "Ви увійшли як",
@@ -58,9 +66,7 @@
   "state": {
     "error": "Щось пішло не так",
     "errorDescription": "Запит не вдався. Перевірте з’єднання та спробуйте ще раз.",
-    "sessionExpired": "Сесія завершилася. Увійдіть знову.",
-    "comingSoon": "Незабаром",
-    "comingSoonDescription": "Ця сторінка з’явиться в наступному етапі фронтенду."
+    "sessionExpired": "Сесія завершилася. Увійдіть знову."
   },
   "pagination": {
     "range": "{{from}}–{{to}} з {{total}}"
@@ -71,6 +77,42 @@
     "navigation": "Навігація",
     "preferences": "Налаштування",
     "toggleTheme": "Змінити тему",
-    "switchLanguage": "Мова: {{language}}"
+    "switchLanguage": "Мова: {{language}}",
+    "reports": "Звіти",
+    "projects": "Проєкти",
+    "searching": "Пошук…",
+    "newIssue": "Створити звіт",
+    "actions": "Дії"
+  },
+  "form": {
+    "required": "Обов'язково",
+    "secretKept": "Збережено. Залиште порожнім, щоб зберегти поточне значення.",
+    "show": "Показати",
+    "hide": "Сховати",
+    "saved": "Збережено",
+    "created": "Створено",
+    "deleted": "Видалено"
+  },
+  "apiKey": {
+    "title": "Ключ API для {{project}}",
+    "description": "Скопіюйте його зараз. Він більше не буде показаний; якщо загубите, згенеруйте новий.",
+    "copy": "Копіювати",
+    "copied": "Скопійовано",
+    "done": "Я скопіював"
+  },
+  "role": {
+    "ADMIN": "Адміністратор",
+    "USER": "Користувач"
+  },
+  "connectionType": {
+    "GITHUB": "GitHub",
+    "GITLAB": "GitLab",
+    "CUSTOM_HTTP": "Власний HTTP"
+  },
+  "execStatus": {
+    "SUCCESS": "Успішно",
+    "FAILED": "Помилка",
+    "SKIPPED": "Пропущено",
+    "RUNNING": "Виконується"
   }
 }

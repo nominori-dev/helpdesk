@@ -1,0 +1,34 @@
+{
+  "title": "Ustawienia",
+  "description": "Twoje konto i wygląd Helpdesk.",
+  "profile": {
+    "title": "Profil",
+    "description": "Aby zmienić nazwę użytkownika lub rolę, poproś administratora.",
+    "username": "Nazwa użytkownika",
+    "role": "Rola"
+  },
+  "appearance": {
+    "title": "Wygląd",
+    "description": "Zapisywane na koncie i używane na każdym urządzeniu.",
+    "accent": "Kolor akcentu"
+  },
+  "palette": {
+    "DEFAULT": "Niebieski",
+    "OCEAN": "Ocean",
+    "FOREST": "Las",
+    "SUNSET": "Zachód słońca",
+    "ROSE": "Róża",
+    "PURPLE": "Fiolet",
+    "SLATE": "Łupek"
+  },
+  "password": {
+    "title": "Hasło",
+    "description": "Inne sesje pozostaną zalogowane.",
+    "current": "Obecne hasło",
+    "new": "Nowe hasło",
+    "confirm": "Powtórz nowe hasło",
+    "mismatch": "Hasła nie są takie same.",
+    "submit": "Zmień hasło",
+    "changed": "Zmieniono hasło"
+  }
+}

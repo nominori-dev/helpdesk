@@ -1,10 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useTranslation } from 'react-i18next'
-import { ComingSoon } from '@/components/coming-soon'
+import { SettingsPage } from '@/features/settings/settings-page'
 
 export const Route = createFileRoute('/_app/settings')({
-  component: function Page() {
-    const { t } = useTranslation()
-    return <ComingSoon title={t('nav.settings')} />
-  },
+  component: SettingsPage,
 })

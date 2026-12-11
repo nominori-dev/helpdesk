@@ -1,0 +1,30 @@
+{
+  "title": "Użytkownicy",
+  "description": "Osoby, które mogą się logować. Administratorzy zarządzają też projektami, połączeniami i użytkownikami.",
+  "create": "Nowy użytkownik",
+  "createDescription": "Przekaż hasło tej osobie; może je zmienić w Ustawieniach.",
+  "columns": {
+    "user": "Użytkownik",
+    "role": "Rola",
+    "active": "Aktywny"
+  },
+  "you": "Ty",
+  "username": "Nazwa użytkownika",
+  "password": "Hasło",
+  "passwordHint_one": "Co najmniej {{count}} znak.",
+  "passwordHint_few": "Co najmniej {{count}} znaki.",
+  "passwordHint_many": "Co najmniej {{count}} znaków.",
+  "passwordHint_other": "Co najmniej {{count}} znaku.",
+  "passwordTooShort_one": "Użyj co najmniej {{count}} znaku.",
+  "passwordTooShort_few": "Użyj co najmniej {{count}} znaków.",
+  "passwordTooShort_many": "Użyj co najmniej {{count}} znaków.",
+  "passwordTooShort_other": "Użyj co najmniej {{count}} znaku.",
+  "created": "{{name}} może się teraz zalogować",
+  "setPassword": "Ustaw hasło…",
+  "setPasswordTitle": "Nowe hasło dla {{name}}",
+  "setPasswordDescription": "Obecne hasło od razu przestanie działać.",
+  "passwordSet": "Zmieniono hasło dla {{name}}",
+  "deleteTitle": "Usunąć {{name}}?",
+  "deleteDescription": "Ta osoba nie będzie mogła się zalogować. Zgłoszenia i historia potoku zostaną zachowane.",
+  "deleted": "Usunięto {{name}}"
+}

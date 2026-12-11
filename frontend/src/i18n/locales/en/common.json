@@ -19,7 +19,15 @@
     "clearFilters": "Clear filters",
     "signOut": "Sign out",
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "edit": "Edit",
+    "rerun": "Re-run pipeline",
+    "test": "Test",
+    "testing": "Testing…",
+    "saving": "Saving…",
+    "back": "Back",
+    "more": "More actions",
+    "open": "Open"
   },
   "userMenu": {
     "signedInAs": "Signed in as",
@@ -58,9 +66,7 @@
   "state": {
     "error": "Something went wrong",
     "errorDescription": "The request failed. Check your connection and try again.",
-    "sessionExpired": "Your session has expired. Please sign in again.",
-    "comingSoon": "Coming soon",
-    "comingSoonDescription": "This page is part of the next frontend milestone."
+    "sessionExpired": "Your session has expired. Please sign in again."
   },
   "pagination": {
     "range": "{{from}}–{{to}} of {{total}}"
@@ -71,6 +77,42 @@
     "navigation": "Navigation",
     "preferences": "Preferences",
     "toggleTheme": "Toggle theme",
-    "switchLanguage": "Language: {{language}}"
+    "switchLanguage": "Language: {{language}}",
+    "reports": "Reports",
+    "projects": "Projects",
+    "searching": "Searching…",
+    "newIssue": "Create issue",
+    "actions": "Actions"
+  },
+  "form": {
+    "required": "Required",
+    "secretKept": "Saved. Leave blank to keep the current value.",
+    "show": "Show",
+    "hide": "Hide",
+    "saved": "Saved",
+    "created": "Created",
+    "deleted": "Deleted"
+  },
+  "apiKey": {
+    "title": "API key for {{project}}",
+    "description": "Copy it now. It won't be shown again; if you lose it, rotate the key.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "done": "I've copied it"
+  },
+  "role": {
+    "ADMIN": "Admin",
+    "USER": "User"
+  },
+  "connectionType": {
+    "GITHUB": "GitHub",
+    "GITLAB": "GitLab",
+    "CUSTOM_HTTP": "Custom HTTP"
+  },
+  "execStatus": {
+    "SUCCESS": "Succeeded",
+    "FAILED": "Failed",
+    "SKIPPED": "Skipped",
+    "RUNNING": "Running"
   }
 }

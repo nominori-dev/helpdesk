@@ -1,0 +1,30 @@
+{
+  "title": "Пользователи",
+  "description": "Люди, которые могут входить. Администраторы также управляют проектами, подключениями и пользователями.",
+  "create": "Новый пользователь",
+  "createDescription": "Передайте пароль этому человеку; он сможет сменить его в Настройках.",
+  "columns": {
+    "user": "Пользователь",
+    "role": "Роль",
+    "active": "Активен"
+  },
+  "you": "Вы",
+  "username": "Имя пользователя",
+  "password": "Пароль",
+  "passwordHint_one": "Не менее {{count}} символа.",
+  "passwordHint_few": "Не менее {{count}} символов.",
+  "passwordHint_many": "Не менее {{count}} символов.",
+  "passwordHint_other": "Не менее {{count}} символа.",
+  "passwordTooShort_one": "Используйте не менее {{count}} символа.",
+  "passwordTooShort_few": "Используйте не менее {{count}} символов.",
+  "passwordTooShort_many": "Используйте не менее {{count}} символов.",
+  "passwordTooShort_other": "Используйте не менее {{count}} символа.",
+  "created": "{{name}} теперь может входить",
+  "setPassword": "Задать пароль…",
+  "setPasswordTitle": "Новый пароль для {{name}}",
+  "setPasswordDescription": "Текущий пароль сразу перестанет работать.",
+  "passwordSet": "Пароль изменён для {{name}}",
+  "deleteTitle": "Удалить {{name}}?",
+  "deleteDescription": "Этот человек больше не сможет входить. Отчёты и история конвейера сохранятся.",
+  "deleted": "{{name}} удалён"
+}

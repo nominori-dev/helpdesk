@@ -80,5 +80,13 @@ export function usePreferenceActions() {
     [me, saveUiSettings],
   )
 
-  return { setTheme, setLanguage }
+  const setPalette = useCallback(
+    (palette: Palette) => {
+      theme.setPalette(palette)
+      if (me) savePreferences.mutate({ palette })
+    },
+    [theme, me, savePreferences],
+  )
+
+  return { setTheme, setLanguage, setPalette }
 }

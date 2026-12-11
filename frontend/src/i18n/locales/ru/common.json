@@ -19,7 +19,15 @@
     "clearFilters": "Сбросить фильтры",
     "signOut": "Выйти",
     "previous": "Назад",
-    "next": "Вперёд"
+    "next": "Вперёд",
+    "edit": "Изменить",
+    "rerun": "Перезапустить конвейер",
+    "test": "Проверить",
+    "testing": "Проверка…",
+    "saving": "Сохранение…",
+    "back": "Назад",
+    "more": "Другие действия",
+    "open": "Открыть"
   },
   "userMenu": {
     "signedInAs": "Вы вошли как",
@@ -58,9 +66,7 @@
   "state": {
     "error": "Что-то пошло не так",
     "errorDescription": "Запрос не выполнен. Проверьте соединение и попробуйте снова.",
-    "sessionExpired": "Сессия истекла. Войдите снова.",
-    "comingSoon": "Скоро",
-    "comingSoonDescription": "Эта страница появится на следующем этапе фронтенда."
+    "sessionExpired": "Сессия истекла. Войдите снова."
   },
   "pagination": {
     "range": "{{from}}–{{to}} из {{total}}"
@@ -71,6 +77,42 @@
     "navigation": "Навигация",
     "preferences": "Настройки",
     "toggleTheme": "Сменить тему",
-    "switchLanguage": "Язык: {{language}}"
+    "switchLanguage": "Язык: {{language}}",
+    "reports": "Отчёты",
+    "projects": "Проекты",
+    "searching": "Поиск…",
+    "newIssue": "Создать отчёт",
+    "actions": "Действия"
+  },
+  "form": {
+    "required": "Обязательно",
+    "secretKept": "Сохранено. Оставьте пустым, чтобы сохранить текущее значение.",
+    "show": "Показать",
+    "hide": "Скрыть",
+    "saved": "Сохранено",
+    "created": "Создано",
+    "deleted": "Удалено"
+  },
+  "apiKey": {
+    "title": "Ключ API для {{project}}",
+    "description": "Скопируйте его сейчас. Он больше не будет показан; если потеряете, сгенерируйте новый.",
+    "copy": "Копировать",
+    "copied": "Скопировано",
+    "done": "Я скопировал"
+  },
+  "role": {
+    "ADMIN": "Администратор",
+    "USER": "Пользователь"
+  },
+  "connectionType": {
+    "GITHUB": "GitHub",
+    "GITLAB": "GitLab",
+    "CUSTOM_HTTP": "Свой HTTP"
+  },
+  "execStatus": {
+    "SUCCESS": "Успешно",
+    "FAILED": "Ошибка",
+    "SKIPPED": "Пропущено",
+    "RUNNING": "Выполняется"
   }
 }

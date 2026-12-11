@@ -19,7 +19,15 @@
     "clearFilters": "Wyczyść filtry",
     "signOut": "Wyloguj się",
     "previous": "Poprzednia",
-    "next": "Następna"
+    "next": "Następna",
+    "edit": "Edytuj",
+    "rerun": "Uruchom potok ponownie",
+    "test": "Testuj",
+    "testing": "Testowanie…",
+    "saving": "Zapisywanie…",
+    "back": "Wróć",
+    "more": "Więcej akcji",
+    "open": "Otwórz"
   },
   "userMenu": {
     "signedInAs": "Zalogowano jako",
@@ -58,9 +66,7 @@
   "state": {
     "error": "Coś poszło nie tak",
     "errorDescription": "Żądanie nie powiodło się. Sprawdź połączenie i spróbuj ponownie.",
-    "sessionExpired": "Sesja wygasła. Zaloguj się ponownie.",
-    "comingSoon": "Wkrótce",
-    "comingSoonDescription": "Ta strona jest częścią kolejnego etapu frontendu."
+    "sessionExpired": "Sesja wygasła. Zaloguj się ponownie."
   },
   "pagination": {
     "range": "{{from}}–{{to}} z {{total}}"
@@ -71,6 +77,42 @@
     "navigation": "Nawigacja",
     "preferences": "Preferencje",
     "toggleTheme": "Przełącz motyw",
-    "switchLanguage": "Język: {{language}}"
+    "switchLanguage": "Język: {{language}}",
+    "reports": "Zgłoszenia",
+    "projects": "Projekty",
+    "searching": "Wyszukiwanie…",
+    "newIssue": "Utwórz zgłoszenie",
+    "actions": "Akcje"
+  },
+  "form": {
+    "required": "Wymagane",
+    "secretKept": "Zapisano. Zostaw puste, aby zachować obecną wartość.",
+    "show": "Pokaż",
+    "hide": "Ukryj",
+    "saved": "Zapisano",
+    "created": "Utworzono",
+    "deleted": "Usunięto"
+  },
+  "apiKey": {
+    "title": "Klucz API dla {{project}}",
+    "description": "Skopiuj go teraz. Nie zostanie pokazany ponownie; jeśli go zgubisz, wygeneruj nowy.",
+    "copy": "Kopiuj",
+    "copied": "Skopiowano",
+    "done": "Skopiowałem"
+  },
+  "role": {
+    "ADMIN": "Administrator",
+    "USER": "Użytkownik"
+  },
+  "connectionType": {
+    "GITHUB": "GitHub",
+    "GITLAB": "GitLab",
+    "CUSTOM_HTTP": "Własny HTTP"
+  },
+  "execStatus": {
+    "SUCCESS": "Sukces",
+    "FAILED": "Błąd",
+    "SKIPPED": "Pominięto",
+    "RUNNING": "W toku"
   }
 }

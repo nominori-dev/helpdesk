@@ -1,6 +1,7 @@
+import { keepPreviousData } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { Languages, SunMoon } from 'lucide-react'
-import { useEffect } from 'react'
+import { FolderKanban, Languages, Loader2, Plus, SunMoon } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CommandDialog,
@@ -11,17 +12,41 @@ import {
   CommandList,
   CommandSeparator,
 } from '@/components/ui/command'
+import { SeverityBadge } from '@/components/status'
+import { useNewIssue } from '@/features/reports/new-issue'
 import { LANGUAGE_NAMES, LANGUAGES } from '@/i18n'
+import { useProjectList } from '@/lib/api/generated/project/project'
+import { useReportList } from '@/lib/api/generated/report/report'
 import { usePreferenceActions } from '@/lib/session'
 import { useTheme } from '@/lib/theme'
 import { NAV_ITEMS } from './nav'
 
-/** ⌘K / Ctrl+K: jump to pages and change preferences (report search comes with the report detail milestone). */
+/** ⌘K / Ctrl+K: search reports (title, description or #id) and projects, jump to pages, create an issue, change preferences. */
 export function CommandMenu({ open, onOpenChange, isAdmin }: { open: boolean; onOpenChange: (o: boolean) => void; isAdmin: boolean }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { resolved } = useTheme()
   const { setTheme, setLanguage } = usePreferenceActions()
+  const openNewIssue = useNewIssue()
+  const [query, setQuery] = useState('')
+  const [debounced, setDebounced] = useState('')
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setDebounced(query.trim().replace(/^#/, '')), 180)
+    return () => window.clearTimeout(id)
+  }, [query])
+  useEffect(() => {
+    if (!open) setQuery('')
+  }, [open])
+
+  const searching = debounced.length >= 1
+  const reports = useReportList(
+    { q: debounced, size: 6 },
+    { query: { enabled: open && searching, placeholderData: keepPreviousData, staleTime: 10_000 } },
+  )
+  const projects = useProjectList({ query: { enabled: open && isAdmin } })
+  const needle = query.trim().toLowerCase()
+  const matchingProjects = needle ? (projects.data ?? []).filter((p) => p.name.toLowerCase().includes(needle)).slice(0, 5) : []
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -41,9 +66,38 @@ export function CommandMenu({ open, onOpenChange, isAdmin }: { open: boolean; on
 
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange} title={t('userMenu.commandMenu')}>
-      <CommandInput placeholder={t('command.placeholder')} />
+      <CommandInput placeholder={t('command.placeholder')} value={query} onValueChange={setQuery} />
       <CommandList>
-        <CommandEmpty>{t('command.noResults')}</CommandEmpty>
+        <CommandEmpty>{reports.isFetching ? t('command.searching') : t('command.noResults')}</CommandEmpty>
+        {searching && (reports.data?.items.length ?? 0) > 0 && (
+          <CommandGroup heading={t('command.reports')}>
+            {reports.data?.items.map((r) => (
+              // value includes the query so cmdk's own filter never hides server-side matches
+              <CommandItem key={r.id} value={`report ${r.id} ${r.title} ${query}`} onSelect={() => run(() => void navigate({ to: '/reports/$id', params: { id: String(r.id) } }))}>
+                <span className="w-10 shrink-0 font-mono text-xs text-muted-foreground">#{r.id}</span>
+                <span className="flex-1 truncate">{r.title}</span>
+                <SeverityBadge severity={r.severity} />
+              </CommandItem>
+            ))}
+            {reports.isFetching && <Loader2 className="mx-auto my-1 size-3.5 animate-spin text-muted-foreground" />}
+          </CommandGroup>
+        )}
+        {matchingProjects.length > 0 && (
+          <CommandGroup heading={t('command.projects')}>
+            {matchingProjects.map((p) => (
+              <CommandItem key={p.id} value={`project ${p.name} ${query}`} onSelect={() => run(() => void navigate({ to: '/projects/$id', params: { id: String(p.id) } }))}>
+                <FolderKanban />
+                {p.name}
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        )}
+        <CommandGroup heading={t('command.actions')}>
+          <CommandItem value="new issue create" onSelect={() => run(() => openNewIssue())}>
+            <Plus />
+            {t('command.newIssue')}
+          </CommandItem>
+        </CommandGroup>
         <CommandGroup heading={t('command.navigation')}>
           {NAV_ITEMS.filter((i) => isAdmin || !i.adminOnly).map((item) => (
             <CommandItem key={item.labelKey} onSelect={() => run(() => void navigate({ to: item.to }))}>

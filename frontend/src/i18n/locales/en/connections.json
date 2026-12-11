@@ -1,0 +1,21 @@
+{
+  "title": "Connections",
+  "description": "Credentials for GitHub, GitLab and your own endpoints. Pipeline steps use them to create issues.",
+  "create": "New connection",
+  "add": "Add",
+  "type": "Type",
+  "name": "Name",
+  "namePlaceholder": "Company GitHub",
+  "descriptionLabel": "Description",
+  "descriptionPlaceholder": "Optional note for your team",
+  "sheetDescription": "Secrets are encrypted and never shown again after saving.",
+  "editTitle": "Edit {{name}}",
+  "test": "Test connection",
+  "created": "Connection created",
+  "noneOfType": "None yet.",
+  "emptyTitle": "No connections yet",
+  "emptyDescription": "Add a GitHub, GitLab or custom HTTP connection, then use it in a project's pipeline.",
+  "deleteTitle": "Delete {{name}}?",
+  "deleteDescription": "Its stored secrets are removed. A connection used by pipeline steps can't be deleted; remove those steps first.",
+  "deleted": "{{name}} deleted"
+}

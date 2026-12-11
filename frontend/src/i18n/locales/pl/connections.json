@@ -1,0 +1,21 @@
+{
+  "title": "Połączenia",
+  "description": "Dane dostępowe do GitHuba, GitLaba i Twoich endpointów. Kroki potoku używają ich do tworzenia zgłoszeń.",
+  "create": "Nowe połączenie",
+  "add": "Dodaj",
+  "type": "Typ",
+  "name": "Nazwa",
+  "namePlaceholder": "Firmowy GitHub",
+  "descriptionLabel": "Opis",
+  "descriptionPlaceholder": "Opcjonalna notatka dla zespołu",
+  "sheetDescription": "Sekrety są szyfrowane i po zapisaniu nie są już pokazywane.",
+  "editTitle": "Edytuj {{name}}",
+  "test": "Testuj połączenie",
+  "created": "Utworzono połączenie",
+  "noneOfType": "Jeszcze brak.",
+  "emptyTitle": "Brak połączeń",
+  "emptyDescription": "Dodaj połączenie GitHub, GitLab lub własne HTTP, a potem użyj go w potoku projektu.",
+  "deleteTitle": "Usunąć {{name}}?",
+  "deleteDescription": "Zapisane sekrety zostaną usunięte. Połączenia używanego przez kroki potoku nie można usunąć; najpierw usuń te kroki.",
+  "deleted": "Usunięto {{name}}"
+}

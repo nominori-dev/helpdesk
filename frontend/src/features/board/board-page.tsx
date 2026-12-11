@@ -17,7 +17,7 @@ import {
 } from '@dnd-kit/core'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { SearchX } from 'lucide-react'
+import { Plus, SearchX } from 'lucide-react'
 import { LayoutGroup } from 'motion/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -30,6 +30,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useProjectList } from '@/lib/api/generated/project/project'
 import { getReportBoardQueryKey, reportMoveToWorkflow, useReportBoard } from '@/lib/api/generated/report/report'
 import type { BoardColumnDto } from '@/lib/api/generated/model'
+import { useNewIssue } from '@/features/reports/new-issue'
 import { LiftedCard } from './board-card'
 import { BoardColumn } from './board-column'
 import { findCard, insertionIndex, moveCard, type WorkflowStatus } from './board-state'
@@ -69,6 +70,7 @@ export function BoardPage({ projectId }: { projectId?: number }) {
   const boardKey = getReportBoardQueryKey(params)
   const board = useReportBoard(params)
   const projects = useProjectList()
+  const openNewIssue = useNewIssue()
 
   const [activeId, setActiveId] = useState<number | null>(null)
   const [overColumn, setOverColumn] = useState<WorkflowStatus | null>(null)
@@ -160,6 +162,7 @@ export function BoardPage({ projectId }: { projectId?: number }) {
         title={t('board:title')}
         description={t('board:description')}
         actions={
+          <>
           <Select
             value={projectId ? String(projectId) : ANY}
             onValueChange={(v) => void navigate({ search: { projectId: v === ANY ? undefined : Number(v) }, replace: true })}
@@ -176,6 +179,11 @@ export function BoardPage({ projectId }: { projectId?: number }) {
               ))}
             </SelectContent>
           </Select>
+          <Button size="sm" onClick={() => openNewIssue(projectId)}>
+            <Plus />
+            {t('common:actions.newIssue')}
+          </Button>
+          </>
         }
       />
 

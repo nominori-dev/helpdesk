@@ -8,6 +8,7 @@ import { pageEnter, spring } from '@/lib/motion'
 import { applyUserPreferences } from '@/lib/session'
 import { useTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
+import { NewIssueProvider } from '@/features/reports/new-issue'
 import { CommandMenu } from './command-menu'
 import { Logo } from './logo'
 import { NAV_ITEMS } from './nav'
@@ -42,6 +43,7 @@ export function AppShell({ me }: { me: CurrentUserDto }) {
   }, [i18n, animate, scope, reduced])
 
   return (
+    <NewIssueProvider>
     <div className="min-h-dvh">
       <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-6">
@@ -88,12 +90,13 @@ export function AppShell({ me }: { me: CurrentUserDto }) {
       </header>
 
       <main ref={scope} className="mx-auto max-w-6xl px-6 py-8">
-        <motion.div key={section} {...pageEnter}>
+        <motion.div key={pathname} {...pageEnter}>
           <Outlet />
         </motion.div>
       </main>
 
       <CommandMenu open={commandOpen} onOpenChange={setCommandOpen} isAdmin={isAdmin} />
     </div>
+    </NewIssueProvider>
   )
 }

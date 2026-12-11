@@ -1,0 +1,17 @@
+{
+  "title": "Settings",
+  "description": "Your account and how Helpdesk looks for you.",
+  "profile": { "title": "Profile", "description": "Ask an admin to change your username or role.", "username": "Username", "role": "Role" },
+  "appearance": { "title": "Appearance", "description": "Saved to your account and used on every device.", "accent": "Accent colour" },
+  "palette": { "DEFAULT": "Blue", "OCEAN": "Ocean", "FOREST": "Forest", "SUNSET": "Sunset", "ROSE": "Rose", "PURPLE": "Purple", "SLATE": "Slate" },
+  "password": {
+    "title": "Password",
+    "description": "Other sessions stay signed in.",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Repeat new password",
+    "mismatch": "The passwords don't match.",
+    "submit": "Change password",
+    "changed": "Password changed"
+  }
+}

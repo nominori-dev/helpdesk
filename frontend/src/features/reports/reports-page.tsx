@@ -18,6 +18,7 @@ import type { ReportRow } from '@/lib/api/generated/model'
 import { formatDateTime, formatRelative } from '@/lib/format'
 import { listItem, spring } from '@/lib/motion'
 import { cn } from '@/lib/utils'
+import { useNewIssue } from './new-issue'
 import {
   PAGE_SIZE,
   REPORT_STATUSES,
@@ -34,6 +35,7 @@ const GRID =
 const WIDE = 'max-lg:hidden'
 
 export function ReportsPage({ search }: { search: ReportsSearch }) {
+  const openNewIssue = useNewIssue()
   const { t, i18n } = useTranslation(['reports', 'common'])
   const navigate = useNavigate({ from: '/reports/' })
   const setSearch = (patch: Partial<ReportsSearch>, resetPage = true) =>
@@ -112,7 +114,7 @@ export function ReportsPage({ search }: { search: ReportsSearch }) {
           </>
         }
         actions={
-          <Button size="sm" disabled title={t('common:state.comingSoon')}>
+          <Button size="sm" onClick={() => openNewIssue(search.projectId)}>
             <Plus />
             {t('common:actions.newIssue')}
           </Button>

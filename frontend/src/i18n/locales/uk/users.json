@@ -1,0 +1,30 @@
+{
+  "title": "Користувачі",
+  "description": "Люди, які можуть входити. Адміністратори також керують проєктами, підключеннями й користувачами.",
+  "create": "Новий користувач",
+  "createDescription": "Передайте пароль цій людині; вона зможе змінити його в Налаштуваннях.",
+  "columns": {
+    "user": "Користувач",
+    "role": "Роль",
+    "active": "Активний"
+  },
+  "you": "Ви",
+  "username": "Ім'я користувача",
+  "password": "Пароль",
+  "passwordHint_one": "Щонайменше {{count}} символ.",
+  "passwordHint_few": "Щонайменше {{count}} символи.",
+  "passwordHint_many": "Щонайменше {{count}} символів.",
+  "passwordHint_other": "Щонайменше {{count}} символу.",
+  "passwordTooShort_one": "Використайте щонайменше {{count}} символ.",
+  "passwordTooShort_few": "Використайте щонайменше {{count}} символи.",
+  "passwordTooShort_many": "Використайте щонайменше {{count}} символів.",
+  "passwordTooShort_other": "Використайте щонайменше {{count}} символу.",
+  "created": "{{name}} тепер може входити",
+  "setPassword": "Встановити пароль…",
+  "setPasswordTitle": "Новий пароль для {{name}}",
+  "setPasswordDescription": "Поточний пароль одразу перестане працювати.",
+  "passwordSet": "Пароль змінено для {{name}}",
+  "deleteTitle": "Видалити {{name}}?",
+  "deleteDescription": "Ця людина більше не зможе входити. Звіти та історія конвеєра збережуться.",
+  "deleted": "{{name}} видалено"
+}

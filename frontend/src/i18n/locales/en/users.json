@@ -1,0 +1,22 @@
+{
+  "title": "Users",
+  "description": "People who can sign in. Admins also manage projects, connections and users.",
+  "create": "New user",
+  "createDescription": "Share the password with them; they can change it in Settings.",
+  "columns": { "user": "User", "role": "Role", "active": "Active" },
+  "you": "You",
+  "username": "Username",
+  "password": "Password",
+  "passwordHint_one": "At least {{count}} character.",
+  "passwordHint_other": "At least {{count}} characters.",
+  "passwordTooShort_one": "Use at least {{count}} character.",
+  "passwordTooShort_other": "Use at least {{count}} characters.",
+  "created": "{{name}} can now sign in",
+  "setPassword": "Set password…",
+  "setPasswordTitle": "New password for {{name}}",
+  "setPasswordDescription": "Their current password stops working right away.",
+  "passwordSet": "Password changed for {{name}}",
+  "deleteTitle": "Delete {{name}}?",
+  "deleteDescription": "They can no longer sign in. Reports and pipeline history are kept.",
+  "deleted": "{{name}} deleted"
+}
