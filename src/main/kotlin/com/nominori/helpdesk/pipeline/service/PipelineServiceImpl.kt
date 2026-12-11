@@ -15,9 +15,15 @@ import com.nominori.helpdesk.pipeline.model.StepType
 import com.nominori.helpdesk.pipeline.repository.PipelineStepRepository
 import com.nominori.helpdesk.pipeline.repository.StepExecutionRepository
 import com.nominori.helpdesk.project.repository.ProjectRepository
-import com.nominori.helpdesk.report.model.BugReport
-import com.nominori.helpdesk.report.model.Severity
+import com.nominori.helpdesk.project.dto.ProjectDto
+import com.nominori.helpdesk.report.dto.ReportDetailDto
+import com.nominori.helpdesk.report.dto.ReportSource
+import com.nominori.helpdesk.report.dto.ReportStatus
+import com.nominori.helpdesk.report.dto.Severity
+import com.nominori.helpdesk.report.dto.WorkflowStatus
+import com.nominori.helpdesk.summary.dto.SummaryInput
 import com.nominori.helpdesk.summary.service.SummaryGenerator
+import java.time.Instant
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
@@ -100,16 +106,22 @@ class PipelineServiceImpl(
         val config = runCatching { codec.encode(fields(req.type), req.values, null) }
             .getOrElse { return ActionResult(false, it.message ?: "Invalid configuration") }
         val project = projects.findById(req.projectId).orElseThrow()
-        val sample = BugReport(
-            project = project,
-            title = "[TEST] Sample report from Helpdesk",
-            description = "This is a test request triggered from the pipeline editor.",
-            severity = Severity.LOW,
-            appVersion = "0.0.0-test",
-            os = "TestOS 1.0",
-            reproSteps = "1. Open the pipeline editor\n2. Press Test",
+        val receivedAt = Instant.now()
+        val title = "[TEST] Sample report from Helpdesk"
+        val description = "This is a test request triggered from the pipeline editor."
+        val appVersion = "0.0.0-test"
+        val os = "TestOS 1.0"
+        val reproSteps = "1. Open the pipeline editor\n2. Press Test"
+        val summary = summaries.generate(
+            SummaryInput(title, Severity.LOW.name, appVersion, os, receivedAt, description, reproSteps, null, null)
         )
-        sample.summaryMarkdown = summaries.generate(sample)
+        val sample = ReportDetailDto(
+            id = 0, project = ProjectDto(project.id!!, project.name, project.isDefault), originalProjectName = null,
+            receivedAt = receivedAt, title = title, description = description, severity = Severity.LOW,
+            appVersion = appVersion, os = os, stackTrace = null, reproSteps = reproSteps, metadata = null,
+            status = ReportStatus.MANUAL, workflowStatus = WorkflowStatus.OPEN, source = ReportSource.MANUAL,
+            summaryMarkdown = summary,
+        )
         val step = PipelineStep(project, 0, req.type, config, connectionId = req.connectionId)
         return runner.runAction(step, ActionContext(runner.varsFor(sample)))
     }

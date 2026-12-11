@@ -3,7 +3,7 @@ package com.nominori.helpdesk.pipeline.dto
 import com.nominori.helpdesk.pipeline.model.ExecStatus
 import com.nominori.helpdesk.pipeline.model.StepExecution
 import com.nominori.helpdesk.pipeline.model.StepType
-import com.nominori.helpdesk.report.model.Severity
+import com.nominori.helpdesk.report.dto.Severity
 import java.time.Instant
 
 /** Secret-free view of a step. [values] are the per-step options (no credentials live here). */

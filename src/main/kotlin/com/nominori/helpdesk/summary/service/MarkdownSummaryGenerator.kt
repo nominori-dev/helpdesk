@@ -1,6 +1,6 @@
 package com.nominori.helpdesk.summary.service
 
-import com.nominori.helpdesk.report.model.BugReport
+import com.nominori.helpdesk.summary.dto.SummaryInput
 import org.springframework.stereotype.Component
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
@@ -11,7 +11,7 @@ class MarkdownSummaryGenerator(
     private val anonymizer: Anonymizer,
     private val json: JsonMapper,
 ) : SummaryGenerator {
-    override fun generate(r: BugReport): String = buildString {
+    override fun generate(r: SummaryInput): String = buildString {
         appendLine("# ${oneLine(text(r.title))}")
         appendLine()
         appendLine("- **Severity:** ${r.severity}")

@@ -10,10 +10,10 @@ import com.nominori.helpdesk.pipeline.model.PipelineStep
 import com.nominori.helpdesk.pipeline.model.StepExecution
 import com.nominori.helpdesk.pipeline.repository.PipelineStepRepository
 import com.nominori.helpdesk.pipeline.repository.StepExecutionRepository
+import com.nominori.helpdesk.report.dto.ReportDetailDto
 import com.nominori.helpdesk.report.event.ReportAttachedEvent
-import com.nominori.helpdesk.report.model.BugReport
-import com.nominori.helpdesk.report.model.ReportStatus
-import com.nominori.helpdesk.report.repository.BugReportRepository
+import com.nominori.helpdesk.report.service.ReportService
+import com.nominori.helpdesk.report.dto.ReportStatus
 import com.nominori.helpdesk.summary.service.Anonymizer
 import org.slf4j.LoggerFactory
 import org.springframework.scheduling.annotation.Async
@@ -23,7 +23,7 @@ import org.springframework.transaction.event.TransactionalEventListener
 
 @Service
 class PipelineRunner(
-    private val reports: BugReportRepository,
+    private val reports: ReportService,
     private val steps: PipelineStepRepository,
     private val executions: StepExecutionRepository,
     private val actions: ActionRegistry,
@@ -41,8 +41,8 @@ class PipelineRunner(
     fun runAsync(reportId: Long) = execute(reportId)
 
     /** Template variables; every piece of free text is anonymised before it can leave the system. */
-    fun varsFor(r: BugReport): MutableMap<String, String> = mutableMapOf(
-        "report.id" to r.id?.toString().orEmpty(),
+    fun varsFor(r: ReportDetailDto): MutableMap<String, String> = mutableMapOf(
+        "report.id" to r.id.toString(),
         "report.title" to anonymizer.apply(r.title),
         "report.description" to anonymizer.apply(r.description),
         "report.severity" to r.severity.name,
@@ -62,12 +62,12 @@ class PipelineRunner(
     }.getOrElse { ActionResult(false, "${it.javaClass.simpleName}: ${it.message}") }
 
     fun execute(reportId: Long) {
-        val report = reports.findWithProject(reportId) ?: return
+        val report = reports.detail(reportId) ?: return
         reports.updateStatus(reportId, ReportStatus.PROCESSING)
         val ctx = ActionContext(varsFor(report))
         var failed = false
         try {
-            for (step in steps.findByProjectIdOrderBySortOrderAsc(report.project.id!!)) {
+            for (step in steps.findByProjectIdOrderBySortOrderAsc(report.project.id)) {
                 if (!step.enabled) continue
                 if (step.minSeverity != null && report.severity < step.minSeverity!!) {
                     record(report, step, ExecStatus.SKIPPED, "Below minimum severity ${step.minSeverity}", null)
@@ -88,7 +88,7 @@ class PipelineRunner(
         reports.updateStatus(reportId, if (failed) ReportStatus.FAILED else ReportStatus.DONE)
     }
 
-    private fun record(report: BugReport, step: PipelineStep, status: ExecStatus, message: String, url: String?) {
-        executions.save(StepExecution(report, step.id, step.type, status, resultUrl = url, message = message.take(2000)))
+    private fun record(report: ReportDetailDto, step: PipelineStep, status: ExecStatus, message: String, url: String?) {
+        executions.save(StepExecution(report.id, step.id, step.type, status, resultUrl = url, message = message.take(2000)))
     }
 }

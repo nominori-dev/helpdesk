@@ -3,10 +3,7 @@ package com.nominori.helpdesk.report.dto
 import com.nominori.helpdesk.project.dto.ProjectDto
 import com.nominori.helpdesk.project.dto.toDto
 import com.nominori.helpdesk.report.model.BugReport
-import com.nominori.helpdesk.report.model.ReportSource
-import com.nominori.helpdesk.report.model.ReportStatus
-import com.nominori.helpdesk.report.model.Severity
-import com.nominori.helpdesk.report.model.WorkflowStatus
+import com.nominori.helpdesk.summary.dto.SummaryInput
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
 import java.time.Instant
@@ -71,4 +68,8 @@ fun BugReport.toRow() = ReportRow(
 fun BugReport.toDetail() = ReportDetailDto(
     id!!, project.toDto(), originalProjectName, receivedAt, title, description, severity, appVersion, os,
     stackTrace, reproSteps, metadata, status, workflowStatus, source, summaryMarkdown,
+)
+
+fun BugReport.toSummaryInput() = SummaryInput(
+    title, severity.name, appVersion, os, receivedAt, description, reproSteps, stackTrace, metadata,
 )

@@ -6,7 +6,8 @@ import com.nominori.helpdesk.report.dto.ReportAccepted
 import com.nominori.helpdesk.report.dto.ReportDetailDto
 import com.nominori.helpdesk.report.dto.ReportRequest
 import com.nominori.helpdesk.report.dto.ReportRow
-import com.nominori.helpdesk.report.model.WorkflowStatus
+import com.nominori.helpdesk.report.dto.ReportStatus
+import com.nominori.helpdesk.report.dto.WorkflowStatus
 
 interface ReportService {
     /**
@@ -35,4 +36,7 @@ interface ReportService {
     fun moveToWorkflow(reportId: Long, status: WorkflowStatus)
 
     fun delete(reportId: Long)
+
+    /** Updates the technical pipeline status (used by the pipeline slice while it runs). */
+    fun updateStatus(reportId: Long, status: ReportStatus)
 }

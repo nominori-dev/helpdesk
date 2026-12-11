@@ -1,10 +1,10 @@
 package com.nominori.helpdesk.report.ui
 
-import com.nominori.helpdesk.pipeline.service.PipelineService
+import com.nominori.helpdesk.report.service.ReportPipelineGateway
 import com.nominori.helpdesk.project.dto.ProjectDto
 import com.nominori.helpdesk.project.service.ProjectService
 import com.nominori.helpdesk.report.dto.ReportRow
-import com.nominori.helpdesk.report.model.WorkflowStatus
+import com.nominori.helpdesk.report.dto.WorkflowStatus
 import com.nominori.helpdesk.report.service.ReportService
 import com.nominori.helpdesk.ui.MainLayout
 import com.nominori.helpdesk.ui.badge
@@ -35,7 +35,7 @@ import jakarta.annotation.security.PermitAll
 class KanbanView(
     private val reports: ReportService,
     projects: ProjectService,
-    pipeline: PipelineService,
+    pipeline: ReportPipelineGateway,
 ) : VerticalLayout() {
 
     private val projectFilter = ComboBox<ProjectDto>("Project")

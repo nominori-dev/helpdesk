@@ -8,7 +8,7 @@ import com.nominori.helpdesk.pipeline.model.StepType
 import com.nominori.helpdesk.pipeline.service.PipelineService
 import com.nominori.helpdesk.project.service.ProjectService
 import com.nominori.helpdesk.project.ui.ProjectsView
-import com.nominori.helpdesk.report.model.Severity
+import com.nominori.helpdesk.report.dto.Severity
 import com.nominori.helpdesk.connection.ui.FieldForm
 import com.nominori.helpdesk.ui.MainLayout
 import com.nominori.helpdesk.ui.confirm

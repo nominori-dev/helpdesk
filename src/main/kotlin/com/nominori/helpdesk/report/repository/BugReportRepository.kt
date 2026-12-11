@@ -2,7 +2,7 @@ package com.nominori.helpdesk.report.repository
 
 import com.nominori.helpdesk.project.model.Project
 import com.nominori.helpdesk.report.model.BugReport
-import com.nominori.helpdesk.report.model.ReportStatus
+import com.nominori.helpdesk.report.dto.ReportStatus
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying

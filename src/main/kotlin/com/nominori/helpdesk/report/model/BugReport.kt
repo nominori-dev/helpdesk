@@ -1,6 +1,10 @@
 package com.nominori.helpdesk.report.model
 
 import com.nominori.helpdesk.project.model.Project
+import com.nominori.helpdesk.report.dto.ReportSource
+import com.nominori.helpdesk.report.dto.ReportStatus
+import com.nominori.helpdesk.report.dto.Severity
+import com.nominori.helpdesk.report.dto.WorkflowStatus
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
@@ -13,21 +17,6 @@ import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
 import java.time.Instant
-
-enum class Severity { LOW, MEDIUM, HIGH, CRITICAL }
-
-/** Technical state of the automatic pipeline run. */
-enum class ReportStatus { NEW, PROCESSING, DONE, FAILED, MANUAL }
-
-/** Human workflow state, shown as kanban columns. Independent of [ReportStatus]. */
-enum class WorkflowStatus(val label: String) {
-    OPEN("Open"),
-    IN_PROGRESS("In progress"),
-    RESOLVED("Resolved"),
-    CLOSED("Closed"),
-}
-
-enum class ReportSource { API, MANUAL }
 
 @Entity
 @Table(name = "bug_report")

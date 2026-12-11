@@ -3,7 +3,7 @@ package com.nominori.helpdesk.report.ui
 import com.nominori.helpdesk.project.dto.ProjectDto
 import com.nominori.helpdesk.project.service.ProjectService
 import com.nominori.helpdesk.report.dto.CreateIssueRequest
-import com.nominori.helpdesk.report.model.Severity
+import com.nominori.helpdesk.report.dto.Severity
 import com.nominori.helpdesk.report.service.ReportService
 import com.nominori.helpdesk.ui.info
 import com.nominori.helpdesk.ui.safely

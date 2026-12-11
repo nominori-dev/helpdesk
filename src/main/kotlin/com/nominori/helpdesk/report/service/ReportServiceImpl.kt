@@ -8,15 +8,16 @@ import com.nominori.helpdesk.report.dto.CreateIssueRequest
 import com.nominori.helpdesk.report.dto.ReportAccepted
 import com.nominori.helpdesk.report.dto.ReportDetailDto
 import com.nominori.helpdesk.report.dto.ReportRequest
+import com.nominori.helpdesk.report.dto.toSummaryInput
 import com.nominori.helpdesk.report.dto.ReportRow
 import com.nominori.helpdesk.report.dto.toDetail
 import com.nominori.helpdesk.report.dto.toRow
 import com.nominori.helpdesk.report.event.ReportAttachedEvent
 import com.nominori.helpdesk.report.event.ReportDeletingEvent
 import com.nominori.helpdesk.report.model.BugReport
-import com.nominori.helpdesk.report.model.ReportSource
-import com.nominori.helpdesk.report.model.ReportStatus
-import com.nominori.helpdesk.report.model.WorkflowStatus
+import com.nominori.helpdesk.report.dto.ReportSource
+import com.nominori.helpdesk.report.dto.ReportStatus
+import com.nominori.helpdesk.report.dto.WorkflowStatus
 import com.nominori.helpdesk.report.repository.BugReportRepository
 import com.nominori.helpdesk.summary.service.SummaryGenerator
 import org.springframework.context.ApplicationEventPublisher
@@ -62,7 +63,7 @@ class ReportServiceImpl(
             metadata = req.metadata?.takeIf { it.isNotEmpty() }?.let(json::writeValueAsString)?.clean(),
             status = if (target.isDefault) ReportStatus.MANUAL else ReportStatus.NEW,
         )
-        report.summaryMarkdown = summaries.generate(report)
+        report.summaryMarkdown = summaries.generate(report.toSummaryInput())
         reports.save(report)
         if (!target.isDefault) publisher.publishEvent(ReportAttachedEvent(report.id!!))
         return ReportAccepted(report.id!!, target.name, report.status)
@@ -86,7 +87,7 @@ class ReportServiceImpl(
             status = if (run) ReportStatus.NEW else ReportStatus.MANUAL,
             source = ReportSource.MANUAL,
         )
-        report.summaryMarkdown = summaries.generate(report)
+        report.summaryMarkdown = summaries.generate(report.toSummaryInput())
         reports.save(report)
         if (run) publisher.publishEvent(ReportAttachedEvent(report.id!!))
         return ReportAccepted(report.id!!, target.name, report.status)
@@ -135,4 +136,8 @@ class ReportServiceImpl(
 
     /** NUL bytes are valid JSON but break some databases and downstream APIs; drop them. */
     private fun String.clean(): String = replace("\u0000", "")
+
+    override fun updateStatus(reportId: Long, status: ReportStatus) {
+        reports.updateStatus(reportId, status)
+    }
 }

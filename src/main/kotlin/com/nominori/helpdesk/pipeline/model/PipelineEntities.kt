@@ -2,8 +2,7 @@ package com.nominori.helpdesk.pipeline.model
 
 import com.nominori.helpdesk.connection.model.ConnectionType
 import com.nominori.helpdesk.project.model.Project
-import com.nominori.helpdesk.report.model.BugReport
-import com.nominori.helpdesk.report.model.Severity
+import com.nominori.helpdesk.report.dto.Severity
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
@@ -54,9 +53,9 @@ class PipelineStep(
 @Entity
 @Table(name = "step_execution")
 class StepExecution(
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "report_id")
-    var report: BugReport,
+    /** Plain id so the pipeline slice does not depend on report entities. */
+    @Column(name = "report_id", nullable = false)
+    var reportId: Long,
     @Column(name = "step_id")
     var stepId: Long? = null,
     @Enumerated(EnumType.STRING)

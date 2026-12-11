@@ -9,10 +9,10 @@ import com.nominori.helpdesk.pipeline.service.PipelineService
 import com.nominori.helpdesk.project.service.ProjectService
 import com.nominori.helpdesk.report.dto.CreateIssueRequest
 import com.nominori.helpdesk.report.dto.ReportRequest
-import com.nominori.helpdesk.report.model.ReportSource
-import com.nominori.helpdesk.report.model.ReportStatus
-import com.nominori.helpdesk.report.model.Severity
-import com.nominori.helpdesk.report.model.WorkflowStatus
+import com.nominori.helpdesk.report.dto.ReportSource
+import com.nominori.helpdesk.report.dto.ReportStatus
+import com.nominori.helpdesk.report.dto.Severity
+import com.nominori.helpdesk.report.dto.WorkflowStatus
 import com.sun.net.httpserver.HttpServer
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test

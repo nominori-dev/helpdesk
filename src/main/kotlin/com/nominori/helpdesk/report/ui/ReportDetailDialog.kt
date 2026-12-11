@@ -1,10 +1,10 @@
 package com.nominori.helpdesk.report.ui
 
-import com.nominori.helpdesk.pipeline.service.PipelineService
+import com.nominori.helpdesk.report.service.ReportPipelineGateway
 import com.nominori.helpdesk.project.dto.ProjectDto
 import com.nominori.helpdesk.project.service.ProjectService
-import com.nominori.helpdesk.report.model.ReportSource
-import com.nominori.helpdesk.report.model.WorkflowStatus
+import com.nominori.helpdesk.report.dto.ReportSource
+import com.nominori.helpdesk.report.dto.WorkflowStatus
 import com.nominori.helpdesk.report.service.ReportService
 import com.nominori.helpdesk.ui.badge
 import com.nominori.helpdesk.ui.confirm
@@ -25,13 +25,13 @@ import com.vaadin.flow.component.orderedlayout.FlexComponent
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout
 import com.vaadin.flow.component.orderedlayout.VerticalLayout
 import com.vaadin.flow.component.textfield.TextArea
-import com.nominori.helpdesk.pipeline.dto.StepExecutionDto
+import com.nominori.helpdesk.report.service.ReportExecutionDto
 
 /** Shared by the reports list and the kanban board. [onChanged] is called whenever data was modified. */
 class ReportDetailDialog(
     private val reports: ReportService,
     private val projects: ProjectService,
-    private val pipeline: PipelineService,
+    private val pipeline: ReportPipelineGateway,
     private val onChanged: () -> Unit,
 ) {
     fun open(id: Long) {
@@ -85,11 +85,11 @@ class ReportDetailDialog(
         }))
 
         content.add(H4("Pipeline executions"))
-        val execGrid = Grid<StepExecutionDto>().apply {
+        val execGrid = Grid<ReportExecutionDto>().apply {
             addColumn { timeFormat.format(it.startedAt) }.setHeader("When").setFlexGrow(0).setWidth("170px")
-            addColumn { it.stepType.label }.setHeader("Step").setFlexGrow(0).setWidth("170px")
+            addColumn { it.step }.setHeader("Step").setFlexGrow(0).setWidth("170px")
             addComponentColumn {
-                badge(it.status.name, when (it.status.name) { "SUCCESS" -> "success"; "FAILED" -> "error"; else -> "contrast" })
+                badge(it.status, when (it.status) { "SUCCESS" -> "success"; "FAILED" -> "error"; else -> "contrast" })
             }.setHeader("Result").setFlexGrow(0)
             addColumn { listOfNotNull(it.message, it.resultUrl).joinToString(" — ") }.setHeader("Details").setFlexGrow(2)
             setItems(pipeline.executions(id))

@@ -1,8 +1,8 @@
 package com.nominori.helpdesk.report.ui
 
-import com.nominori.helpdesk.report.model.ReportStatus
-import com.nominori.helpdesk.report.model.Severity
-import com.nominori.helpdesk.report.model.WorkflowStatus
+import com.nominori.helpdesk.report.dto.ReportStatus
+import com.nominori.helpdesk.report.dto.Severity
+import com.nominori.helpdesk.report.dto.WorkflowStatus
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 

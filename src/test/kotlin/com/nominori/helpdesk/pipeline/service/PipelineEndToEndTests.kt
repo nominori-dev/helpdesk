@@ -9,8 +9,8 @@ import com.nominori.helpdesk.pipeline.model.ExecStatus
 import com.nominori.helpdesk.pipeline.model.StepType
 import com.nominori.helpdesk.project.service.ProjectService
 import com.nominori.helpdesk.report.dto.ReportRequest
-import com.nominori.helpdesk.report.model.ReportStatus
-import com.nominori.helpdesk.report.model.Severity
+import com.nominori.helpdesk.report.dto.ReportStatus
+import com.nominori.helpdesk.report.dto.Severity
 import com.nominori.helpdesk.report.repository.BugReportRepository
 import com.nominori.helpdesk.report.service.ReportService
 import com.sun.net.httpserver.HttpServer
