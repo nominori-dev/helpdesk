@@ -71,14 +71,16 @@ class SecurityConfig {
 
     /**
      * Everything else. Must stay last (no request matcher). `/error` stays reachable so error dispatches of the APIs
-     * (400 validation, 413 ...) keep their real status; OpenAPI docs and Swagger UI (dev only) need an internal API
-     * session; any other path is refused.
+     * (400 validation, 413 ...) keep their real status; health and info answer on the management port; OpenAPI docs
+     * and Swagger UI (dev only) need an internal API session; any other path is refused.
      */
     @Bean
     @Order(3)
     fun fallbackFilterChain(http: HttpSecurity): SecurityFilterChain {
         http.authorizeHttpRequests {
             it.requestMatchers("/error").permitAll()
+                // only reachable on the management port (management.server.port), never published
+                .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").authenticated()
                 .anyRequest().denyAll()
         }

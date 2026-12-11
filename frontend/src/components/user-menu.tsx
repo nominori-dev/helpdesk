@@ -86,6 +86,8 @@ export function UserMenu({ me }: { me: CurrentUserDto }) {
           <LogOut className="size-4" />
           {t('actions.signOut')}
         </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <div className="px-2 py-1 text-xs text-muted-foreground tabular-nums">Helpdesk {__APP_VERSION__}</div>
       </DropdownMenuContent>
     </DropdownMenu>
   )

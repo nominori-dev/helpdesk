@@ -7,7 +7,8 @@ plugins {
 }
 
 group = "com.nominori"
-version = "0.0.1-SNAPSHOT"
+// Calendar versioning YYYY.M.N (N = release number within the month); see docs/releasing.md.
+version = rootProject.file("VERSION").readText().trim()
 description = "helpdesk"
 
 java {
@@ -27,6 +28,7 @@ dependencies {
     implementation("org.jetbrains.kotlin:kotlin-reflect")
     implementation("tools.jackson.module:jackson-module-kotlin")
     implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.flywaydb:flyway-mysql")
     implementation("org.springframework.modulith:spring-modulith-api")
@@ -42,6 +44,11 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+springBoot {
+    // META-INF/build-info.properties: version for /actuator/info, the OpenAPI documents and the startup log.
+    buildInfo()
 }
 
 dependencyManagement {

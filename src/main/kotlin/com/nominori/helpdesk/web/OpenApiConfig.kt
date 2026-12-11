@@ -1,13 +1,22 @@
 package com.nominori.helpdesk.web
 
+import io.swagger.v3.oas.models.OpenAPI
+import io.swagger.v3.oas.models.info.Info
 import org.springdoc.core.customizers.OperationCustomizer
 import org.springdoc.core.models.GroupedOpenApi
+import org.springframework.beans.factory.ObjectProvider
+import org.springframework.boot.info.BuildProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
 /** Two OpenAPI groups (ADR-0002): `public` is the published contract, `internal` feeds the generated frontend client. */
 @Configuration
 class OpenApiConfig {
+    /** Title and release version (from build-info; `dev` when started without a Gradle build). */
+    @Bean
+    fun openApi(build: ObjectProvider<BuildProperties>): OpenAPI =
+        OpenAPI().info(Info().title("Helpdesk API").version(build.ifAvailable?.version ?: "dev"))
+
     @Bean
     fun publicApi(): GroupedOpenApi = GroupedOpenApi.builder().group("public")
         .pathsToMatch("${InternalApi.PUBLIC_PREFIX}/**").addOperationCustomizer(stableOperationIds).build()

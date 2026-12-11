@@ -18,3 +18,11 @@ helpdesk:
       max-backoff: 20ms
     # Test contexts share one in-memory database; sweeps and restarts are triggered explicitly in tests.
     startup-sweep: false
+# Same exposure as the main config (this file replaces it in tests); the port stays off unless a test sets it.
+management:
+  server:
+    port: -1
+  endpoints:
+    web:
+      exposure:
+        include: health,info

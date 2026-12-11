@@ -51,6 +51,18 @@ helpdesk:
     startup-sweep: true
     # Server-Sent Events stream lifetime; the browser's EventSource reconnects after it.
     sse-timeout: 30m
+management:
+  server:
+    # Health and build info on their own port (prod: 8082, container-internal); -1 = off (dev/test default).
+    port: ${HELPDESK_MANAGEMENT_PORT:-1}
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
 springdoc:
   api-docs:
     enabled: false
