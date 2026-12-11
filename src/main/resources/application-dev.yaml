@@ -13,3 +13,8 @@ helpdesk:
     password: ${HELPDESK_ADMIN_PASSWORD:admin-change-me}
 vaadin:
   launch-browser: true
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

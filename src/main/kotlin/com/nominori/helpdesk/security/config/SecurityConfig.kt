@@ -50,7 +50,11 @@ class SecurityConfig {
         // it is redirected to the login form and the palette never applies.
         // /error must be reachable too: error dispatches of /api/** (400 validation, 413 ...) land here, and
         // without it API clients would be redirected to the login form instead of seeing the real status.
-        http.authorizeHttpRequests { it.requestMatchers("/palettes.css", "/error").permitAll() }
+        // OpenAPI docs/Swagger UI (enabled in dev only) are for logged-in users, never anonymous.
+        http.authorizeHttpRequests {
+            it.requestMatchers("/palettes.css", "/error").permitAll()
+                .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").authenticated()
+        }
         http.addFilterBefore(LoginThrottleFilter(throttle), UsernamePasswordAuthenticationFilter::class.java)
         http.with(VaadinSecurityConfigurer.vaadin()) { it.loginView(LoginView::class.java) }
         return http.build()

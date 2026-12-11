@@ -21,3 +21,8 @@ helpdesk:
   bootstrap-admin:
     username: ${HELPDESK_ADMIN_USER:}
     password: ${HELPDESK_ADMIN_PASSWORD:}
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
