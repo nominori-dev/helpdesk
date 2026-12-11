@@ -1,0 +1,8 @@
+.git
+.gradle
+build
+data
+node_modules
+frontend/node_modules
+frontend/dist
+.claude

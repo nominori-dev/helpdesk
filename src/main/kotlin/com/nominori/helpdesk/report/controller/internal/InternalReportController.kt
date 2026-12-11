@@ -1,5 +1,6 @@
 package com.nominori.helpdesk.report.controller.internal
 
+import org.springdoc.core.annotations.ParameterObject
 import com.nominori.helpdesk.report.dto.CreateIssueRequest
 import com.nominori.helpdesk.report.dto.ReportAccepted
 import com.nominori.helpdesk.report.dto.ReportDetailDto
@@ -57,7 +58,7 @@ class InternalReportController(
         @RequestParam(required = false) workflowStatus: WorkflowStatus?,
         @RequestParam(required = false) severity: Severity?,
         @RequestParam(required = false) q: String?,
-        @PageableDefault(size = 50, sort = ["receivedAt"], direction = Sort.Direction.DESC) pageable: Pageable,
+        @ParameterObject @PageableDefault(size = 50, sort = ["receivedAt"], direction = Sort.Direction.DESC) pageable: Pageable,
     ): PageDto<ReportRow> =
         reports.search(ReportFilter(projectId, status, workflowStatus, severity, q), pageable).toPageDto { it }
 

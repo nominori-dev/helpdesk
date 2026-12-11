@@ -1,5 +1,6 @@
 package com.nominori.helpdesk.security.controller.internal
 
+import io.swagger.v3.oas.annotations.Parameter
 import com.nominori.helpdesk.security.config.InternalCsrf
 import com.nominori.helpdesk.security.filter.LoginThrottle
 import com.nominori.helpdesk.security.service.UserService
@@ -47,7 +48,7 @@ class AuthController(
 
     /** Returns the CSRF token (and sets the XSRF-TOKEN cookie); call once before the first state-changing request. */
     @GetMapping("/csrf")
-    fun csrf(token: CsrfToken) = CsrfTokenDto(token.headerName, token.token)
+    fun csrf(@Parameter(hidden = true) token: CsrfToken) = CsrfTokenDto(token.headerName, token.token)
 
     @PostMapping("/login")
     fun login(@Valid @RequestBody req: LoginRequest, request: HttpServletRequest, response: HttpServletResponse): ResponseEntity<Any> {
