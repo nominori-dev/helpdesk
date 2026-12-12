@@ -8,6 +8,20 @@ Versions are `YYYY.M.N`: release year, month, and the number of the release with
 ### Added
 - Documentation site (VitePress, `docs/`) with a public API reference generated from the OpenAPI document,
   published to GitHub Pages.
+- Two-way issue status sync with GitHub and GitLab (ADR-0006): closing or reopening an issue moves its report on
+  the board, and moving the report closes or reopens the issue. Webhooks arrive on the public port at
+  `/api/v1/hooks/{connectionId}`, authenticated by the connection's new **Webhook secret**. Set
+  `HELPDESK_PUBLIC_URL` to register them from the connection editor. Existing issues are linked on upgrade.
+- Browser vault (ADR-0007, **Settings → Vault**): tokens and keys for your own servers are kept encrypted in the
+  browser, unlocked with a passkey or a passphrase, and never sent to the database. The admin frontend now sends a
+  strict Content-Security-Policy.
+- Live telemetry (ADR-0008): live logs, health and preset metric dashboards for Spring Boot Actuator and Prometheus
+  sources, and OpenTelemetry log export to `/api/v1/otlp/v1/logs`. Nothing is stored; data flows only while
+  someone watches.
+- Web SSH for admins (ADR-0009, **SSH** page): xterm.js terminals to configured hosts. Keys are generated in or
+  imported into the browser vault and sign the login in the browser. Host keys are trusted on first use, and
+  sessions are logged without their content. Reverse proxies must pass WebSocket upgrades on
+  `/internal/api/ssh/terminal/`.
 
 ## [2026.12.2] - 2026-12-11
 

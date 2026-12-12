@@ -18,6 +18,7 @@ import type { ActionResult, ConnectionDto, ConnectionTypeDto } from '@/lib/api/g
 import { invalidateConnections } from '@/lib/api/invalidate'
 import { spring } from '@/lib/motion'
 import { cn } from '@/lib/utils'
+import { StatusSync } from './status-sync'
 import { TYPE_ICON } from './type-icon'
 
 type Type = ConnectionTypeDto['type']
@@ -131,6 +132,7 @@ export function ConnectionSheet({ open, onOpenChange, connection, initialType, t
               </>
             )}
             <ActionResultBanner result={result} />
+            {connection && (connection.type === 'GITHUB' || connection.type === 'GITLAB') && <StatusSync connection={connection} />}
           </form>
           <SheetFooter className="flex-row items-center justify-between border-t">
             <div className="flex gap-2">

@@ -26,6 +26,18 @@ server {
     return 200 "ok\n";
   }
 
+  # web SSH terminal (ADR-0009): WebSocket upgrade
+  location /internal/api/ssh/terminal/ {
+    proxy_pass ${HELPDESK_BACKEND_URL};
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $forwarded_proto;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_read_timeout 1h;
+  }
+
   location /internal/api/ {
     proxy_pass ${HELPDESK_BACKEND_URL};
     proxy_set_header Host $host;

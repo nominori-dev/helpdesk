@@ -1,6 +1,7 @@
 package com.nominori.helpdesk.pipeline.action
 
 import com.nominori.helpdesk.connection.dto.ActionResult
+import com.nominori.helpdesk.connection.dto.ExternalIssueRef
 import com.nominori.helpdesk.connection.dto.FieldSpec
 import com.nominori.helpdesk.connection.provider.HttpSupport
 import com.nominori.helpdesk.connection.provider.value
@@ -30,8 +31,13 @@ class GithubActionHandler(private val http: HttpSupport) : ActionHandler {
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(http.json.writeValueAsString(body))
                 .retrieve().body(String::class.java).orEmpty()
-            val url = http.json.readTree(response).path("html_url").asString("")
-            ActionResult(true, "GitHub issue created", url.ifBlank { null })
+            val node = http.json.readTree(response)
+            val url = node.path("html_url").asString("")
+            val number = node.path("number").asLong(0)
+            ActionResult(
+                true, "GitHub issue created", url.ifBlank { null },
+                externalRef = if (number > 0) ExternalIssueRef(repo, number) else null,
+            )
         }
 }
 
@@ -57,8 +63,14 @@ class GitlabActionHandler(private val http: HttpSupport) : ActionHandler {
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(http.json.writeValueAsString(body))
                 .retrieve().body(String::class.java).orEmpty()
-            val url = http.json.readTree(response).path("web_url").asString("")
-            ActionResult(true, "GitLab issue created", url.ifBlank { null })
+            val node = http.json.readTree(response)
+            val url = node.path("web_url").asString("")
+            val iid = node.path("iid").asLong(0)
+            val project = node.path("project_id").asLong(0).takeIf { it > 0 }?.toString() ?: config.value("projectId")
+            ActionResult(
+                true, "GitLab issue created", url.ifBlank { null },
+                externalRef = if (iid > 0) ExternalIssueRef(project, iid) else null,
+            )
         }
 }
 

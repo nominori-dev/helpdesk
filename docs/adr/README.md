@@ -12,6 +12,10 @@ Status values: Proposed → Accepted → (Deprecated | Superseded by ADR-NNNN).
 | [0003](0003-durable-pipeline-events.md) | Durable pipeline execution via persisted events, no broker yet | Proposed |
 | [0004](0004-frontend-data-in-backend.md) | Frontend/user data lives in the backend database | Proposed |
 | [0005](0005-frontend-stack.md) | Frontend stack: Vite SPA with React, Tailwind, shadcn/ui and Motion | Proposed |
+| [0006](0006-two-way-issue-sync.md) | Two-way issue status sync via tracker webhooks | Proposed |
+| [0007](0007-browser-vault.md) | Secrets for servers and applications live in a browser vault | Proposed |
+| [0008](0008-live-only-telemetry.md) | Live-only telemetry | Proposed |
+| [0009](0009-web-ssh-browser-keys.md) | Web SSH with browser-held keys | Proposed |
 
 Milestone plan that applies these decisions: [milestone 1](../project/milestone-1-frontend-preparation.md).
 

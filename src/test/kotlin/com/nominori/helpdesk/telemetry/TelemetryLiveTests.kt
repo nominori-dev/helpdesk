@@ -1,0 +1,153 @@
+package com.nominori.helpdesk.telemetry
+
+import com.nominori.helpdesk.project.service.ProjectService
+import com.nominori.helpdesk.web.InternalApi
+import com.nominori.helpdesk.web.InternalApiTestClient
+import com.sun.net.httpserver.HttpServer
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.http.MediaType
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.MvcResult
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import tools.jackson.databind.json.JsonMapper
+import java.net.InetSocketAddress
+import java.util.UUID
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/** ADR-0008: live sessions scrape or receive telemetry only while attached, and never echo tokens. */
+@SpringBootTest
+@AutoConfigureMockMvc
+class TelemetryLiveTests(
+    @Autowired val mvc: MockMvc,
+    @Autowired val projects: ProjectService,
+) {
+    private val json = JsonMapper()
+    private val client = InternalApiTestClient(mvc)
+    private val appToken = "app-secret-token"
+
+    /** A Spring Boot application's Actuator that requires `Bearer app-secret-token`. */
+    private val app = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+        createContext("/actuator/") { ex ->
+            if (ex.requestHeaders.getFirst("Authorization") != "Bearer $appToken") {
+                ex.sendResponseHeaders(401, -1); ex.close(); return@createContext
+            }
+            val (status, body) = when (ex.requestURI.path) {
+                "/actuator/prometheus" -> 200 to "# TYPE jvm_threads_live_threads gauge\njvm_threads_live_threads 42.0\n"
+                "/actuator/health" -> 200 to """{"status":"UP"}"""
+                "/actuator/logfile" -> {
+                    val bytes = "2026-12-12 INFO app started\n"
+                    ex.responseHeaders.add("Content-Range", "bytes 0-${bytes.length - 1}/${bytes.length}")
+                    206 to bytes
+                }
+                else -> 404 to ""
+            }
+            val bytes = body.toByteArray()
+            ex.sendResponseHeaders(status, if (bytes.isEmpty()) -1 else bytes.size.toLong())
+            ex.responseBody.use { it.write(bytes) }
+        }
+        start()
+    }
+
+    @AfterEach
+    fun stop() = app.stop(0)
+
+    private fun createSource(auth: InternalApiTestClient.Auth, projectId: Long, kind: String, url: String? = null) =
+        json.readTree(
+            client.perform(
+                auth,
+                post("${InternalApi.PREFIX}/telemetry/sources").contentType(MediaType.APPLICATION_JSON).content(
+                    json.writeValueAsString(mapOf("projectId" to projectId, "name" to "src-$kind", "kind" to kind, "baseUrl" to url, "scrapeIntervalSeconds" to 2))
+                ),
+            ).andExpect(status().isCreated).andReturn().response.contentAsString
+        )
+
+    private fun openSession(auth: InternalApiTestClient.Auth, sourceId: Long, token: String?) = client.perform(
+        auth,
+        post("${InternalApi.PREFIX}/telemetry/sessions").contentType(MediaType.APPLICATION_JSON)
+            .content(json.writeValueAsString(mapOf("sourceId" to sourceId, "token" to token))),
+    )
+
+    private fun attach(auth: InternalApiTestClient.Auth, sessionId: String): MvcResult = client.perform(
+        auth, get("${InternalApi.PREFIX}/telemetry/sessions/$sessionId/events").accept(MediaType.TEXT_EVENT_STREAM),
+    ).andExpect(status().isOk).andReturn()
+
+    private fun awaitBody(result: MvcResult, vararg wanted: String): String {
+        var body = ""
+        repeat(150) {
+            body = result.response.contentAsString
+            if (wanted.all { body.contains(it) }) return body
+            Thread.sleep(50)
+        }
+        return body
+    }
+
+    @Test
+    fun `actuator source streams metrics, logs and health without the token`() {
+        val auth = client.login()
+        val project = projects.create("tel-" + UUID.randomUUID().toString().take(8)).project
+        val source = createSource(auth, project.id, "SPRING_ACTUATOR", "http://127.0.0.1:${app.address.port}/")
+        val session = json.readTree(
+            openSession(auth, source.path("source").path("id").asLong(), appToken).andExpect(status().isCreated)
+                .andReturn().response.contentAsString
+        ).path("id").asString()
+
+        val stream = attach(auth, session)
+        val body = awaitBody(stream, "event:metrics", "event:logs", "event:health")
+        assertTrue(body.contains("\"name\":\"jvm_threads_live_threads\"") && body.contains("\"value\":42.0"), body)
+        assertTrue(body.contains("app started"), body)
+        assertTrue(body.contains("\"status\":\"UP\""), body)
+        assertFalse(body.contains(appToken), body)
+
+        // A session attaches once; someone else's session id is not found either.
+        client.perform(auth, get("${InternalApi.PREFIX}/telemetry/sessions/$session/events")).andExpect(status().isNotFound)
+    }
+
+    @Test
+    fun `a wrong application token is reported as a scrape error`() {
+        val auth = client.login()
+        val project = projects.create("tel-" + UUID.randomUUID().toString().take(8)).project
+        val source = createSource(auth, project.id, "SPRING_ACTUATOR", "http://127.0.0.1:${app.address.port}")
+        val session = json.readTree(
+            openSession(auth, source.path("source").path("id").asLong(), "nope").andReturn().response.contentAsString
+        ).path("id").asString()
+        val body = awaitBody(attach(auth, session), "event:scrape-error", "HTTP 401")
+        assertTrue(body.contains("\"part\":\"metrics\""), body)
+    }
+
+    @Test
+    fun `otlp logs reach viewers holding the viewer token and are dropped otherwise`() {
+        val auth = client.login()
+        val issued = projects.create("otlp-" + UUID.randomUUID().toString().take(8))
+        val created = createSource(auth, issued.project.id, "OTLP_PUSH")
+        val sourceId = created.path("source").path("id").asLong()
+        val viewToken = created.path("viewToken").asString()
+        assertTrue(viewToken.startsWith("hdv_"))
+
+        val payload = """{"resourceLogs":[{"scopeLogs":[{"logRecords":[{"severityText":"ERROR","body":{"stringValue":"checkout exploded"}}]}]}]}"""
+        fun push() = mvc.perform(
+            post("/api/v1/otlp/v1/logs").contentType(MediaType.APPLICATION_JSON).header("X-Api-Key", issued.apiKey).content(payload)
+        ).andExpect(status().isOk)
+
+        push() // nobody watching: accepted and dropped
+        openSession(auth, sourceId, "hdv_wrong").andExpect(status().isForbidden)
+        val session = json.readTree(openSession(auth, sourceId, viewToken).andExpect(status().isCreated).andReturn().response.contentAsString).path("id").asString()
+        val stream = attach(auth, session)
+        push()
+        val body = awaitBody(stream, "checkout exploded")
+        assertTrue(body.contains("event:logs") && body.contains("\"level\":\"ERROR\""), body)
+        assertFalse(body.contains(viewToken), body)
+    }
+
+    @Test
+    fun `otlp export needs the project api key`() {
+        mvc.perform(post("/api/v1/otlp/v1/logs").contentType(MediaType.APPLICATION_JSON).content("{}"))
+            .andExpect(status().isUnauthorized)
+    }
+}

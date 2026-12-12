@@ -1,0 +1,57 @@
+# 0009. Web SSH with browser-held keys
+
+- Status: Proposed
+- Date: 2026-12-12
+
+## Context
+
+Admins want to open a terminal to their servers from helpdesk. A terminal is full server access. If helpdesk
+stored SSH keys, a stolen Helpdesk account, a database dump or a compromised backend would hand over every
+server. The browser cannot speak SSH (raw TCP) itself, so the SSH protocol has to run somewhere else.
+
+## Decision
+
+The backend runs the SSH client (**Apache MINA SSHD**); the **private key stays in the browser vault**
+(ADR-0007) and signs the login there.
+
+- **Hosts** (`ssh_host`) are configured by admins. Terminals reach configured hosts only, so helpdesk cannot be
+  used to reach arbitrary addresses.
+- **Host keys** are trusted on first use: the first connection shows the server's fingerprint, and an admin
+  accepts it. After that, any other key ends the connection. "Forget host key" resets the trust after a planned
+  key change, and so does changing the host's address.
+- **Keys**: ECDSA P-256 (`ecdsa-sha2-nistp256`), generated in the browser or imported from an unencrypted
+  OpenSSH file. The vault stores the key wrapped, and only a non-extractable copy is used to sign.
+- **Login**: MINA's public-key authentication uses a custom `SshAgent` whose only identity is the browser's
+  public key. Every sign request goes over the terminal WebSocket to the browser. The browser signs only an SSH
+  user-auth request (RFC 4252 §7) for its own key and the chosen remote user. At most 4 signatures are allowed
+  per session.
+- **Opening a terminal**:
+  1. An admin asks for a one-time ticket with `POST /internal/api/ssh/sessions` (session plus CSRF). The ticket
+     is valid for 30 seconds.
+  2. The browser opens the WebSocket `/internal/api/ssh/terminal/{ticket}`. The handshake must be same-origin
+     and come from the same user, and the ticket can be used once.
+- **Hardening**:
+  - No agent, port or X11 forwarding.
+  - No keys, `~/.ssh/config` or passwords of the server process are used.
+  - Terminals close after 15 minutes idle. Each admin may have 3 and the instance 20.
+- **Session log**: who, from which address, to which host and user, when, and how it ended. Never keystrokes or
+  output.
+
+## Consequences
+
+- A stolen account, database or backend has no key to steal. Logging in to a server still needs this browser
+  profile plus the vault's passkey or passphrase.
+- The backend still relays the terminal session, so a compromised backend can see and inject keystrokes while a
+  terminal is open. It can also ask the open browser to sign another login for the same user. The guarantee is
+  "no standing access", not end-to-end secrecy.
+- Ed25519, RSA and encrypted key files are not supported yet. Ed25519 needs an extra crypto provider in MINA, and
+  encrypted files need `bcrypt_pbkdf` in the browser.
+- A sign request blocks a MINA I/O thread until the browser answers (60 s at most). This is fine within the
+  session limits.
+
+## Alternatives considered
+
+- **Keys stored encrypted on the server**: exactly the standing access this decision avoids.
+- **Apache Guacamole**: a separate `guacd` daemon and its own user and credential store.
+- **SSH certificates from a helpdesk CA**: short-lived certificates are attractive, but the CA key on the server
+  would again be standing access to every server.

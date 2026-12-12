@@ -35,4 +35,11 @@ class ConfigCodec(private val json: JsonMapper, private val cipher: SecretCipher
         }
         return json.writeValueAsString(out)
     }
+
+    /** [stored] with secret [field] replaced by [value] (encrypted), or emptied when [value] is null. */
+    fun withSecret(stored: String, field: String, value: String?): String {
+        val values = LinkedHashMap(json.readValue<Map<String, String>>(stored))
+        values[field] = value?.let { cipher.encrypt(it) }.orEmpty()
+        return json.writeValueAsString(values)
+    }
 }

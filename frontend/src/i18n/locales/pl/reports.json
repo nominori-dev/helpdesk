@@ -53,7 +53,13 @@
     "noRuns": "Potok nie był jeszcze uruchamiany dla tego zgłoszenia.",
     "noPipelineDefault": "Zgłoszenia w projekcie domyślnym nie uruchamiają potoku.",
     "running": "W toku…",
-    "runningStep": "W toku · ostatni krok: {{step}}"
+    "runningStep": "W toku · ostatni krok: {{step}}",
+    "linkedIssues": "Powiązane zgłoszenia",
+    "issueState": {
+      "OPEN": "Otwarte",
+      "CLOSED": "Zamknięte",
+      "UNKNOWN": "Stan nieznany"
+    }
   },
   "newIssue": {
     "title": "Nowe zgłoszenie",

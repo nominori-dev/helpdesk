@@ -22,7 +22,12 @@ data class ActionResult(
     val message: String,
     val url: String? = null,
     val retryable: Boolean = false,
+    /** The external issue an action created, when it created one (used for two-way status sync). */
+    val externalRef: ExternalIssueRef? = null,
 )
+
+/** An issue in an external tracker: GitHub `owner/repo` + number, or GitLab project id/path + iid. */
+data class ExternalIssueRef(val project: String, val number: Long)
 
 /** Secret values are blanked ([values] never contains them). */
 data class ConnectionDto(

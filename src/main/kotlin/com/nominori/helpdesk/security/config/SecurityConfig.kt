@@ -31,6 +31,23 @@ class SecurityConfig {
     @Bean
     fun passwordEncoder(): PasswordEncoder = PasswordEncoderFactories.createDelegatingPasswordEncoder()
 
+    /**
+     * Issue tracker webhooks (ADR-0006): stateless, no API key and no CSRF. Each delivery is authenticated by its
+     * controller against the connection's webhook secret.
+     */
+    @Bean
+    @Order(0)
+    fun webhookFilterChain(http: HttpSecurity): SecurityFilterChain {
+        http.securityMatcher("${InternalApi.PUBLIC_PREFIX}/v1/hooks/**")
+            .csrf { it.disable() }
+            .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
+            .authorizeHttpRequests { it.requestMatchers(HttpMethod.POST, "${InternalApi.PUBLIC_PREFIX}/v1/hooks/*").permitAll().anyRequest().denyAll() }
+            .requestCache { it.requestCache(NullRequestCache()) }
+            .httpBasic { it.disable() }
+            .formLogin { it.disable() }
+        return http.build()
+    }
+
     /** Machine API: stateless, API-key authenticated, no CSRF/session. */
     @Bean
     @Order(1)

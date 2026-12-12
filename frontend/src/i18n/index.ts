@@ -8,6 +8,9 @@ import enUsers from './locales/en/users.json'
 import enSettings from './locales/en/settings.json'
 import enCommon from './locales/en/common.json'
 import enReports from './locales/en/reports.json'
+import enVault from './locales/en/vault.json'
+import enTelemetry from './locales/en/telemetry.json'
+import enSsh from './locales/en/ssh.json'
 import plAuth from './locales/pl/auth.json'
 import plBoard from './locales/pl/board.json'
 import plProjects from './locales/pl/projects.json'
@@ -16,6 +19,9 @@ import plUsers from './locales/pl/users.json'
 import plSettings from './locales/pl/settings.json'
 import plCommon from './locales/pl/common.json'
 import plReports from './locales/pl/reports.json'
+import plVault from './locales/pl/vault.json'
+import plTelemetry from './locales/pl/telemetry.json'
+import plSsh from './locales/pl/ssh.json'
 import ruAuth from './locales/ru/auth.json'
 import ruBoard from './locales/ru/board.json'
 import ruProjects from './locales/ru/projects.json'
@@ -24,6 +30,9 @@ import ruUsers from './locales/ru/users.json'
 import ruSettings from './locales/ru/settings.json'
 import ruCommon from './locales/ru/common.json'
 import ruReports from './locales/ru/reports.json'
+import ruVault from './locales/ru/vault.json'
+import ruTelemetry from './locales/ru/telemetry.json'
+import ruSsh from './locales/ru/ssh.json'
 import ukAuth from './locales/uk/auth.json'
 import ukBoard from './locales/uk/board.json'
 import ukProjects from './locales/uk/projects.json'
@@ -32,6 +41,9 @@ import ukUsers from './locales/uk/users.json'
 import ukSettings from './locales/uk/settings.json'
 import ukCommon from './locales/uk/common.json'
 import ukReports from './locales/uk/reports.json'
+import ukVault from './locales/uk/vault.json'
+import ukTelemetry from './locales/uk/telemetry.json'
+import ukSsh from './locales/uk/ssh.json'
 
 /** Supported UI languages (docs/development/frontend-design.md §6). `uk` is the ISO code for Ukrainian. */
 export const LANGUAGES = ['en', 'pl', 'uk', 'ru'] as const
@@ -47,10 +59,10 @@ export const LANGUAGE_NAMES: Record<Language, string> = {
 }
 
 export const resources = {
-  en: { common: enCommon, auth: enAuth, reports: enReports, board: enBoard, projects: enProjects, connections: enConnections, users: enUsers, settings: enSettings },
-  pl: { common: plCommon, auth: plAuth, reports: plReports, board: plBoard, projects: plProjects, connections: plConnections, users: plUsers, settings: plSettings },
-  uk: { common: ukCommon, auth: ukAuth, reports: ukReports, board: ukBoard, projects: ukProjects, connections: ukConnections, users: ukUsers, settings: ukSettings },
-  ru: { common: ruCommon, auth: ruAuth, reports: ruReports, board: ruBoard, projects: ruProjects, connections: ruConnections, users: ruUsers, settings: ruSettings },
+  en: { common: enCommon, auth: enAuth, reports: enReports, board: enBoard, projects: enProjects, connections: enConnections, users: enUsers, settings: enSettings, vault: enVault, telemetry: enTelemetry, ssh: enSsh },
+  pl: { common: plCommon, auth: plAuth, reports: plReports, board: plBoard, projects: plProjects, connections: plConnections, users: plUsers, settings: plSettings, vault: plVault, telemetry: plTelemetry, ssh: plSsh },
+  uk: { common: ukCommon, auth: ukAuth, reports: ukReports, board: ukBoard, projects: ukProjects, connections: ukConnections, users: ukUsers, settings: ukSettings, vault: ukVault, telemetry: ukTelemetry, ssh: ukSsh },
+  ru: { common: ruCommon, auth: ruAuth, reports: ruReports, board: ruBoard, projects: ruProjects, connections: ruConnections, users: ruUsers, settings: ruSettings, vault: ruVault, telemetry: ruTelemetry, ssh: ruSsh },
 } as const
 
 const STORAGE_KEY = 'helpdesk.language'

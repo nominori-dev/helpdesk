@@ -35,6 +35,8 @@ checkout. For a private GitHub repository, sign in first: `docker login ghcr.io`
 - **Public API**: put a TLS reverse proxy (Caddy, nginx, Traefik, a load balancer) in front of port 8080 and
   forward only `/api/`. Set `HELPDESK_PUBLIC_BIND=127.0.0.1:8080` when the proxy runs on the same host.
   The backend trusts `X-Forwarded-For` / `-Proto` only from private-network addresses.
+  GitHub/GitLab issue webhooks arrive there too (`/api/v1/hooks/`); set `HELPDESK_PUBLIC_URL` to the proxy's
+  external address for [issue status sync](issue-sync.md).
 - **Admin UI**: keep it off the internet. The default `127.0.0.1:8090` needs an SSH tunnel
   (`ssh -L 8090:localhost:8090 host`); set `HELPDESK_ADMIN_BIND` to an internal or VPN interface address to share it.
   Serve it over TLS too if it leaves the host, so the session cookie is marked `Secure`.

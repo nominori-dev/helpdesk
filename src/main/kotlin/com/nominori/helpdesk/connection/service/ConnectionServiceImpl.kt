@@ -82,6 +82,16 @@ class ConnectionServiceImpl(
     override fun resolve(id: Long): Map<String, String> =
         codec.decode(connections.findById(id).orElseThrow { IllegalStateException("Connection no longer exists") }.config)
 
+    @Transactional(readOnly = true)
+    override fun typeOf(id: Long): ConnectionType? = connections.findById(id).orElse(null)?.type
+
+    @Transactional
+    override fun setSecret(id: Long, field: String, value: String?) {
+        val c = connections.findById(id).orElseThrow()
+        require(provider(c.type).fields.any { it.name == field && it.secret }) { "$field is not a secret field" }
+        c.config = codec.withSecret(c.config, field, value)
+    }
+
     private fun toDto(c: Connection): ConnectionDto {
         val p = provider(c.type)
         return ConnectionDto(

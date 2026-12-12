@@ -48,6 +48,7 @@ services:
       HELPDESK_SECRET_KEY: ${HELPDESK_SECRET_KEY:?set in .env}
       HELPDESK_ADMIN_USER: ${HELPDESK_ADMIN_USER:-admin}
       HELPDESK_ADMIN_PASSWORD: ${HELPDESK_ADMIN_PASSWORD:?set in .env}
+      HELPDESK_PUBLIC_URL: ${HELPDESK_PUBLIC_URL:-}
       TZ: ${TZ:-UTC}
     # Public API (/api/v1) only. Put a TLS reverse proxy in front of it. The internal API (8081) stays on the
     # compose network for the frontend; health (8082) stays inside the container.

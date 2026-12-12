@@ -51,7 +51,13 @@
     "noRuns": "The pipeline hasn't run for this report yet.",
     "noPipelineDefault": "Reports in the Default project don't run a pipeline.",
     "running": "Running…",
-    "runningStep": "Running · last step: {{step}}"
+    "runningStep": "Running · last step: {{step}}",
+    "linkedIssues": "Linked issues",
+    "issueState": {
+      "OPEN": "Open",
+      "CLOSED": "Closed",
+      "UNKNOWN": "State unknown"
+    }
   },
   "newIssue": {
     "title": "New issue",

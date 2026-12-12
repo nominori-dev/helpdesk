@@ -17,5 +17,20 @@
   "emptyDescription": "Dodaj połączenie GitHub, GitLab lub własne HTTP, a potem użyj go w potoku projektu.",
   "deleteTitle": "Usunąć {{name}}?",
   "deleteDescription": "Zapisane sekrety zostaną usunięte. Połączenia używanego przez kroki potoku nie można usunąć; najpierw usuń te kroki.",
-  "deleted": "Usunięto {{name}}"
+  "deleted": "Usunięto {{name}}",
+  "sync": {
+    "title": "Synchronizacja statusu",
+    "on": "Włączona",
+    "off": "Wyłączona",
+    "description": "Zamknięcie lub ponowne otwarcie zgłoszenia aktualizuje raport, a przeniesienie raportu na tablicy aktualizuje zgłoszenie.",
+    "copyUrl": "Kopiuj adres webhooka",
+    "copied": "Skopiowano adres webhooka",
+    "noPublicUrl": "Ustaw HELPDESK_PUBLIC_URL na publiczny adres API raportów, aby otrzymać adres webhooka.",
+    "githubRepo": "Repozytorium",
+    "gitlabProject": "ID lub ścieżka projektu",
+    "register": "Zarejestruj webhook",
+    "manualHint": "Rejestracja wymaga tokenu, który może zarządzać webhookami (GitHub: Webhooks write; GitLab: Maintainer). Możesz też dodać webhook ręcznie z powyższym adresem, tylko zdarzenia zgłoszeń, i tym samym sekretem co w polu Webhook secret.",
+    "disable": "Wyłącz synchronizację statusu",
+    "disabled": "Synchronizacja statusu wyłączona"
+  }
 }

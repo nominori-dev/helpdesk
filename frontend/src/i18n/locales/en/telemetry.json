@@ -1,0 +1,126 @@
+{
+  "title": "Telemetry",
+  "description": "Live metrics and logs of your applications. Nothing is recorded: data exists only while you watch.",
+  "kind": {
+    "SPRING_ACTUATOR": "Spring Boot Actuator",
+    "PROMETHEUS": "Prometheus endpoint",
+    "OTLP_PUSH": "OpenTelemetry logs (push)"
+  },
+  "kindHint": {
+    "SPRING_ACTUATOR": "Helpdesk reads /actuator/prometheus, tails /actuator/logfile and checks /actuator/health while you watch.",
+    "PROMETHEUS": "Helpdesk reads any Prometheus text endpoint while you watch.",
+    "OTLP_PUSH": "Your application sends OTLP logs to Helpdesk's public API with its project's API key. Logs nobody is watching are dropped."
+  },
+  "sources": {
+    "create": "New source",
+    "editTitle": "Edit {{name}}",
+    "sheetDescription": "Only the address is saved. Tokens stay in your browser vault.",
+    "kind": "Type",
+    "name": "Name",
+    "project": "Project",
+    "pickProject": "Pick a project",
+    "projectHintOtlp": "The application authenticates with this project's API key.",
+    "baseUrl": "Application URL",
+    "metricsUrl": "Metrics URL",
+    "urlInvalid": "Enter an http(s) URL.",
+    "interval": "Scrape every (seconds)",
+    "serviceName": "Service name",
+    "serviceNameHint": "Only logs with this service.name. Leave empty for every service of the project.",
+    "allServices": "All services",
+    "renewToken": "New viewer token",
+    "emptyTitle": "No telemetry sources yet",
+    "emptyDescription": "Add a Spring Boot application, a Prometheus endpoint or an OpenTelemetry log stream.",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteDescription": "Its dashboard layout is removed. Open live sessions end."
+  },
+  "token": {
+    "title": "Viewer token for {{name}}",
+    "description": "Anyone who wants to watch this source needs this token. It is shown only now; Helpdesk keeps just a hash.",
+    "copy": "Copy token",
+    "saveToVault": "Save to my vault",
+    "savedToVault": "Saved to your vault",
+    "vaultLocked": "Unlock your vault (Settings) to save it there."
+  },
+  "live": {
+    "back": "Back to sources",
+    "notFound": "Source not found",
+    "vaultPurpose": "Tokens for this application are kept in your browser vault.",
+    "token": "Token",
+    "noToken": "No token",
+    "addToken": "Add token",
+    "tokenPlaceholder": "Token or full Authorization value",
+    "start": "Start",
+    "stop": "Stop",
+    "health": "Health: {{status}}",
+    "dashboard": "Dashboard",
+    "logs": "Logs",
+    "scrapeError": "{{part}}: {{message}}",
+    "nothingStored": "Live only: closing this page or stopping ends the session, and the token is dropped on the server."
+  },
+  "status": {
+    "idle": "Not started",
+    "connecting": "Connecting…",
+    "live": "Live",
+    "ended": "Ended"
+  },
+  "part": {
+    "metrics": "Metrics",
+    "logs": "Logs",
+    "health": "Health"
+  },
+  "dashboard": {
+    "addPanel": "Add panel",
+    "editPanel": "Edit panel",
+    "removePanel": "Remove panel",
+    "resetPresets": "Reset to presets",
+    "empty": "No panels yet. Add one; metric names are suggested once the session is live.",
+    "waiting": "Waiting for the second scrape…",
+    "noData": "No data for this metric."
+  },
+  "editor": {
+    "description": "Pick a metric and how to show it.",
+    "title": "Title",
+    "metric": "Metric",
+    "metricHint_one": "{{count}} metric available in this session.",
+    "metricHint_other": "{{count}} metrics available in this session.",
+    "metricHintOffline": "Start the session to get suggestions.",
+    "aggregation": "Show",
+    "groupBy": "One line per",
+    "noGrouping": "One line (sum)",
+    "unit": "Unit",
+    "chart": "Chart",
+    "filter": "Filter",
+    "filterLabels": "Labels: {{labels}}"
+  },
+  "agg": {
+    "value": "Current value",
+    "rate": "Per second (counter)",
+    "avg": "Average (histogram)",
+    "p50": "Median (histogram)",
+    "p95": "95th percentile (histogram)",
+    "p99": "99th percentile (histogram)"
+  },
+  "unit": {
+    "number": "Number",
+    "bytes": "Bytes",
+    "seconds": "Seconds",
+    "percent": "Ratio as %",
+    "perSecond": "Per second"
+  },
+  "chart": {
+    "line": "Line",
+    "stat": "Big number"
+  },
+  "logs": {
+    "search": "Search logs",
+    "following": "Following",
+    "paused": "Paused",
+    "clear": "Clear",
+    "waiting": "Waiting for log lines…",
+    "noMatch": "No lines match the filter."
+  },
+  "otlp": {
+    "title": "Send logs from your application",
+    "description": "Configure the OpenTelemetry SDK or agent of your application like this. Logs reach you only while this page is live."
+  }
+}

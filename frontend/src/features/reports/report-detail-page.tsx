@@ -32,6 +32,7 @@ import { formatDateTime, formatRelative } from '@/lib/format'
 import { spring } from '@/lib/motion'
 import { useMe } from '@/lib/session'
 import { cn } from '@/lib/utils'
+import { LinkedIssues } from './linked-issues'
 import { usePipelineEvents } from './use-pipeline-events'
 
 const WORKFLOW = ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'] as const
@@ -235,6 +236,7 @@ export function ReportDetailPage({ id }: { id: number }) {
           <Section title={t('reports:detail.pipeline')}>
             <Timeline executions={data?.executions} loading={!data} running={running} liveStep={running ? live?.step : null} isDefault={report?.project.isDefault} />
           </Section>
+          <LinkedIssues reportId={id} />
         </aside>
       </div>
 

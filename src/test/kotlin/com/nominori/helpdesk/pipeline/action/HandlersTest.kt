@@ -1,5 +1,6 @@
 package com.nominori.helpdesk.pipeline.action
 
+import com.nominori.helpdesk.connection.dto.ExternalIssueRef
 import com.nominori.helpdesk.connection.provider.CustomHttpConnectionProvider
 import com.nominori.helpdesk.connection.provider.GithubConnectionProvider
 import com.nominori.helpdesk.connection.provider.GitlabConnectionProvider
@@ -67,6 +68,18 @@ class HandlersTest {
         assertEquals(2, body["labels"].size())
         assertEquals("bug", body["labels"][0].asString())
         assertEquals("auto", body["labels"][1].asString())
+    }
+
+    @Test
+    fun `created issues carry their reference for status sync`() {
+        val gh = start(201, """{"html_url":"https://github.com/o/r/issues/7","number":7}""")
+        val ghResult = GithubActionHandler(http).execute(ctx(), mapOf("token" to "t", "apiUrl" to gh), mapOf("repo" to "o/r"))
+        assertEquals(ExternalIssueRef("o/r", 7), ghResult.externalRef)
+        stop()
+
+        val gl = start(201, """{"web_url":"https://gitlab.example/g/p/-/issues/3","iid":3,"project_id":42}""")
+        val glResult = GitlabActionHandler(http).execute(ctx(), mapOf("baseUrl" to gl, "token" to "t"), mapOf("projectId" to "g/p"))
+        assertEquals(ExternalIssueRef("42", 3), glResult.externalRef)
     }
 
     @Test

@@ -5,6 +5,8 @@
     "board": "Board",
     "projects": "Projects",
     "connections": "Connections",
+    "telemetry": "Telemetry",
+    "ssh": "SSH",
     "users": "Users",
     "settings": "Settings"
   },

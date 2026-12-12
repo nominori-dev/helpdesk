@@ -5,6 +5,12 @@ import com.nominori.helpdesk.connection.dto.FieldSpec
 import com.nominori.helpdesk.connection.model.ConnectionType
 import org.springframework.stereotype.Component
 
+/**
+ * Connection field holding the shared secret of the issue webhook. When set, issue status is synced both ways
+ * (ADR-0006); blank means status sync is off for the connection.
+ */
+const val WEBHOOK_SECRET = "webhookSecret"
+
 @Component
 class GithubConnectionProvider(private val http: HttpSupport) : ConnectionProvider {
     override val type = ConnectionType.GITHUB
@@ -13,6 +19,10 @@ class GithubConnectionProvider(private val http: HttpSupport) : ConnectionProvid
         FieldSpec(
             "apiUrl", "API URL", required = false, default = "https://api.github.com",
             placeholder = "GitHub Enterprise: https://ghe.example.com/api/v3"
+        ),
+        FieldSpec(
+            WEBHOOK_SECRET, "Webhook secret (status sync)", secret = true, required = false,
+            placeholder = "Set to sync issue status both ways; the webhook must use the same secret"
         ),
     )
 
@@ -34,6 +44,10 @@ class GitlabConnectionProvider(private val http: HttpSupport) : ConnectionProvid
     override val fields = listOf(
         FieldSpec("baseUrl", "GitLab URL", default = "https://gitlab.com"),
         FieldSpec("token", "Access token", secret = true, placeholder = "Personal/project access token with api scope"),
+        FieldSpec(
+            WEBHOOK_SECRET, "Webhook secret (status sync)", secret = true, required = false,
+            placeholder = "Set to sync issue status both ways; the webhook must use the same secret"
+        ),
     )
 
     override fun summary(values: Map<String, String>) = values.value("baseUrl", "https://gitlab.com")

@@ -14,6 +14,7 @@ import com.nominori.helpdesk.report.dto.toDetail
 import com.nominori.helpdesk.report.dto.toRow
 import com.nominori.helpdesk.report.event.ReportAttachedEvent
 import com.nominori.helpdesk.report.event.ReportDeletingEvent
+import com.nominori.helpdesk.report.event.ReportWorkflowChangedEvent
 import com.nominori.helpdesk.report.model.BugReport
 import com.nominori.helpdesk.report.dto.ReportSource
 import com.nominori.helpdesk.report.dto.ReportStatus
@@ -136,7 +137,11 @@ class ReportServiceImpl(
 
     @Transactional
     override fun moveToWorkflow(reportId: Long, status: WorkflowStatus) {
-        reports.findById(reportId).orElseThrow { NoSuchElementException("Report not found") }.workflowStatus = status
+        val report = reports.findById(reportId).orElseThrow { NoSuchElementException("Report not found") }
+        val from = report.workflowStatus
+        if (from == status) return
+        report.workflowStatus = status
+        publisher.publishEvent(ReportWorkflowChangedEvent(reportId, from, status))
     }
 
     @Transactional

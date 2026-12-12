@@ -1,0 +1,128 @@
+{
+  "title": "Telemetria",
+  "description": "Metryki i logi Twoich aplikacji na żywo. Nic nie jest zapisywane: dane istnieją tylko, gdy patrzysz.",
+  "kind": {
+    "SPRING_ACTUATOR": "Spring Boot Actuator",
+    "PROMETHEUS": "Endpoint Prometheus",
+    "OTLP_PUSH": "Logi OpenTelemetry (push)"
+  },
+  "kindHint": {
+    "SPRING_ACTUATOR": "Helpdesk odczytuje /actuator/prometheus, śledzi /actuator/logfile i sprawdza /actuator/health, gdy patrzysz.",
+    "PROMETHEUS": "Helpdesk odczytuje dowolny tekstowy endpoint Prometheus, gdy patrzysz.",
+    "OTLP_PUSH": "Aplikacja wysyła logi OTLP do publicznego API Helpdesk kluczem API swojego projektu. Logi, których nikt nie ogląda, są odrzucane."
+  },
+  "sources": {
+    "create": "Nowe źródło",
+    "editTitle": "Edytuj {{name}}",
+    "sheetDescription": "Zapisywany jest tylko adres. Tokeny zostają w sejfie przeglądarki.",
+    "kind": "Typ",
+    "name": "Nazwa",
+    "project": "Projekt",
+    "pickProject": "Wybierz projekt",
+    "projectHintOtlp": "Aplikacja uwierzytelnia się kluczem API tego projektu.",
+    "baseUrl": "Adres aplikacji",
+    "metricsUrl": "Adres metryk",
+    "urlInvalid": "Podaj adres http(s).",
+    "interval": "Odczyt co (sekundy)",
+    "serviceName": "Nazwa usługi",
+    "serviceNameHint": "Tylko logi z tym service.name. Puste: każda usługa projektu.",
+    "allServices": "Wszystkie usługi",
+    "renewToken": "Nowy token podglądu",
+    "emptyTitle": "Brak źródeł telemetrii",
+    "emptyDescription": "Dodaj aplikację Spring Boot, endpoint Prometheus lub strumień logów OpenTelemetry.",
+    "deleteTitle": "Usunąć {{name}}?",
+    "deleteDescription": "Układ pulpitu zostanie usunięty. Otwarte sesje się zakończą."
+  },
+  "token": {
+    "title": "Token podglądu dla {{name}}",
+    "description": "Każdy, kto chce oglądać to źródło, potrzebuje tego tokenu. Jest pokazywany tylko teraz; Helpdesk przechowuje jedynie skrót.",
+    "copy": "Kopiuj token",
+    "saveToVault": "Zapisz w moim sejfie",
+    "savedToVault": "Zapisano w sejfie",
+    "vaultLocked": "Odblokuj sejf (Ustawienia), aby go tam zapisać."
+  },
+  "live": {
+    "back": "Wróć do źródeł",
+    "notFound": "Nie znaleziono źródła",
+    "vaultPurpose": "Tokeny do tej aplikacji są przechowywane w sejfie przeglądarki.",
+    "token": "Token",
+    "noToken": "Bez tokenu",
+    "addToken": "Dodaj token",
+    "tokenPlaceholder": "Token lub pełna wartość Authorization",
+    "start": "Start",
+    "stop": "Stop",
+    "health": "Stan: {{status}}",
+    "dashboard": "Pulpit",
+    "logs": "Logi",
+    "scrapeError": "{{part}}: {{message}}",
+    "nothingStored": "Tylko na żywo: zamknięcie strony lub zatrzymanie kończy sesję, a token jest usuwany z serwera."
+  },
+  "status": {
+    "idle": "Nie uruchomiono",
+    "connecting": "Łączenie…",
+    "live": "Na żywo",
+    "ended": "Zakończono"
+  },
+  "part": {
+    "metrics": "Metryki",
+    "logs": "Logi",
+    "health": "Stan"
+  },
+  "dashboard": {
+    "addPanel": "Dodaj panel",
+    "editPanel": "Edytuj panel",
+    "removePanel": "Usuń panel",
+    "resetPresets": "Przywróć domyślne",
+    "empty": "Brak paneli. Dodaj panel; nazwy metryk podpowiadamy, gdy sesja działa.",
+    "waiting": "Czekam na drugi odczyt…",
+    "noData": "Brak danych dla tej metryki."
+  },
+  "editor": {
+    "description": "Wybierz metrykę i sposób prezentacji.",
+    "title": "Tytuł",
+    "metric": "Metryka",
+    "metricHint_one": "{{count}} metryka dostępna w tej sesji.",
+    "metricHint_few": "{{count}} metryki dostępne w tej sesji.",
+    "metricHint_many": "{{count}} metryk dostępnych w tej sesji.",
+    "metricHint_other": "{{count}} metryki dostępnej w tej sesji.",
+    "metricHintOffline": "Uruchom sesję, aby zobaczyć podpowiedzi.",
+    "aggregation": "Pokaż",
+    "groupBy": "Osobna linia dla",
+    "noGrouping": "Jedna linia (suma)",
+    "unit": "Jednostka",
+    "chart": "Wykres",
+    "filter": "Filtr",
+    "filterLabels": "Etykiety: {{labels}}"
+  },
+  "agg": {
+    "value": "Bieżąca wartość",
+    "rate": "Na sekundę (licznik)",
+    "avg": "Średnia (histogram)",
+    "p50": "Mediana (histogram)",
+    "p95": "95. percentyl (histogram)",
+    "p99": "99. percentyl (histogram)"
+  },
+  "unit": {
+    "number": "Liczba",
+    "bytes": "Bajty",
+    "seconds": "Sekundy",
+    "percent": "Ułamek jako %",
+    "perSecond": "Na sekundę"
+  },
+  "chart": {
+    "line": "Liniowy",
+    "stat": "Duża liczba"
+  },
+  "logs": {
+    "search": "Szukaj w logach",
+    "following": "Śledzenie",
+    "paused": "Wstrzymano",
+    "clear": "Wyczyść",
+    "waiting": "Czekam na logi…",
+    "noMatch": "Żadna linia nie pasuje do filtra."
+  },
+  "otlp": {
+    "title": "Wysyłanie logów z aplikacji",
+    "description": "Skonfiguruj SDK lub agenta OpenTelemetry w aplikacji tak jak poniżej. Logi docierają tylko, gdy ta strona jest na żywo."
+  }
+}

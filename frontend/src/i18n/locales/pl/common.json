@@ -5,6 +5,8 @@
     "board": "Tablica",
     "projects": "Projekty",
     "connections": "Połączenia",
+    "telemetry": "Telemetria",
+    "ssh": "SSH",
     "users": "Użytkownicy",
     "settings": "Ustawienia"
   },

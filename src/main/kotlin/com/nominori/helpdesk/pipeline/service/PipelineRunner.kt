@@ -6,6 +6,7 @@ import com.nominori.helpdesk.connection.service.ConnectionService
 import com.nominori.helpdesk.pipeline.action.ActionContext
 import com.nominori.helpdesk.pipeline.action.ActionRegistry
 import com.nominori.helpdesk.pipeline.dto.PipelineProgressDto
+import com.nominori.helpdesk.pipeline.event.IssueLinkedEvent
 import com.nominori.helpdesk.pipeline.dto.ProgressKind
 import com.nominori.helpdesk.pipeline.model.ExecStatus
 import com.nominori.helpdesk.pipeline.model.PipelineStep
@@ -18,6 +19,7 @@ import com.nominori.helpdesk.report.event.ReportAttachedEvent
 import com.nominori.helpdesk.report.service.ReportService
 import com.nominori.helpdesk.summary.service.Anonymizer
 import org.slf4j.LoggerFactory
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.modulith.events.ApplicationModuleListener
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Propagation
@@ -47,6 +49,7 @@ class PipelineRunner(
     private val anonymizer: Anonymizer,
     private val props: PipelineProperties,
     private val progress: PipelineProgressBroadcaster,
+    private val publisher: ApplicationEventPublisher,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -107,6 +110,7 @@ class PipelineRunner(
                 val status = if (result.success) ExecStatus.SUCCESS else ExecStatus.FAILED
                 record(report, step, status, result.message, result.url)
                 result.url?.let { ctx.vars[urlVar(step)] = it }
+                if (result.success) linkIssue(reportId, step, result)
                 if (!result.success) {
                     failed = true
                     if (step.stopOnFailure) break
@@ -144,6 +148,17 @@ class PipelineRunner(
             Thread.sleep(delay.toMillis())
             attempt++
         }
+    }
+
+    /** Hands a created external issue to the issue sync slice; a failure there never fails the pipeline. */
+    private fun linkIssue(reportId: Long, step: PipelineStep, result: ActionResult) {
+        val ref = result.externalRef ?: return
+        val connectionId = step.connectionId ?: return
+        runCatching {
+            publisher.publishEvent(
+                IssueLinkedEvent(reportId, connectionId, step.type.connectionType, ref.project, ref.number, result.url)
+            )
+        }.onFailure { log.warn("Could not record the issue link of report {} (step {})", reportId, step.id, it) }
     }
 
     private fun urlVar(step: PipelineStep) = "steps.${step.type.name.lowercase()}.url"

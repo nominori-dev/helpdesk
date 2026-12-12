@@ -27,6 +27,8 @@ server:
     max-swallow-size: 1MB
 helpdesk:
   default-project-name: Default
+  # External base URL of the public API (e.g. https://helpdesk.example.com), used for issue webhook URLs (ADR-0006).
+  public-url: ${HELPDESK_PUBLIC_URL:}
   # Port of the internal API connector (ADR-0001); 0 serves the internal API on the main port (dev/test only).
   internal-api:
     port: ${HELPDESK_INTERNAL_PORT:0}
@@ -51,6 +53,16 @@ helpdesk:
     startup-sweep: true
     # Server-Sent Events stream lifetime; the browser's EventSource reconnects after it.
     sse-timeout: 30m
+  # Live telemetry (ADR-0008): in-memory sessions only.
+  telemetry:
+    session-timeout: 30m
+    max-sessions-per-user: 5
+    max-sessions: 50
+  # Web SSH (ADR-0009): terminals of admins; keys stay in their browsers.
+  ssh:
+    idle-timeout: 15m
+    max-sessions-per-user: 3
+    max-sessions: 20
 management:
   server:
     # Health and build info on their own port (prod: 8082, container-internal); -1 = off (dev/test default).

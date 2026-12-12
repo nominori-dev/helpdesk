@@ -29,7 +29,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       // Same origin for the browser: session + XSRF cookies work without CORS (ADR-0001).
-      '/internal/api': { target: backend, changeOrigin: false },
+      '/internal/api': { target: backend, changeOrigin: false, ws: true },
     },
   },
   test: {

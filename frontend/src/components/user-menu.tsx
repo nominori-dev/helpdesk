@@ -18,6 +18,7 @@ import { LANGUAGE_NAMES, LANGUAGES } from '@/i18n'
 import type { CurrentUserDto } from '@/lib/api/generated/model'
 import { logout, usePreferenceActions } from '@/lib/session'
 import { type ThemePreference, useTheme } from '@/lib/theme'
+import { lockAllVaults } from '@/features/vault/use-vault'
 
 const THEMES: { value: ThemePreference; icon: typeof Sun }[] = [
   { value: 'system', icon: Monitor },
@@ -79,6 +80,7 @@ export function UserMenu({ me }: { me: CurrentUserDto }) {
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onSelect={async () => {
+            lockAllVaults()
             await logout(queryClient)
             await navigate({ to: '/login' })
           }}

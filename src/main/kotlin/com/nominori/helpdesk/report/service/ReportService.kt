@@ -43,6 +43,7 @@ interface ReportService {
     /** Manual triage: attach a report (typically from Default) to a project and fire its pipeline. */
     fun assign(reportId: Long, projectId: Long)
 
+    /** Changes the board column; publishes `ReportWorkflowChangedEvent` when the status actually changes. */
     fun moveToWorkflow(reportId: Long, status: WorkflowStatus)
 
     fun delete(reportId: Long)

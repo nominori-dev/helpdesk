@@ -17,5 +17,20 @@
   "emptyDescription": "Add a GitHub, GitLab or custom HTTP connection, then use it in a project's pipeline.",
   "deleteTitle": "Delete {{name}}?",
   "deleteDescription": "Its stored secrets are removed. A connection used by pipeline steps can't be deleted; remove those steps first.",
-  "deleted": "{{name}} deleted"
+  "deleted": "{{name}} deleted",
+  "sync": {
+    "title": "Status sync",
+    "on": "On",
+    "off": "Off",
+    "description": "Closing or reopening the issue updates the report, and moving the report on the board updates the issue.",
+    "copyUrl": "Copy webhook URL",
+    "copied": "Webhook URL copied",
+    "noPublicUrl": "Set HELPDESK_PUBLIC_URL to the public address of the report API to get a webhook URL.",
+    "githubRepo": "Repository",
+    "gitlabProject": "Project ID or path",
+    "register": "Register webhook",
+    "manualHint": "Registering needs a token that may manage webhooks (GitHub: Webhooks write; GitLab: Maintainer). Or add the webhook yourself with the URL above, issue events only, and the same secret as the Webhook secret field.",
+    "disable": "Turn status sync off",
+    "disabled": "Status sync turned off"
+  }
 }

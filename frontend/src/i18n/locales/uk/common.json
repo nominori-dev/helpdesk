@@ -5,6 +5,8 @@
     "board": "Дошка",
     "projects": "Проєкти",
     "connections": "Підключення",
+    "telemetry": "Телеметрія",
+    "ssh": "SSH",
     "users": "Користувачі",
     "settings": "Налаштування"
   },

@@ -6,7 +6,7 @@ export default defineConfig({
     input: {
       target: '../build/openapi/internal.json',
       // Server-sent events are consumed with EventSource, not fetch.
-      filters: { mode: 'exclude', tags: ['pipelineEvents'] },
+      filters: { mode: 'exclude', tags: ['pipelineEvents', 'telemetryEvents'] },
     },
     output: {
       mode: 'tags-split',

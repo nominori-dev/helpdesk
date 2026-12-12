@@ -20,6 +20,10 @@ import { Route as AppProjectsIndexRouteImport } from './routes/_app/projects/ind
 import { Route as AppProjectsIdRouteImport } from './routes/_app/projects/$id'
 import { Route as AppReportsIndexRouteImport } from './routes/_app/reports/index'
 import { Route as AppReportsIdRouteImport } from './routes/_app/reports/$id'
+import { Route as AppSshIndexRouteImport } from './routes/_app/ssh/index'
+import { Route as AppSshIdRouteImport } from './routes/_app/ssh/$id'
+import { Route as AppTelemetryIndexRouteImport } from './routes/_app/telemetry/index'
+import { Route as AppTelemetryIdRouteImport } from './routes/_app/telemetry/$id'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -75,6 +79,26 @@ const AppReportsIdRoute = AppReportsIdRouteImport.update({
   path: '/reports/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSshIndexRoute = AppSshIndexRouteImport.update({
+  id: '/ssh/',
+  path: '/ssh/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSshIdRoute = AppSshIdRouteImport.update({
+  id: '/ssh/$id',
+  path: '/ssh/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTelemetryIndexRoute = AppTelemetryIndexRouteImport.update({
+  id: '/telemetry/',
+  path: '/telemetry/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTelemetryIdRoute = AppTelemetryIdRouteImport.update({
+  id: '/telemetry/$id',
+  path: '/telemetry/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -85,8 +109,12 @@ export interface FileRoutesByFullPath {
   '/users': typeof AppUsersRoute
   '/projects/$id': typeof AppProjectsIdRoute
   '/reports/$id': typeof AppReportsIdRoute
+  '/ssh/$id': typeof AppSshIdRoute
+  '/telemetry/$id': typeof AppTelemetryIdRoute
   '/projects/': typeof AppProjectsIndexRoute
   '/reports/': typeof AppReportsIndexRoute
+  '/ssh/': typeof AppSshIndexRoute
+  '/telemetry/': typeof AppTelemetryIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -97,8 +125,12 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/projects/$id': typeof AppProjectsIdRoute
   '/reports/$id': typeof AppReportsIdRoute
+  '/ssh/$id': typeof AppSshIdRoute
+  '/telemetry/$id': typeof AppTelemetryIdRoute
   '/projects': typeof AppProjectsIndexRoute
   '/reports': typeof AppReportsIndexRoute
+  '/ssh': typeof AppSshIndexRoute
+  '/telemetry': typeof AppTelemetryIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -111,8 +143,12 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/projects/$id': typeof AppProjectsIdRoute
   '/_app/reports/$id': typeof AppReportsIdRoute
+  '/_app/ssh/$id': typeof AppSshIdRoute
+  '/_app/telemetry/$id': typeof AppTelemetryIdRoute
   '/_app/projects/': typeof AppProjectsIndexRoute
   '/_app/reports/': typeof AppReportsIndexRoute
+  '/_app/ssh/': typeof AppSshIndexRoute
+  '/_app/telemetry/': typeof AppTelemetryIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -125,8 +161,12 @@ export interface FileRouteTypes {
     | '/users'
     | '/projects/$id'
     | '/reports/$id'
+    | '/ssh/$id'
+    | '/telemetry/$id'
     | '/projects/'
     | '/reports/'
+    | '/ssh/'
+    | '/telemetry/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -137,8 +177,12 @@ export interface FileRouteTypes {
     | '/'
     | '/projects/$id'
     | '/reports/$id'
+    | '/ssh/$id'
+    | '/telemetry/$id'
     | '/projects'
     | '/reports'
+    | '/ssh'
+    | '/telemetry'
   id:
     | '__root__'
     | '/_app'
@@ -150,8 +194,12 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/projects/$id'
     | '/_app/reports/$id'
+    | '/_app/ssh/$id'
+    | '/_app/telemetry/$id'
     | '/_app/projects/'
     | '/_app/reports/'
+    | '/_app/ssh/'
+    | '/_app/telemetry/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -238,6 +286,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppReportsIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/ssh/': {
+      id: '/_app/ssh/'
+      path: '/ssh'
+      fullPath: '/ssh/'
+      preLoaderRoute: typeof AppSshIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/ssh/$id': {
+      id: '/_app/ssh/$id'
+      path: '/ssh/$id'
+      fullPath: '/ssh/$id'
+      preLoaderRoute: typeof AppSshIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/telemetry/': {
+      id: '/_app/telemetry/'
+      path: '/telemetry'
+      fullPath: '/telemetry/'
+      preLoaderRoute: typeof AppTelemetryIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/telemetry/$id': {
+      id: '/_app/telemetry/$id'
+      path: '/telemetry/$id'
+      fullPath: '/telemetry/$id'
+      preLoaderRoute: typeof AppTelemetryIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -249,8 +325,12 @@ interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppProjectsIdRoute: typeof AppProjectsIdRoute
   AppReportsIdRoute: typeof AppReportsIdRoute
+  AppSshIdRoute: typeof AppSshIdRoute
+  AppTelemetryIdRoute: typeof AppTelemetryIdRoute
   AppProjectsIndexRoute: typeof AppProjectsIndexRoute
   AppReportsIndexRoute: typeof AppReportsIndexRoute
+  AppSshIndexRoute: typeof AppSshIndexRoute
+  AppTelemetryIndexRoute: typeof AppTelemetryIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -261,8 +341,12 @@ const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppProjectsIdRoute: AppProjectsIdRoute,
   AppReportsIdRoute: AppReportsIdRoute,
+  AppSshIdRoute: AppSshIdRoute,
+  AppTelemetryIdRoute: AppTelemetryIdRoute,
   AppProjectsIndexRoute: AppProjectsIndexRoute,
   AppReportsIndexRoute: AppReportsIndexRoute,
+  AppSshIndexRoute: AppSshIndexRoute,
+  AppTelemetryIndexRoute: AppTelemetryIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
