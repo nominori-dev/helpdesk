@@ -1,0 +1,33 @@
+# A small "shop" that helpdesk's live telemetry can watch (docs/guide/telemetry.md).
+server:
+  port: ${DEMO_PORT:8095}
+spring:
+  application:
+    name: shop-api
+  datasource:
+    url: jdbc:h2:mem:shop;DB_CLOSE_DELAY=-1
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,logfile
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    distribution:
+      # histogram buckets, so helpdesk can compute p50/p95/p99 latency
+      percentiles-histogram:
+        http.server.requests: true
+logging:
+  file:
+    name: ${DEMO_LOG_FILE:build/shop-api.log}
+demo:
+  # Bearer token helpdesk sends to /actuator/** (keep it in the helpdesk vault, never in helpdesk's database).
+  actuator-token: ${DEMO_ACTUATOR_TOKEN:demo-actuator-token}
+  # Requests per second the built-in traffic generator sends to the shop's own API (0 = off).
+  traffic-rps: ${DEMO_TRAFFIC_RPS:8}
+  otlp:
+    # e.g. http://localhost:8085/api/v1/otlp/v1/logs plus a helpdesk project API key; blank = no OTLP export
+    endpoint: ${DEMO_OTLP_ENDPOINT:}
+    api-key: ${DEMO_OTLP_API_KEY:}

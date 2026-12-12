@@ -3,6 +3,11 @@
 The **Telemetry** page shows an application's logs and metrics live, while you watch. Helpdesk stores none of
 it: close the page and the data is gone ([ADR-0008](../adr/0008-live-only-telemetry.md)).
 
+## Try it
+
+`samples/telemetry-demo` in the repository is a small Spring Boot app with an Actuator, steady traffic and
+optional OTLP log export. Its README shows how to run it and add both kinds of source.
+
 ## Sources
 
 An admin adds a source per application under **Telemetry → Add source**:
