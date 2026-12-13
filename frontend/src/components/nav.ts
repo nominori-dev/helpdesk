@@ -1,5 +1,6 @@
 import type { LinkProps } from '@tanstack/react-router'
 import { Activity, FolderKanban, LayoutList, type LucideIcon, Plug, Settings, SquareKanban, SquareTerminal, Users } from 'lucide-react'
+import { SSH_ENABLED } from '@/features/ssh/feature'
 
 export interface NavItem {
   to: LinkProps['to']
@@ -15,7 +16,8 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/projects', labelKey: 'nav.projects', icon: FolderKanban, adminOnly: true },
   { to: '/connections', labelKey: 'nav.connections', icon: Plug, adminOnly: true },
   { to: '/telemetry', labelKey: 'nav.telemetry', icon: Activity },
-  { to: '/ssh', labelKey: 'nav.ssh', icon: SquareTerminal, adminOnly: true },
+  // Web SSH is deprecated and hidden unless built with VITE_SSH_ENABLED=true (ADR-0009).
+  ...(SSH_ENABLED ? [{ to: '/ssh', labelKey: 'nav.ssh', icon: SquareTerminal, adminOnly: true } satisfies NavItem] : []),
   { to: '/users', labelKey: 'nav.users', icon: Users, adminOnly: true },
   { to: '/settings', labelKey: 'nav.settings', icon: Settings },
 ]

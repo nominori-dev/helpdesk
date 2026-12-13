@@ -15,7 +15,7 @@ Status values: Proposed → Accepted → (Deprecated | Superseded by ADR-NNNN).
 | [0006](0006-two-way-issue-sync.md) | Two-way issue status sync via tracker webhooks | Proposed |
 | [0007](0007-browser-vault.md) | Secrets for servers and applications live in a browser vault | Proposed |
 | [0008](0008-live-only-telemetry.md) | Live-only telemetry | Proposed |
-| [0009](0009-web-ssh-browser-keys.md) | Web SSH with browser-held keys | Proposed |
+| [0009](0009-web-ssh-browser-keys.md) | Web SSH with browser-held keys | Deprecated |
 
 Milestone plan that applies these decisions: [milestone 1](../project/milestone-1-frontend-preparation.md).
 

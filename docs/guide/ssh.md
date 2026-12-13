@@ -1,5 +1,12 @@
 # Web SSH
 
+::: danger Deprecated and disabled
+Web SSH is deprecated and switched off by default until an in-depth security review is done
+([ADR-0009, Deprecation](../adr/0009-web-ssh-browser-keys.md#deprecation)). The backend needs
+`helpdesk.ssh.enabled=true` and the frontend must be built with `VITE_SSH_ENABLED=true`. Do not enable it in
+production.
+:::
+
 Admins can open a terminal to configured servers from the **SSH** page. The private key never leaves your
 browser: it lives in the browser vault and signs the login there
 ([ADR-0009](../adr/0009-web-ssh-browser-keys.md)).

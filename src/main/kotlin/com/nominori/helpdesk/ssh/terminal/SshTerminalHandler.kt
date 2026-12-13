@@ -1,5 +1,6 @@
 package com.nominori.helpdesk.ssh.terminal
 
+import com.nominori.helpdesk.ssh.WhenSshEnabled
 import com.nominori.helpdesk.ssh.dto.SshHostDto
 import com.nominori.helpdesk.ssh.service.SshHostService
 import org.apache.sshd.client.SshClient
@@ -34,6 +35,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * Nothing typed or shown is logged or stored; the session log keeps who, where and when.
  */
 @Component
+@WhenSshEnabled
 class SshTerminalHandler(
     private val client: SshClient,
     private val hosts: SshHostService,

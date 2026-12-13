@@ -44,7 +44,7 @@ import kotlin.test.assertTrue
  * ADR-0009: the terminal authenticates with a key held by the "browser" (here: the test, signing in P1363 format
  * like WebCrypto), trusts host keys on first use, and refuses changed host keys, reused tickets and other origins.
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = ["helpdesk.ssh.enabled=true"])
 class SshTerminalTests(@Autowired val hosts: SshHostService) {
     @LocalServerPort var port = 0
 

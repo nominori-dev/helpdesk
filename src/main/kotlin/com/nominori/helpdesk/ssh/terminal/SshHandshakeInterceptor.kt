@@ -1,5 +1,6 @@
 package com.nominori.helpdesk.ssh.terminal
 
+import com.nominori.helpdesk.ssh.WhenSshEnabled
 import org.springframework.http.HttpStatus
 import org.springframework.http.server.ServerHttpRequest
 import org.springframework.http.server.ServerHttpResponse
@@ -11,6 +12,7 @@ import org.springframework.web.util.WebUtils
 
 /** Opens the terminal WebSocket only for a same-origin admin holding a ticket they were issued (ADR-0009). */
 @Component
+@WhenSshEnabled
 class SshHandshakeInterceptor(private val tickets: SshTickets) : HandshakeInterceptor {
 
     override fun beforeHandshake(

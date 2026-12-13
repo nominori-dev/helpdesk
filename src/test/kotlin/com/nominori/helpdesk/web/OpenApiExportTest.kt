@@ -20,8 +20,11 @@ import kotlin.test.assertTrue
  * The public document is also written to `docs/reference/public-api.json`, which is committed: the documentation
  * site renders it, and its diff shows public API changes in review. That copy drops the release version and server
  * URL, so it changes only when the API does; CI fails when it is out of date.
+ *
+ * Web SSH is deprecated and off by default (ADR-0009); it is switched on here so its operations stay documented,
+ * marked deprecated, and the frontend client keeps compiling.
  */
-@SpringBootTest(properties = ["springdoc.api-docs.enabled=true"])
+@SpringBootTest(properties = ["springdoc.api-docs.enabled=true", "helpdesk.ssh.enabled=true"])
 @AutoConfigureMockMvc
 class OpenApiExportTest(@Autowired val mvc: MockMvc) {
     private val json = JsonMapper()

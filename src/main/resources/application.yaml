@@ -58,8 +58,9 @@ helpdesk:
     session-timeout: 30m
     max-sessions-per-user: 5
     max-sessions: 50
-  # Web SSH (ADR-0009): terminals of admins; keys stay in their browsers.
+  # Web SSH (ADR-0009): DEPRECATED, disabled pending a security review. Keys stay in admins' browsers.
   ssh:
+    enabled: false
     idle-timeout: 15m
     max-sessions-per-user: 3
     max-sessions: 20

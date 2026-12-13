@@ -18,10 +18,11 @@ Versions are `YYYY.M.N`: release year, month, and the number of the release with
 - Live telemetry (ADR-0008): live logs, health and preset metric dashboards for Spring Boot Actuator and Prometheus
   sources, and OpenTelemetry log export to `/api/v1/otlp/v1/logs`. Nothing is stored; data flows only while
   someone watches.
-- Web SSH for admins (ADR-0009, **SSH** page): xterm.js terminals to configured hosts. Keys are generated in or
-  imported into the browser vault and sign the login in the browser. Host keys are trusted on first use, and
-  sessions are logged without their content. Reverse proxies must pass WebSocket upgrades on
-  `/internal/api/ssh/terminal/`.
+- Web SSH for admins (ADR-0009), **deprecated and disabled by default** pending an in-depth security review. The
+  code ships but stays off: the backend creates no SSH endpoints unless `helpdesk.ssh.enabled=true`, and the
+  **SSH** page appears only in a frontend built with `VITE_SSH_ENABLED=true`. When enabled: xterm.js terminals to
+  configured hosts, keys kept in the browser vault that sign the login in the browser, host keys trusted on first
+  use, and sessions logged without their content.
 
 ## [2026.12.2] - 2026-12-11
 

@@ -81,6 +81,7 @@ export const getSshUpdateUrl = (id: number,) => {
 
 /**
  * A new address or port forgets the trusted host key.
+ * @deprecated
  * @summary Update a host
  */
 export const sshUpdate = async (id: number,
@@ -135,6 +136,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /**
  * A new address or port forgets the trusted host key.
+ * @deprecated
  * @summary Update a host
  */
 export const useSshUpdate = <TError = unknown,
@@ -155,6 +157,9 @@ export const useSshUpdate = <TError = unknown,
   return `/internal/api/ssh/hosts/${id}`
 }
 
+/**
+ * @deprecated
+ */
 export const sshDelete = async (id: number, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
 
   return apiFetch<void>(getSshDeleteUrl(id),
@@ -204,7 +209,8 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SshDeleteMutationError = unknown
     export type SshDeleteMutationVariables = {id: number}
 
-    export const useSshDelete = <TError = unknown,
+    /** @deprecated */
+export const useSshDelete = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sshDelete>>, TError,SshDeleteMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof sshDelete>>,
@@ -231,6 +237,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 /**
  * Who connected where and when; never what was typed.
+ * @deprecated
  * @summary Recent terminal sessions
  */
 export const sshSessions = async (params?: SshSessionsParams, options?: Parameters<typeof apiFetch>[1]): Promise<SshSessionLogDto[]> => {
@@ -279,6 +286,7 @@ export type SshSessionsQueryError = unknown
 
 /**
  * Who connected where and when; never what was typed.
+ * @deprecated
  * @summary Recent terminal sessions
  */
 export function useSshSessions<TData = Awaited<ReturnType<typeof sshSessions>>, TError = unknown>(
@@ -293,6 +301,7 @@ export function useSshSessions<TData = Awaited<ReturnType<typeof sshSessions>>, 
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Who connected where and when; never what was typed.
+ * @deprecated
  * @summary Recent terminal sessions
  */
 export function useSshSessions<TData = Awaited<ReturnType<typeof sshSessions>>, TError = unknown>(
@@ -307,6 +316,7 @@ export function useSshSessions<TData = Awaited<ReturnType<typeof sshSessions>>, 
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Who connected where and when; never what was typed.
+ * @deprecated
  * @summary Recent terminal sessions
  */
 export function useSshSessions<TData = Awaited<ReturnType<typeof sshSessions>>, TError = unknown>(
@@ -315,6 +325,7 @@ export function useSshSessions<TData = Awaited<ReturnType<typeof sshSessions>>, 
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Who connected where and when; never what was typed.
+ * @deprecated
  * @summary Recent terminal sessions
  */
 export function useSshSessions<TData = Awaited<ReturnType<typeof sshSessions>>, TError = unknown>(
@@ -344,6 +355,7 @@ export const getSshTicketUrl = () => {
 
 /**
  * Open the WebSocket `/internal/api/ssh/terminal/{ticket}` within 30 seconds. The browser signs the authentication with the private key matching `publicKey`; the key itself never reaches the server.
+ * @deprecated
  * @summary Get a terminal ticket
  */
 export const sshTicket = async (sshTicketRequest: SshTicketRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SshTicketDto> => {
@@ -397,6 +409,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /**
  * Open the WebSocket `/internal/api/ssh/terminal/{ticket}` within 30 seconds. The browser signs the authentication with the private key matching `publicKey`; the key itself never reaches the server.
+ * @deprecated
  * @summary Get a terminal ticket
  */
 export const useSshTicket = <TError = unknown,
@@ -417,6 +430,9 @@ export const useSshTicket = <TError = unknown,
   return `/internal/api/ssh/hosts`
 }
 
+/**
+ * @deprecated
+ */
 export const sshList = async ( options?: Parameters<typeof apiFetch>[1]): Promise<SshHostDto[]> => {
 
   return apiFetch<SshHostDto[]>(getSshListUrl(),
@@ -461,6 +477,7 @@ export type SshListQueryResult = NonNullable<Awaited<ReturnType<typeof sshList>>
 export type SshListQueryError = unknown
 
 
+/** @deprecated */
 export function useSshList<TData = Awaited<ReturnType<typeof sshList>>, TError = unknown>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof sshList>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -471,6 +488,7 @@ export function useSshList<TData = Awaited<ReturnType<typeof sshList>>, TError =
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @deprecated */
 export function useSshList<TData = Awaited<ReturnType<typeof sshList>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sshList>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -481,10 +499,12 @@ export function useSshList<TData = Awaited<ReturnType<typeof sshList>>, TError =
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @deprecated */
 export function useSshList<TData = Awaited<ReturnType<typeof sshList>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sshList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** @deprecated */
 export function useSshList<TData = Awaited<ReturnType<typeof sshList>>, TError = unknown>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sshList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
@@ -510,6 +530,9 @@ export const getSshCreateUrl = () => {
   return `/internal/api/ssh/hosts`
 }
 
+/**
+ * @deprecated
+ */
 export const sshCreate = async (sshHostSaveRequest: SshHostSaveRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SshHostDto> => {
 
   return apiFetch<SshHostDto>(getSshCreateUrl(),
@@ -559,7 +582,8 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type SshCreateMutationError = unknown
     export type SshCreateMutationVariables = {data: SshHostSaveRequest}
 
-    export const useSshCreate = <TError = unknown,
+    /** @deprecated */
+export const useSshCreate = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sshCreate>>, TError,SshCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof sshCreate>>,
@@ -579,6 +603,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 /**
  * The next connection shows the host key for acceptance again.
+ * @deprecated
  * @summary Forget the trusted host key
  */
 export const sshForgetHostKey = async (id: number, options?: Parameters<typeof apiFetch>[1]): Promise<void> => {
@@ -632,6 +657,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     /**
  * The next connection shows the host key for acceptance again.
+ * @deprecated
  * @summary Forget the trusted host key
  */
 export const useSshForgetHostKey = <TError = unknown,

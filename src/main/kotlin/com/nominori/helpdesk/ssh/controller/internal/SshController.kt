@@ -1,5 +1,6 @@
 package com.nominori.helpdesk.ssh.controller.internal
 
+import com.nominori.helpdesk.ssh.WhenSshEnabled
 import com.nominori.helpdesk.ssh.dto.SshHostDto
 import com.nominori.helpdesk.ssh.dto.SshHostSaveRequest
 import com.nominori.helpdesk.ssh.dto.SshSessionLogDto
@@ -31,8 +32,14 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
-/** SSH hosts and terminal tickets (ADR-0009). Admins only: a terminal is server access. */
+/**
+ * SSH hosts and terminal tickets (ADR-0009). Admins only: a terminal is server access.
+ *
+ * Deprecated and disabled by default (see [WhenSshEnabled]); the API document marks these operations deprecated.
+ */
+@Deprecated("Web SSH is disabled pending a security review (ADR-0009)")
 @RestController
+@WhenSshEnabled
 @RequestMapping("${InternalApi.PREFIX}/ssh")
 @PreAuthorize("hasRole('ADMIN')")
 class SshController(

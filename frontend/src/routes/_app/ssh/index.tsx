@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { SshHostsPage } from '@/features/ssh/hosts-page'
-import { requireAdmin } from '@/lib/guards'
+import { requireSsh } from '@/features/ssh/feature'
 
 export const Route = createFileRoute('/_app/ssh/')({
-  beforeLoad: requireAdmin,
+  beforeLoad: requireSsh,
   component: SshHostsPage,
 })

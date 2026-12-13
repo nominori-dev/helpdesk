@@ -9,6 +9,9 @@ RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 COPY . .
 ARG APP_VERSION=dev
 ENV APP_VERSION=${APP_VERSION}
+# Web SSH is deprecated (ADR-0009): its pages are left out unless built with --build-arg VITE_SSH_ENABLED=true.
+ARG VITE_SSH_ENABLED=false
+ENV VITE_SSH_ENABLED=${VITE_SSH_ENABLED}
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine
