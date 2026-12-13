@@ -5,6 +5,8 @@ Versions are `YYYY.M.N`: release year, month, and the number of the release with
 
 ## [Unreleased]
 
+## [2026.12.3] - 2026-12-13
+
 ### Added
 - Documentation site (VitePress, `docs/`) with a public API reference generated from the OpenAPI document,
   published to GitHub Pages.
