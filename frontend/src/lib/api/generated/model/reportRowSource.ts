@@ -8,4 +8,5 @@ export type ReportRowSource = typeof ReportRowSource[keyof typeof ReportRowSourc
 export const ReportRowSource = {
   API: 'API',
   MANUAL: 'MANUAL',
+  AGENT: 'AGENT',
 } as const;

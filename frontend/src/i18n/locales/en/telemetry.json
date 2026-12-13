@@ -1,6 +1,6 @@
 {
   "title": "Telemetry",
-  "description": "Live metrics and logs of your applications. Nothing is recorded: data exists only while you watch.",
+  "description": "Live metrics and logs of your applications. Nothing is written to the database; only monitored applications keep their recent logs, in memory.",
   "kind": {
     "SPRING_ACTUATOR": "Spring Boot Actuator",
     "PROMETHEUS": "Prometheus endpoint",
@@ -9,7 +9,7 @@
   "kindHint": {
     "SPRING_ACTUATOR": "Helpdesk reads /actuator/prometheus, tails /actuator/logfile and checks /actuator/health while you watch.",
     "PROMETHEUS": "Helpdesk reads any Prometheus text endpoint while you watch.",
-    "OTLP_PUSH": "Your application sends OTLP logs to Helpdesk's public API with its project's API key. Logs nobody is watching are dropped."
+    "OTLP_PUSH": "Your application sends OTLP logs to Helpdesk's public API with its project's API key. Logs are dropped unless someone watches or the source is monitored."
   },
   "sources": {
     "create": "New source",
@@ -122,5 +122,24 @@
   "otlp": {
     "title": "Send logs from your application",
     "description": "Configure the OpenTelemetry SDK or agent of your application like this. Logs reach you only while this page is live."
+  },
+  "monitoring": {
+    "badge": "Monitored",
+    "open": "Background monitoring",
+    "title": "Background monitoring of {{name}}",
+    "description": "Helpdesk watches this application itself, without anyone on the page, and keeps its recent logs in memory (24 hours, at most 5000 lines). AI agents with the telemetry:read permission can read them. Nothing is written to the database.",
+    "toggle": "Monitor in the background",
+    "credential": "Application token",
+    "credentialHint": "Sent as the Authorization header. Stored encrypted on the server so the backend can read the application on its own.",
+    "credentialStored": "A token is stored (encrypted). Enter a new one to replace it.",
+    "removeCredential": "Remove the stored token",
+    "enabled": "Monitoring on",
+    "disabled": "Monitoring off",
+    "state": "Monitor",
+    "running": "Running",
+    "stopped": "Not running",
+    "buffered": "Kept in memory",
+    "lines_one": "{{count}} line",
+    "lines_other": "{{count}} lines"
   }
 }

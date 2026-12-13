@@ -1,4 +1,5 @@
 import { useDndMonitor, useDraggable } from '@dnd-kit/core'
+import { Bot } from 'lucide-react'
 import { motion, useMotionValue, useSpring, useTransform, useVelocity } from 'motion/react'
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,7 +11,7 @@ import { cn } from '@/lib/utils'
 
 /** Card content, shared by the card in its column and the lifted copy under the pointer. */
 function CardBody({ card, inverted }: { card: ReportRow; inverted?: boolean }) {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation('common')
   return (
     <>
       <div className="flex items-start justify-between gap-2">
@@ -23,6 +24,15 @@ function CardBody({ card, inverted }: { card: ReportRow; inverted?: boolean }) {
         <SeverityBadge severity={card.severity} />
         <ReportStatusBadge status={card.status} />
       </div>
+      {card.createdByAgent && (
+        <div
+          title={`${t('source.AGENT')}: ${card.createdByAgent}`}
+          className={cn('mt-2 flex min-w-0 items-center gap-1.5 text-xs', inverted ? 'text-background/70' : 'text-muted-foreground')}
+        >
+          <Bot className="size-3.5 shrink-0" aria-label={t('source.AGENT')} />
+          <span className="truncate">{card.createdByAgent}</span>
+        </div>
+      )}
       <div className={cn('mt-3 flex items-center justify-between text-xs', inverted ? 'text-background/60' : 'text-muted-foreground')}>
         <span className="truncate">{card.project}</span>
         <span className="shrink-0 tabular-nums">{formatRelative(card.receivedAt, i18n.language)}</span>

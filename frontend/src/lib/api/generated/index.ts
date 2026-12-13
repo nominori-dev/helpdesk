@@ -1,3 +1,4 @@
+export * from './agent-access/agent-access';
 export * from './auth/auth';
 export * from './connection/connection';
 export * from './issue-sync/issue-sync';

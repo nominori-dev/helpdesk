@@ -32,4 +32,6 @@ export interface ReportDetailDto {
   source: ReportDetailDtoSource;
   /** @nullable */
   summaryMarkdown?: string | null;
+  /** @nullable */
+  createdByAgent?: string | null;
 }

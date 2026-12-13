@@ -58,6 +58,15 @@ helpdesk:
     session-timeout: 30m
     max-sessions-per-user: 5
     max-sessions: 50
+    # Background monitoring (ADR-0010): recent logs of monitored sources, in memory only.
+    monitor:
+      buffer-lines: 5000
+      retention: 24h
+      log-interval: 5s
+      health-interval: 30s
+  # Agent access (ADR-0011): MCP at /mcp with its OAuth server. Base URL agents use; empty: the request's origin.
+  mcp:
+    base-url: ${HELPDESK_MCP_BASE_URL:}
   # Web SSH (ADR-0009): DEPRECATED, disabled pending a security review. Keys stay in admins' browsers.
   ssh:
     enabled: false

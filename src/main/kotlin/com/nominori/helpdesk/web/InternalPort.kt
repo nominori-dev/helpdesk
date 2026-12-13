@@ -34,7 +34,7 @@ class InternalPortConfig(@Value("\${helpdesk.internal-api.port:0}") private val 
 class InternalPortFilter(@Value("\${helpdesk.internal-api.port:0}") private val port: Int) : OncePerRequestFilter() {
 
     override fun shouldNotFilter(req: HttpServletRequest) =
-        port <= 0 || !req.requestURI.removePrefix(req.contextPath).startsWith(InternalApi.PREFIX)
+        port <= 0 || !InternalApi.isInternal(req.requestURI.removePrefix(req.contextPath))
 
     override fun doFilterInternal(req: HttpServletRequest, res: HttpServletResponse, chain: FilterChain) {
         if (req.localPort != port) res.sendError(HttpServletResponse.SC_NOT_FOUND) else chain.doFilter(req, res)

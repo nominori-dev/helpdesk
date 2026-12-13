@@ -63,7 +63,8 @@
   },
   "source": {
     "API": "API",
-    "MANUAL": "Ręcznie"
+    "MANUAL": "Ręcznie",
+    "AGENT": "Agent AI"
   },
   "state": {
     "error": "Coś poszło nie tak",

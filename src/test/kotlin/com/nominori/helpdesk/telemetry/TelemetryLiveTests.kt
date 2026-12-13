@@ -150,4 +150,37 @@ class TelemetryLiveTests(
         mvc.perform(post("/api/v1/otlp/v1/logs").contentType(MediaType.APPLICATION_JSON).content("{}"))
             .andExpect(status().isUnauthorized)
     }
+
+    @Test
+    fun `monitored sources are watched in the background with a stored credential`() {
+        val auth = client.login()
+        val project = projects.create("monitor-${UUID.randomUUID().toString().take(8)}").project
+        val id = createSource(auth, project.id, "SPRING_ACTUATOR", "http://127.0.0.1:${app.address.port}").path("source").path("id").asLong()
+        val saved = client.perform(
+            auth,
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("${InternalApi.PREFIX}/telemetry/sources/$id/monitoring")
+                .contentType(MediaType.APPLICATION_JSON).content("""{"enabled":true,"credential":"$appToken"}"""),
+        ).andExpect(status().isOk).andReturn().response.contentAsString
+        assertFalse(saved.contains(appToken), "the credential is never returned")
+        assertTrue(json.readTree(saved).path("hasMonitorCredential").asBoolean())
+
+        var status = json.createObjectNode() as tools.jackson.databind.JsonNode
+        val deadline = System.currentTimeMillis() + 10_000
+        while (System.currentTimeMillis() < deadline) {
+            status = json.readTree(client.perform(auth, get("${InternalApi.PREFIX}/telemetry/sources/$id/monitor")).andReturn().response.contentAsString)
+            if (status.path("health").asString("") == "UP" && status.path("bufferedLines").asInt() > 0) break
+            Thread.sleep(200)
+        }
+        assertTrue(status.path("running").asBoolean(), status.toString())
+        assertTrue(status.path("health").asString("") == "UP", status.toString())
+        assertTrue(status.path("bufferedLines").asInt() == 1, status.toString())
+
+        client.perform(
+            auth,
+            org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("${InternalApi.PREFIX}/telemetry/sources/$id/monitoring")
+                .contentType(MediaType.APPLICATION_JSON).content("""{"enabled":false}"""),
+        ).andExpect(status().isOk)
+        val off = json.readTree(client.perform(auth, get("${InternalApi.PREFIX}/telemetry/sources/$id/monitor")).andReturn().response.contentAsString)
+        assertFalse(off.path("running").asBoolean())
+    }
 }

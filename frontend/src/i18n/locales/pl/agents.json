@@ -1,0 +1,72 @@
+{
+  "title": "Agenci AI (MCP)",
+  "description": "Pozwól agentom AI, takim jak Claude Code, pracować z Helpdesk przez Model Context Protocol. Agent działa w Twoim imieniu, nigdy z większymi uprawnieniami niż Twoja rola, i tylko w zakresie uprawnień i projektów, które mu nadasz.",
+  "connect": {
+    "title": "Podłącz agenta",
+    "claudeCode": "Claude Code: uruchom to polecenie, a potem /mcp, aby zalogować się przez przeglądarkę.",
+    "other": "Inni klienci MCP (Cursor, VS Code, Codex …): dodaj ten adres jako serwer streamable HTTP. Klienci bez logowania przez przeglądarkę mogą wysyłać token osobisty w nagłówku Authorization: Bearer.",
+    "copyCommand": "Kopiuj polecenie",
+    "copyUrl": "Kopiuj adres"
+  },
+  "tokens": {
+    "title": "Dostęp",
+    "create": "Nowy token osobisty",
+    "empty": "Żaden agent nie ma jeszcze dostępu.",
+    "lastUsed": "ostatnio użyty {{date}}",
+    "neverUsed": "nigdy nieużyty",
+    "expires": "wygasa {{date}}",
+    "noExpiry": "bez daty wygaśnięcia",
+    "revoke": "Odbierz dostęp",
+    "revoked": "Dostęp odebrany",
+    "revokeTitle": "Odebrać dostęp: {{name}}?",
+    "revokeDescription": "Agent natychmiast traci dostęp. Musi zalogować się ponownie lub dostać nowy token."
+  },
+  "kind": {
+    "PERSONAL": "Token osobisty",
+    "OAUTH": "Logowanie przez przeglądarkę"
+  },
+  "scope": {
+    "reports-read": "Odczyt zgłoszeń błędów i ich projektów",
+    "reports-write": "Tworzenie zgłoszeń i przenoszenie ich między kolumnami tablicy",
+    "telemetry-read": "Odczyt ostatnich logów i stanu monitorowanych aplikacji"
+  },
+  "grant": {
+    "scopes": "Uprawnienia",
+    "projects": "Projekty",
+    "allProjects": "Wszystkie projekty, także nowe",
+    "pickProject": "Wybierz co najmniej jeden projekt."
+  },
+  "create": {
+    "title": "Nowy token osobisty",
+    "description": "Dla agentów, które nie potrafią logować się przez przeglądarkę. Token jest pokazywany tylko raz.",
+    "name": "Nazwa",
+    "namePlaceholder": "np. bot do triażu w CI",
+    "expiry": "Wygasa",
+    "expiryOption": {
+      "30": "Za 30 dni",
+      "90": "Za 90 dni",
+      "365": "Za rok",
+      "never": "Nigdy"
+    },
+    "submit": "Utwórz token"
+  },
+  "issued": {
+    "title": "Token: {{name}}",
+    "description": "Skopiuj go teraz: Helpdesk przechowuje tylko skrót i nie pokaże go ponownie.",
+    "copyToken": "Kopiuj token",
+    "claudeCode": "Dodaj go do Claude Code:"
+  },
+  "consent": {
+    "title": "{{client}} prosi o dostęp do Helpdesk",
+    "actsAs": "Będzie działać jako {{user}} ({{role}}), tylko w zakresie, na który pozwolisz poniżej.",
+    "returnsLocal": "Po decyzji przeglądarka wróci do agenta na tym komputerze ({{host}}).",
+    "returnsRemote": "Po decyzji przeglądarka przejdzie do {{host}}. Zezwól tylko, jeśli to Ty rozpocząłeś logowanie i ufasz tej stronie.",
+    "revokeHint": "Dostęp możesz odebrać w każdej chwili w Ustawienia → Agenci AI.",
+    "allow": "Zezwól",
+    "deny": "Odmów",
+    "done": "Możesz wrócić do agenta",
+    "doneHint": "Tę kartę można zamknąć.",
+    "expired": "To żądanie logowania wygasło",
+    "expiredHint": "Rozpocznij logowanie ponownie w agencie."
+  }
+}

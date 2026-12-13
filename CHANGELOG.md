@@ -18,6 +18,15 @@ Versions are `YYYY.M.N`: release year, month, and the number of the release with
 - Live telemetry (ADR-0008): live logs, health and preset metric dashboards for Spring Boot Actuator and Prometheus
   sources, and OpenTelemetry log export to `/api/v1/otlp/v1/logs`. Nothing is stored; data flows only while
   someone watches.
+- AI agents over MCP (ADR-0011): Helpdesk is an MCP server at `/mcp` on the web UI's address. Agents such as
+  Claude Code sign in through the browser (OAuth 2.1 with PKCE and dynamic client registration) or use a personal
+  token. Each agent acts as its user, limited to the permissions (`reports:read`, `reports:write`,
+  `telemetry:read`) and projects chosen on the consent page; **Settings → AI agents** lists and revokes access.
+  Reports created by agents show the source **AI agent** with the agent's name on the board and report page.
+  Reverse proxies must pass `/mcp`, `/oauth/` and `/.well-known/oauth-*` to the frontend.
+- Background monitoring of telemetry sources (ADR-0010): monitored applications are watched by the backend
+  without a viewer, and their recent logs (24 hours, 5,000 lines) are kept in memory for agents. Pulled sources
+  store their application token encrypted for this.
 - Web SSH for admins (ADR-0009), **deprecated and disabled by default** pending an in-depth security review. The
   code ships but stays off: the backend creates no SSH endpoints unless `helpdesk.ssh.enabled=true`, and the
   **SSH** page appears only in a frontend built with `VITE_SSH_ENABLED=true`. When enabled: xterm.js terminals to

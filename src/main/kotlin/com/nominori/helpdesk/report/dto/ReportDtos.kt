@@ -37,6 +37,8 @@ data class CreateIssueRequest(
 /** Filters of the paged report list; null means "any". [q] searches title and description (case-insensitive). */
 data class ReportFilter(
     val projectId: Long? = null,
+    /** Only reports of these projects (agents restricted to some projects); null means any. */
+    val projectIds: Set<Long>? = null,
     val status: ReportStatus? = null,
     val workflowStatus: WorkflowStatus? = null,
     val severity: Severity? = null,
@@ -49,6 +51,8 @@ data class ReportRow(
     val id: Long, val title: String, val project: String, val projectId: Long,
     val severity: Severity, val status: ReportStatus, val workflowStatus: WorkflowStatus,
     val source: ReportSource, val receivedAt: Instant,
+    /** The AI agent that created the report, with its user; null unless [source] is AGENT. */
+    val createdByAgent: String? = null,
 )
 
 data class ReportDetailDto(
@@ -68,15 +72,17 @@ data class ReportDetailDto(
     val workflowStatus: WorkflowStatus,
     val source: ReportSource,
     val summaryMarkdown: String?,
+    /** The AI agent that created the report, with its user; null unless [source] is AGENT. */
+    val createdByAgent: String? = null,
 )
 
 fun BugReport.toRow() = ReportRow(
-    id!!, title, project.name, project.id!!, severity, status, workflowStatus, source, receivedAt,
+    id!!, title, project.name, project.id!!, severity, status, workflowStatus, source, receivedAt, createdByAgent,
 )
 
 fun BugReport.toDetail() = ReportDetailDto(
     id!!, project.toDto(), originalProjectName, receivedAt, title, description, severity, appVersion, os,
-    stackTrace, reproSteps, metadata, status, workflowStatus, source, summaryMarkdown,
+    stackTrace, reproSteps, metadata, status, workflowStatus, source, summaryMarkdown, createdByAgent,
 )
 
 fun BugReport.toSummaryInput() = SummaryInput(

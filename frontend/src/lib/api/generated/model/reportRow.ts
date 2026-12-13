@@ -16,4 +16,6 @@ export interface ReportRow {
   workflowStatus: ReportRowWorkflowStatus;
   source: ReportRowSource;
   receivedAt: string;
+  /** @nullable */
+  createdByAgent?: string | null;
 }

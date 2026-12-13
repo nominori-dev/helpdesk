@@ -1,15 +1,25 @@
 package com.nominori.helpdesk.telemetry.service
 
+import com.nominori.helpdesk.crypto.service.SecretCipher
 import com.nominori.helpdesk.project.service.ProjectService
+import com.nominori.helpdesk.telemetry.dto.LogQuery
+import com.nominori.helpdesk.telemetry.dto.MonitorStatusDto
+import com.nominori.helpdesk.telemetry.dto.MonitoredLogLine
+import com.nominori.helpdesk.telemetry.dto.MonitoringRequest
+import com.nominori.helpdesk.telemetry.dto.RecentLogsDto
 import com.nominori.helpdesk.telemetry.dto.TelemetrySourceDto
 import com.nominori.helpdesk.telemetry.dto.TelemetrySourceSaveRequest
 import com.nominori.helpdesk.telemetry.dto.TelemetrySourceSaved
 import com.nominori.helpdesk.telemetry.dto.toDto
+import com.nominori.helpdesk.telemetry.live.AppMonitors
 import com.nominori.helpdesk.telemetry.live.LiveSessions
 import com.nominori.helpdesk.telemetry.live.OtlpLogLine
 import com.nominori.helpdesk.telemetry.model.TelemetryKind
 import com.nominori.helpdesk.telemetry.model.TelemetrySource
 import com.nominori.helpdesk.telemetry.repository.TelemetrySourceRepository
+import org.slf4j.LoggerFactory
+import org.springframework.boot.context.event.ApplicationReadyEvent
+import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.net.URI
@@ -20,17 +30,25 @@ import java.util.HexFormat
 /** Viewer token does not match the source's. */
 class ViewTokenException : RuntimeException("Wrong viewer token")
 
-/** Telemetry sources (configuration) and live sessions on them (ADR-0008). */
+/** Telemetry sources (configuration), live sessions on them (ADR-0008) and background monitoring (ADR-0010). */
 @Service
 class TelemetryService(
     private val sources: TelemetrySourceRepository,
     private val projects: ProjectService,
     private val live: LiveSessions,
+    private val monitors: AppMonitors,
+    private val cipher: SecretCipher,
 ) {
+    private val log = LoggerFactory.getLogger(javaClass)
     private val random = SecureRandom()
 
     @Transactional(readOnly = true)
     fun list(): List<TelemetrySourceDto> = sources.findAllByOrderByNameAsc().map { it.toDto() }
+
+    /** Sources of the given projects (all when [projectIds] is null). */
+    @Transactional(readOnly = true)
+    fun list(projectIds: Set<Long>?): List<TelemetrySourceDto> =
+        sources.findAllByOrderByNameAsc().filter { projectIds == null || it.projectId in projectIds }.map { it.toDto() }
 
     @Transactional(readOnly = true)
     fun get(id: Long): TelemetrySourceDto = find(id).toDto()
@@ -49,7 +67,72 @@ class TelemetryService(
         apply(source, req)
         val token = if (source.kind == TelemetryKind.OTLP_PUSH && source.viewTokenHash == null) newViewToken(source) else null
         if (source.kind != TelemetryKind.OTLP_PUSH) source.viewTokenHash = null
+        if (!source.kind.pulled) source.monitorCredential = null
+        if (source.monitored) startMonitor(source)
         return TelemetrySourceSaved(source.toDto(), token)
+    }
+
+    /** Switches background monitoring (ADR-0010); see [MonitoringRequest] for the credential. */
+    @Transactional
+    fun setMonitoring(id: Long, req: MonitoringRequest): TelemetrySourceDto {
+        val source = find(id)
+        if (source.kind.pulled) {
+            when {
+                req.credential == null -> {}
+                req.credential.isBlank() -> source.monitorCredential = null
+                else -> source.monitorCredential = cipher.encrypt(req.credential.trim())
+            }
+        }
+        source.monitored = req.enabled!!
+        if (source.monitored) startMonitor(source) else monitors.stop(id)
+        return source.toDto()
+    }
+
+    @Transactional(readOnly = true)
+    fun monitorStatus(id: Long): MonitorStatusDto {
+        val source = find(id)
+        val m = monitors.get(id)
+        val lines = m?.buffer?.snapshot().orEmpty()
+        return MonitorStatusDto(
+            source.monitored, m?.alive == true, m?.health, m?.healthAt, m?.errors?.toMap().orEmpty(),
+            lines.size, lines.firstOrNull()?.receivedAt, m?.startedAt,
+        )
+    }
+
+    /**
+     * Buffered logs of a monitored source, oldest first, at most [LogQuery.limit] (the newest). Throws
+     * [IllegalStateException] when the source is not monitored.
+     */
+    @Transactional(readOnly = true)
+    fun recentLogs(id: Long, query: LogQuery): RecentLogsDto {
+        find(id)
+        val m = monitors.get(id) ?: throw IllegalStateException("Source $id is not monitored; an admin can enable background monitoring")
+        val min = query.minLevel?.uppercase()?.let { LEVELS.indexOf(if (it == "WARNING") "WARN" else it) }?.takeIf { it >= 0 }
+        val needle = query.contains?.trim()?.lowercase()?.ifEmpty { null }
+        val all = m.buffer.snapshot()
+        val matches = all.filter { b ->
+            (min == null || (b.line.level?.let { LEVELS.indexOf(it.uppercase()) } ?: -1) >= min) &&
+                (needle == null || b.line.text.lowercase().contains(needle)) &&
+                (query.since == null || (b.line.at ?: b.receivedAt) >= query.since)
+        }
+        val lines = matches.takeLast(query.limit.coerceIn(1, 1000)).map {
+            MonitoredLogLine(it.receivedAt, it.line.at, it.line.level, it.line.text, it.line.service, it.line.attributes)
+        }
+        return RecentLogsDto(id, lines, matches.size, all.size)
+    }
+
+    /** Starts the monitors of monitored sources when the application is up. */
+    @EventListener(ApplicationReadyEvent::class)
+    @Transactional(readOnly = true)
+    fun startMonitors() {
+        val monitored = sources.findAllByOrderByNameAsc().filter { it.monitored }
+        monitored.forEach(::startMonitor)
+        if (monitored.isNotEmpty()) log.info("Monitoring {} telemetry source(s) in the background", monitored.size)
+    }
+
+    private fun startMonitor(source: TelemetrySource) {
+        val credential = source.monitorCredential?.let { runCatching { cipher.decrypt(it) }.getOrNull() }
+        monitors.start(source, credential)
     }
 
     /** Issues a new viewer token for an OTLP source; the old one stops working. */
@@ -68,6 +151,7 @@ class TelemetryService(
     @Transactional
     fun delete(id: Long) {
         sources.delete(find(id))
+        monitors.stop(id)
     }
 
     /** Opens a live session for [user]; for OTLP sources [token] must be the viewer token. */
@@ -81,8 +165,14 @@ class TelemetryService(
         return live.open(user, source, token)
     }
 
-    /** OTLP records pushed by an application of [projectId]; false when nobody watches (they are dropped). */
-    fun ingest(projectId: Long, lines: List<OtlpLogLine>): Boolean = live.publishOtlp(projectId, lines)
+    /**
+     * OTLP records pushed by an application of [projectId]: kept by monitored sources (ADR-0010) and sent to live
+     * viewers; false when nobody watches live.
+     */
+    fun ingest(projectId: Long, lines: List<OtlpLogLine>): Boolean {
+        monitors.ingestOtlp(projectId, lines)
+        return live.publishOtlp(projectId, lines)
+    }
 
     private fun apply(source: TelemetrySource, req: TelemetrySourceSaveRequest) {
         val name = req.name!!.trim()
@@ -112,4 +202,8 @@ class TelemetryService(
     private fun hash(token: String) = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.toByteArray()))
 
     private fun find(id: Long) = sources.findById(id).orElseThrow { NoSuchElementException("Telemetry source not found") }
+
+    private companion object {
+        val LEVELS = listOf("TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL")
+    }
 }

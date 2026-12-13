@@ -63,7 +63,8 @@
   },
   "source": {
     "API": "API",
-    "MANUAL": "Вручную"
+    "MANUAL": "Вручную",
+    "AGENT": "AI-агент"
   },
   "state": {
     "error": "Что-то пошло не так",

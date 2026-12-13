@@ -24,6 +24,8 @@ import type {
   DashboardSaveRequest,
   LiveSessionDto,
   LiveSessionRequest,
+  MonitorStatusDto,
+  MonitoringRequest,
   TelemetrySourceDto,
   TelemetrySourceSaveRequest,
   TelemetrySourceSaved
@@ -298,6 +300,82 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getTelemetryDeleteMutationOptions(options), queryClient);
+    }
+    export const getTelemetrySetMonitoringUrl = (id: number,) => {
+
+
+
+
+  return `/internal/api/telemetry/sources/${id}/monitoring`
+}
+
+/**
+ * The backend watches the application itself and keeps its recent logs in memory for agents. Pulled sources may need a credential: stored encrypted, never returned; omit it to keep the stored one.
+ * @summary Switch background monitoring of a source (ADR-0010)
+ */
+export const telemetrySetMonitoring = async (id: number,
+    monitoringRequest: MonitoringRequest, options?: Parameters<typeof apiFetch>[1]): Promise<TelemetrySourceDto> => {
+
+  return apiFetch<TelemetrySourceDto>(getTelemetrySetMonitoringUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(monitoringRequest)
+  }
+);}
+
+
+
+
+
+export const getTelemetrySetMonitoringMutationKey = () => ['telemetrySetMonitoring'] as const;
+
+export const getTelemetrySetMonitoringMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof telemetrySetMonitoring>>, TError,TelemetrySetMonitoringMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof telemetrySetMonitoring>>, TError,TelemetrySetMonitoringMutationVariables, TContext> => {
+
+const mutationKey = getTelemetrySetMonitoringMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof telemetrySetMonitoring>>, TelemetrySetMonitoringMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  telemetrySetMonitoring(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TelemetrySetMonitoringMutationResult = NonNullable<Awaited<ReturnType<typeof telemetrySetMonitoring>>>
+    export type TelemetrySetMonitoringMutationBody = MonitoringRequest
+    export type TelemetrySetMonitoringMutationError = unknown
+    export type TelemetrySetMonitoringMutationVariables = {id: number;data: MonitoringRequest}
+
+    /**
+ * The backend watches the application itself and keeps its recent logs in memory for agents. Pulled sources may need a credential: stored encrypted, never returned; omit it to keep the stored one.
+ * @summary Switch background monitoring of a source (ADR-0010)
+ */
+export const useTelemetrySetMonitoring = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof telemetrySetMonitoring>>, TError,TelemetrySetMonitoringMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof telemetrySetMonitoring>>,
+        TError,
+        TelemetrySetMonitoringMutationVariables,
+        TContext
+      > => {
+      return useMutation(getTelemetrySetMonitoringMutationOptions(options), queryClient);
     }
     export const getTelemetrySaveDashboardUrl = (id: number,) => {
 
@@ -681,3 +759,96 @@ export const useTelemetryOpen = <TError = unknown,
       > => {
       return useMutation(getTelemetryOpenMutationOptions(options), queryClient);
     }
+    export const getTelemetryMonitorStatusUrl = (id: number,) => {
+
+
+
+
+  return `/internal/api/telemetry/sources/${id}/monitor`
+}
+
+export const telemetryMonitorStatus = async (id: number, options?: Parameters<typeof apiFetch>[1]): Promise<MonitorStatusDto> => {
+
+  return apiFetch<MonitorStatusDto>(getTelemetryMonitorStatusUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getTelemetryMonitorStatusQueryKey = (id: number,) => {
+    return [
+    `/internal/api/telemetry/sources/${id}/monitor`
+    ] as const;
+    }
+
+
+export const getTelemetryMonitorStatusQueryOptions = <TData = Awaited<ReturnType<typeof telemetryMonitorStatus>>, TError = unknown>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof telemetryMonitorStatus>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getTelemetryMonitorStatusQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof telemetryMonitorStatus>>> = ({ signal }) => telemetryMonitorStatus(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof telemetryMonitorStatus>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type TelemetryMonitorStatusQueryResult = NonNullable<Awaited<ReturnType<typeof telemetryMonitorStatus>>>
+export type TelemetryMonitorStatusQueryError = unknown
+
+
+export function useTelemetryMonitorStatus<TData = Awaited<ReturnType<typeof telemetryMonitorStatus>>, TError = unknown>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof telemetryMonitorStatus>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof telemetryMonitorStatus>>,
+          TError,
+          Awaited<ReturnType<typeof telemetryMonitorStatus>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useTelemetryMonitorStatus<TData = Awaited<ReturnType<typeof telemetryMonitorStatus>>, TError = unknown>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof telemetryMonitorStatus>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof telemetryMonitorStatus>>,
+          TError,
+          Awaited<ReturnType<typeof telemetryMonitorStatus>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useTelemetryMonitorStatus<TData = Awaited<ReturnType<typeof telemetryMonitorStatus>>, TError = unknown>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof telemetryMonitorStatus>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useTelemetryMonitorStatus<TData = Awaited<ReturnType<typeof telemetryMonitorStatus>>, TError = unknown>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof telemetryMonitorStatus>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getTelemetryMonitorStatusQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+

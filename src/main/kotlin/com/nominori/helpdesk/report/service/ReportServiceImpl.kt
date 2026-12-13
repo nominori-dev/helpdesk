@@ -76,7 +76,7 @@ class ReportServiceImpl(
     }
 
     @Transactional
-    override fun createManual(req: CreateIssueRequest): ReportAccepted {
+    override fun createManual(req: CreateIssueRequest, agent: String?): ReportAccepted {
         val title = req.title.clean().trim()
         require(title.isNotEmpty()) { "Title is required" }
         require(title.length <= 300) { "Title is too long (max 300)" }
@@ -91,7 +91,8 @@ class ReportServiceImpl(
             os = req.os?.trim()?.ifEmpty { null },
             reproSteps = req.reproSteps?.trim()?.ifEmpty { null },
             status = if (run) ReportStatus.NEW else ReportStatus.MANUAL,
-            source = ReportSource.MANUAL,
+            source = if (agent != null) ReportSource.AGENT else ReportSource.MANUAL,
+            createdByAgent = agent?.take(250),
         )
         report.summaryMarkdown = summaries.generate(report.toSummaryInput())
         reports.save(report)

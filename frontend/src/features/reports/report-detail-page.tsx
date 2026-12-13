@@ -226,7 +226,10 @@ export function ReportDetailPage({ id }: { id: number }) {
                 {report.originalProjectName && report.originalProjectName !== report.project.name && (
                   <Detail label={t('reports:detail.originalProject')}>{report.originalProjectName}</Detail>
                 )}
-                <Detail label={t('reports:detail.source')}>{t(`common:source.${report.source}`)}</Detail>
+                <Detail label={t('reports:detail.source')}>
+                  {t(`common:source.${report.source}`)}
+                  {report.createdByAgent && <span className="text-muted-foreground"> · {report.createdByAgent}</span>}
+                </Detail>
                 <Detail label={t('reports:columns.received')}>{formatDateTime(report.receivedAt, i18n.language)}</Detail>
                 <Detail label={t('reports:detail.appVersion')}>{report.appVersion || '—'}</Detail>
                 <Detail label={t('reports:detail.os')}>{report.os || '—'}</Detail>

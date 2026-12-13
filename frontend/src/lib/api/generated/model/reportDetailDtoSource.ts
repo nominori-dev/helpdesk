@@ -8,4 +8,5 @@ export type ReportDetailDtoSource = typeof ReportDetailDtoSource[keyof typeof Re
 export const ReportDetailDtoSource = {
   API: 'API',
   MANUAL: 'MANUAL',
+  AGENT: 'AGENT',
 } as const;

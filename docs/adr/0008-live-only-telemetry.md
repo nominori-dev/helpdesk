@@ -1,6 +1,6 @@
 # 0008. Live-only telemetry
 
-- Status: Proposed
+- Status: Proposed; partly superseded by [ADR-0010](0010-background-app-monitoring.md) (monitored sources keep recent logs in memory)
 - Date: 2026-12-12
 
 ## Context

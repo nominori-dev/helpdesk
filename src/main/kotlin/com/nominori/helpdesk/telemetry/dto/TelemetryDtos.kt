@@ -20,10 +20,15 @@ data class TelemetrySourceDto(
     val needsViewToken: Boolean,
     /** Dashboard panels (frontend-owned JSON), null for the preset layout. */
     val dashboard: String?,
+    /** Watched by the backend in the background (ADR-0010); its recent logs are available to agents. */
+    val monitored: Boolean = false,
+    /** Pulled sources: a monitoring credential is stored (it is never returned). */
+    val hasMonitorCredential: Boolean = false,
 )
 
 fun TelemetrySource.toDto() = TelemetrySourceDto(
     id!!, projectId, name, kind, baseUrl, serviceName, scrapeIntervalSeconds, viewTokenHash != null, dashboard,
+    monitored, monitorCredential != null,
 )
 
 data class TelemetrySourceSaveRequest(
@@ -75,3 +80,43 @@ data class HealthEvent(val at: Long, val status: String)
 
 /** A failed scrape: [part] is metrics, logs or health. */
 data class ScrapeErrorEvent(val part: String, val message: String)
+
+// --- background monitoring (ADR-0010) ---------------------------------------------------------------------------
+
+/**
+ * Switches background monitoring of a source. [credential] (pulled sources): the `Authorization` value for the
+ * application, stored encrypted; null keeps the stored one, blank removes it.
+ */
+data class MonitoringRequest(
+    @field:NotNull val enabled: Boolean?,
+    @field:Size(max = 4096) val credential: String? = null,
+)
+
+data class MonitorStatusDto(
+    val monitored: Boolean,
+    val running: Boolean,
+    /** UP, DOWN, UNREACHABLE ... of the last check; null before the first one or for OTLP sources. */
+    val health: String?,
+    val healthAt: Long?,
+    /** Failing parts (logs, health) and their last error. */
+    val errors: Map<String, String>,
+    val bufferedLines: Int,
+    val oldestLineAt: Long?,
+    val startedAt: Long?,
+)
+
+/** A buffered log line: [receivedAt] is when the backend got it, [at] the application's own time when known. */
+data class MonitoredLogLine(
+    val receivedAt: Long,
+    val at: Long?,
+    val level: String?,
+    val text: String,
+    val service: String? = null,
+    val attributes: Map<String, String>? = null,
+)
+
+/** Filters for buffered logs: [minLevel] TRACE..FATAL, [contains] case-insensitive text, [since] epoch millis. */
+data class LogQuery(val minLevel: String? = null, val contains: String? = null, val since: Long? = null, val limit: Int = 100)
+
+/** Newest-last lines matching a [LogQuery]; [matched] counts all matches before the limit was applied. */
+data class RecentLogsDto(val sourceId: Long, val lines: List<MonitoredLogLine>, val matched: Int, val buffered: Int)

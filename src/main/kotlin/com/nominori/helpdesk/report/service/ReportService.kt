@@ -23,8 +23,11 @@ interface ReportService {
     /** Ingest from the public API. */
     fun accept(keyOwner: ProjectDto, req: ReportRequest): ReportAccepted
 
-    /** Manually entered issue. */
-    fun createManual(req: CreateIssueRequest): ReportAccepted
+    /**
+     * Manually entered issue: by a person in the web UI, or by an AI agent over MCP when [agent] names it
+     * (with its user, e.g. "Claude Code (alice)").
+     */
+    fun createManual(req: CreateIssueRequest, agent: String? = null): ReportAccepted
 
     fun recent(limit: Int = 500): List<ReportRow>
 

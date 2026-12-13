@@ -63,7 +63,8 @@
   },
   "source": {
     "API": "API",
-    "MANUAL": "Manual"
+    "MANUAL": "Manual",
+    "AGENT": "AI agent"
   },
   "state": {
     "error": "Something went wrong",

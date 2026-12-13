@@ -60,7 +60,7 @@ class InternalReportController(
         @RequestParam(required = false) q: String?,
         @ParameterObject @PageableDefault(size = 50, sort = ["receivedAt"], direction = Sort.Direction.DESC) pageable: Pageable,
     ): PageDto<ReportRow> =
-        reports.search(ReportFilter(projectId, status, workflowStatus, severity, q), pageable).toPageDto { it }
+        reports.search(ReportFilter(projectId, status = status, workflowStatus = workflowStatus, severity = severity, q = q), pageable).toPageDto { it }
 
     @GetMapping("/board")
     fun board(@RequestParam(required = false) projectId: Long?): List<BoardColumnDto> {

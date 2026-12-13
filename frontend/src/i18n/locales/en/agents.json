@@ -1,0 +1,72 @@
+{
+  "title": "AI agents (MCP)",
+  "description": "Let AI agents such as Claude Code work with Helpdesk over the Model Context Protocol. An agent acts as you, never with more permissions than your role, and only with the scopes and projects you grant.",
+  "connect": {
+    "title": "Connect an agent",
+    "claudeCode": "Claude Code: run this, then /mcp to sign in with your browser.",
+    "other": "Other MCP clients (Cursor, VS Code, Codex …): add this URL as a streamable HTTP server. Clients without browser sign-in can send a personal token as an Authorization: Bearer header.",
+    "copyCommand": "Copy command",
+    "copyUrl": "Copy URL"
+  },
+  "tokens": {
+    "title": "Access",
+    "create": "New personal token",
+    "empty": "No agent has access yet.",
+    "lastUsed": "last used {{date}}",
+    "neverUsed": "never used",
+    "expires": "expires {{date}}",
+    "noExpiry": "no expiry",
+    "revoke": "Revoke",
+    "revoked": "Access revoked",
+    "revokeTitle": "Revoke {{name}}?",
+    "revokeDescription": "The agent loses access immediately. It has to sign in again or get a new token."
+  },
+  "kind": {
+    "PERSONAL": "Personal token",
+    "OAUTH": "Browser sign-in"
+  },
+  "scope": {
+    "reports-read": "Read bug reports and the projects they belong to",
+    "reports-write": "Create bug reports and move them between board columns",
+    "telemetry-read": "Read recent logs and health of monitored applications"
+  },
+  "grant": {
+    "scopes": "Permissions",
+    "projects": "Projects",
+    "allProjects": "All projects, including new ones",
+    "pickProject": "Pick at least one project."
+  },
+  "create": {
+    "title": "New personal token",
+    "description": "For agents that cannot sign in with a browser. The token is shown once.",
+    "name": "Name",
+    "namePlaceholder": "e.g. CI triage bot",
+    "expiry": "Expires",
+    "expiryOption": {
+      "30": "In 30 days",
+      "90": "In 90 days",
+      "365": "In a year",
+      "never": "Never"
+    },
+    "submit": "Create token"
+  },
+  "issued": {
+    "title": "Token for {{name}}",
+    "description": "Copy it now: Helpdesk keeps only a hash and cannot show it again.",
+    "copyToken": "Copy token",
+    "claudeCode": "Add it to Claude Code:"
+  },
+  "consent": {
+    "title": "{{client}} wants to access Helpdesk",
+    "actsAs": "It will act as {{user}} ({{role}}), limited to what you allow below.",
+    "returnsLocal": "After you decide, your browser goes back to the agent on this computer ({{host}}).",
+    "returnsRemote": "After you decide, your browser goes to {{host}}. Allow only if you started this sign-in and trust that site.",
+    "revokeHint": "You can revoke access at any time in Settings → AI agents.",
+    "allow": "Allow",
+    "deny": "Deny",
+    "done": "You can return to your agent",
+    "doneHint": "This tab can be closed.",
+    "expired": "This sign-in request has expired",
+    "expiredHint": "Start the sign-in again from your agent."
+  }
+}

@@ -21,7 +21,10 @@ enum class TelemetryKind(val pulled: Boolean) {
     OTLP_PUSH(false),
 }
 
-/** An application to watch live. Configuration only: telemetry is never stored (ADR-0008). */
+/**
+ * An application to watch. Configuration only: telemetry is never written to the database (ADR-0008). Monitored
+ * sources keep recent logs in memory (ADR-0010).
+ */
 @Entity
 @Table(name = "telemetry_source")
 class TelemetrySource(
@@ -43,6 +46,12 @@ class TelemetrySource(
     /** OTLP: SHA-256 (hex) of the viewer token; the token itself lives only in browser vaults (ADR-0007). */
     @Column(name = "view_token_hash")
     var viewTokenHash: String? = null,
+    /** Watched by the backend itself, without a viewer (ADR-0010): recent logs are kept in memory. */
+    @Column(nullable = false)
+    var monitored: Boolean = false,
+    /** Pulled sources: `Authorization` value for background monitoring, encrypted with SecretCipher. */
+    @Column(name = "monitor_credential")
+    var monitorCredential: String? = null,
     /** Opaque JSON owned by the frontend: the panels of the source's dashboard. */
     @Column(columnDefinition = "TEXT")
     var dashboard: String? = null,

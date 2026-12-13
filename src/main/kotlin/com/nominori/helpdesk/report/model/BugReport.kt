@@ -50,6 +50,9 @@ class BugReport(
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     var source: ReportSource = ReportSource.API,
+    /** The AI agent that created the report, with its user, e.g. "Claude Code (alice)"; null otherwise. */
+    @Column(name = "created_by_agent")
+    var createdByAgent: String? = null,
     @Enumerated(EnumType.STRING)
     @Column(name = "workflow_status", nullable = false)
     var workflowStatus: WorkflowStatus = WorkflowStatus.OPEN,

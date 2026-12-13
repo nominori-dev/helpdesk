@@ -13,6 +13,7 @@ object ReportSpecifications {
     fun matching(filter: ReportFilter): Specification<BugReport> = Specification { root, _, cb ->
         val predicates = mutableListOf<Predicate>()
         filter.projectId?.let { predicates += cb.equal(root.get<Project>("project").get<Long>("id"), it) }
+        filter.projectIds?.let { predicates += root.get<Project>("project").get<Long>("id").`in`(it.ifEmpty { setOf(-1L) }) }
         filter.status?.let { predicates += cb.equal(root.get<Any>("status"), it) }
         filter.workflowStatus?.let { predicates += cb.equal(root.get<Any>("workflowStatus"), it) }
         filter.severity?.let { predicates += cb.equal(root.get<Any>("severity"), it) }

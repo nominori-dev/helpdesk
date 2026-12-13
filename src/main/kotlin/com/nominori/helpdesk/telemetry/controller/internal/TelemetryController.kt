@@ -3,6 +3,8 @@ package com.nominori.helpdesk.telemetry.controller.internal
 import com.nominori.helpdesk.telemetry.dto.DashboardSaveRequest
 import com.nominori.helpdesk.telemetry.dto.LiveSessionDto
 import com.nominori.helpdesk.telemetry.dto.LiveSessionRequest
+import com.nominori.helpdesk.telemetry.dto.MonitorStatusDto
+import com.nominori.helpdesk.telemetry.dto.MonitoringRequest
 import com.nominori.helpdesk.telemetry.dto.TelemetrySourceDto
 import com.nominori.helpdesk.telemetry.dto.TelemetrySourceSaveRequest
 import com.nominori.helpdesk.telemetry.dto.TelemetrySourceSaved
@@ -56,6 +58,19 @@ class TelemetryController(private val telemetry: TelemetryService) {
     @PostMapping("/sources/{id}/view-token")
     @PreAuthorize("hasRole('ADMIN')")
     fun renewViewToken(@PathVariable id: Long): TelemetrySourceSaved = telemetry.renewViewToken(id)
+
+    @Operation(
+        summary = "Switch background monitoring of a source (ADR-0010)",
+        description = "The backend watches the application itself and keeps its recent logs in memory for agents. " +
+            "Pulled sources may need a credential: stored encrypted, never returned; omit it to keep the stored one.",
+    )
+    @PutMapping("/sources/{id}/monitoring")
+    @PreAuthorize("hasRole('ADMIN')")
+    fun setMonitoring(@PathVariable id: Long, @Valid @RequestBody req: MonitoringRequest): TelemetrySourceDto =
+        telemetry.setMonitoring(id, req)
+
+    @GetMapping("/sources/{id}/monitor")
+    fun monitorStatus(@PathVariable id: Long): MonitorStatusDto = telemetry.monitorStatus(id)
 
     @PutMapping("/sources/{id}/dashboard")
     @ResponseStatus(HttpStatus.NO_CONTENT)

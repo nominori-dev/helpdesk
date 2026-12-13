@@ -30,6 +30,10 @@ export default defineConfig({
     proxy: {
       // Same origin for the browser: session + XSRF cookies work without CORS (ADR-0001).
       '/internal/api': { target: backend, changeOrigin: false, ws: true },
+      // MCP and its OAuth server (ADR-0011): agents use this origin, like the browser
+      '/mcp': { target: backend, changeOrigin: false },
+      '/oauth/': { target: backend, changeOrigin: false },
+      '/.well-known/oauth-': { target: backend, changeOrigin: false },
     },
   },
   test: {

@@ -1,6 +1,6 @@
 {
   "title": "Telemetria",
-  "description": "Metryki i logi Twoich aplikacji na żywo. Nic nie jest zapisywane: dane istnieją tylko, gdy patrzysz.",
+  "description": "Metryki i logi Twoich aplikacji na żywo. Nic nie trafia do bazy danych; tylko monitorowane aplikacje trzymają ostatnie logi w pamięci.",
   "kind": {
     "SPRING_ACTUATOR": "Spring Boot Actuator",
     "PROMETHEUS": "Endpoint Prometheus",
@@ -9,7 +9,7 @@
   "kindHint": {
     "SPRING_ACTUATOR": "Helpdesk odczytuje /actuator/prometheus, śledzi /actuator/logfile i sprawdza /actuator/health, gdy patrzysz.",
     "PROMETHEUS": "Helpdesk odczytuje dowolny tekstowy endpoint Prometheus, gdy patrzysz.",
-    "OTLP_PUSH": "Aplikacja wysyła logi OTLP do publicznego API Helpdesk kluczem API swojego projektu. Logi, których nikt nie ogląda, są odrzucane."
+    "OTLP_PUSH": "Twoja aplikacja wysyła logi OTLP do publicznego API Helpdesk z kluczem API projektu. Logi są odrzucane, jeśli nikt ich nie ogląda, a źródło nie jest monitorowane."
   },
   "sources": {
     "create": "Nowe źródło",
@@ -124,5 +124,26 @@
   "otlp": {
     "title": "Wysyłanie logów z aplikacji",
     "description": "Skonfiguruj SDK lub agenta OpenTelemetry w aplikacji tak jak poniżej. Logi docierają tylko, gdy ta strona jest na żywo."
+  },
+  "monitoring": {
+    "badge": "Monitorowane",
+    "open": "Monitorowanie w tle",
+    "title": "Monitorowanie w tle: {{name}}",
+    "description": "Helpdesk sam obserwuje tę aplikację, nawet gdy nikt nie ma otwartej strony, i trzyma jej ostatnie logi w pamięci (24 godziny, maksymalnie 5000 linii). Mogą je czytać agenci AI z uprawnieniem telemetry:read. Nic nie trafia do bazy danych.",
+    "toggle": "Monitoruj w tle",
+    "credential": "Token aplikacji",
+    "credentialHint": "Wysyłany w nagłówku Authorization. Przechowywany na serwerze w postaci zaszyfrowanej, aby backend mógł sam odczytywać aplikację.",
+    "credentialStored": "Token jest zapisany (zaszyfrowany). Wpisz nowy, aby go zastąpić.",
+    "removeCredential": "Usuń zapisany token",
+    "enabled": "Monitorowanie włączone",
+    "disabled": "Monitorowanie wyłączone",
+    "state": "Monitor",
+    "running": "Działa",
+    "stopped": "Nie działa",
+    "buffered": "W pamięci",
+    "lines_one": "{{count}} linia",
+    "lines_few": "{{count}} linie",
+    "lines_many": "{{count}} linii",
+    "lines_other": "{{count}} linii"
   }
 }

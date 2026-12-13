@@ -8,6 +8,7 @@ import { FormField } from '@/components/form-field'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { AgentsCard } from '@/features/agents/agents-card'
 import { MIN_PASSWORD, PasswordInput } from '@/features/users/password-input'
 import { VaultCard } from '@/features/vault/vault-card'
 import { isLanguage, LANGUAGE_NAMES, LANGUAGES } from '@/i18n'
@@ -98,6 +99,8 @@ export function SettingsPage() {
         <PasswordCard />
 
         <VaultCard />
+
+        <AgentsCard />
       </div>
     </>
   )

@@ -1,7 +1,8 @@
 # Live telemetry
 
-The **Telemetry** page shows an application's logs and metrics live, while you watch. Helpdesk stores none of
-it: close the page and the data is gone ([ADR-0008](../adr/0008-live-only-telemetry.md)).
+The **Telemetry** page shows an application's logs and metrics live, while you watch. Helpdesk writes none of it
+to the database: close the page and the data is gone ([ADR-0008](../adr/0008-live-only-telemetry.md)). Only
+sources with [background monitoring](#background-monitoring) keep their recent logs, in memory.
 
 ## Try it
 
@@ -54,3 +55,20 @@ OTEL_EXPORTER_OTLP_LOGS_HEADERS=X-Api-Key=<project API key>
 Logs reach whoever is watching a source of that project and are dropped otherwise. When it creates the source,
 helpdesk shows a **viewer token** once; add it to your vault to watch. An admin can issue a new one, which
 invalidates the old token.
+
+## Background monitoring
+
+By default Helpdesk reads an application only while someone watches it. An admin can switch a source to
+**background monitoring** with the radar button on its card ([ADR-0010](../adr/0010-background-app-monitoring.md)):
+
+- Helpdesk watches the application on its own: it tails the log file every 5 seconds and checks health every
+  30 seconds. OTLP sources keep the records the application pushes, even when nobody watches.
+- The most recent log lines stay in backend memory: 24 hours, at most 5,000 lines per source. Nothing is written to
+  the database, and a restart starts empty.
+- [AI agents](ai-agents.md) with the `telemetry:read` permission read these logs.
+- Pulled sources need the application token here. It is stored encrypted on the server and never shown again;
+  leave the field empty to keep the stored token.
+
+Watching a source in the web UI works as before, with the token from your browser vault.
+
+Limits are set with `helpdesk.telemetry.monitor.buffer-lines`, `retention`, `log-interval` and `health-interval`.

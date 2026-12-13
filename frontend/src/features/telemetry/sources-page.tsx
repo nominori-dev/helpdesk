@@ -1,15 +1,17 @@
 import { Link } from '@tanstack/react-router'
-import { Activity, Plus, Radio, ScrollText, SearchX, Settings2 } from 'lucide-react'
+import { Activity, Plus, Radar, Radio, ScrollText, SearchX, Settings2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/empty-state'
 import { PageHeader } from '@/components/page-header'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { TelemetrySourceDto, TelemetrySourceSaved } from '@/lib/api/generated/model'
 import { useProjectList } from '@/lib/api/generated/project/project'
 import { useTelemetryList } from '@/lib/api/generated/telemetry/telemetry'
 import { useMe } from '@/lib/session'
+import { MonitoringDialog } from './monitoring-dialog'
 import { SourceSheet } from './source-sheet'
 import { ViewTokenDialog } from './view-token-dialog'
 
@@ -23,6 +25,7 @@ export function TelemetrySourcesPage() {
   const admin = useMe().data?.role === 'ADMIN'
   const [sheet, setSheet] = useState<{ open: boolean; source: TelemetrySourceDto | null }>({ open: false, source: null })
   const [token, setToken] = useState<TelemetrySourceSaved | null>(null)
+  const [monitoring, setMonitoring] = useState<TelemetrySourceDto | null>(null)
   const projectName = (id: number) => projects.data?.find((p) => p.id === id)?.name ?? `#${id}`
 
   return (
@@ -57,12 +60,18 @@ export function TelemetrySourcesPage() {
                     <span className="block truncate font-medium">{s.name}</span>
                     <span className="block truncate text-xs text-muted-foreground">{t(`telemetry:kind.${s.kind}`)} · {projectName(s.projectId)}</span>
                     <span className="block truncate text-xs text-muted-foreground">{s.baseUrl ?? s.serviceName ?? t('telemetry:sources.allServices')}</span>
+                    {s.monitored && <Badge variant="secondary" className="mt-1.5"><Radar />{t('telemetry:monitoring.badge')}</Badge>}
                   </span>
                 </Link>
                 {admin && (
-                  <Button variant="ghost" size="icon" className="absolute top-2 right-2 size-7" aria-label={t('common:actions.edit')} onClick={() => setSheet({ open: true, source: s })}>
-                    <Settings2 />
-                  </Button>
+                  <div className="absolute top-2 right-2 flex gap-0.5">
+                    <Button variant="ghost" size="icon" className="size-7" aria-label={t('telemetry:monitoring.open')} title={t('telemetry:monitoring.open')} onClick={() => setMonitoring(s)}>
+                      <Radar />
+                    </Button>
+                    <Button variant="ghost" size="icon" className="size-7" aria-label={t('common:actions.edit')} onClick={() => setSheet({ open: true, source: s })}>
+                      <Settings2 />
+                    </Button>
+                  </div>
                 )}
               </div>
             )
@@ -71,6 +80,7 @@ export function TelemetrySourcesPage() {
       )}
       <SourceSheet open={sheet.open} source={sheet.source} onOpenChange={(open) => setSheet((s) => ({ ...s, open }))} onToken={setToken} />
       <ViewTokenDialog token={token?.viewToken ?? null} source={token?.source ?? null} onClose={() => setToken(null)} />
+      <MonitoringDialog source={monitoring} onClose={() => setMonitoring(null)} />
     </>
   )
 }

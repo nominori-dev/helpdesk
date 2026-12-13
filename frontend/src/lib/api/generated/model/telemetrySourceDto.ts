@@ -16,4 +16,6 @@ export interface TelemetrySourceDto {
   needsViewToken: boolean;
   /** @nullable */
   dashboard?: string | null;
+  monitored: boolean;
+  hasMonitorCredential: boolean;
 }

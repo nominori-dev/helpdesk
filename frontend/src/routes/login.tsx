@@ -8,7 +8,9 @@ export const Route = createFileRoute('/login')({
   beforeLoad: async ({ context, search }) => {
     // Already signed in: skip the login page.
     const me = await context.queryClient.ensureQueryData(meQuery).catch(() => null)
-    if (me) throw redirect({ to: search.redirect?.startsWith('/') ? search.redirect : '/reports' })
+    if (!me) return
+    if (search.redirect?.startsWith('/') && !search.redirect.startsWith('//')) throw redirect({ href: search.redirect })
+    throw redirect({ to: '/reports' })
   },
   component: function Login() {
     const { redirect: target } = Route.useSearch()
