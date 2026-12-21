@@ -1,7 +1,18 @@
 # Helpdesk
 
+[![CI](https://github.com/nominori-dev/helpdesk/actions/workflows/ci.yml/badge.svg)](https://github.com/nominori-dev/helpdesk/actions/workflows/ci.yml)
+
 Collects bug reports from your apps, routes them by project, and runs a per-project pipeline
 (GitHub issue, GitLab issue, custom HTTP request) with an **anonymised markdown summary**.
+
+![Board with bug reports grouped by status](docs/assets/board.png)
+
+<details>
+<summary>Report list</summary>
+
+![List of bug reports with severity and status](docs/assets/reports.png)
+
+</details>
 
 - **Backend** (repository root): Kotlin, Spring Boot, MySQL. API only: the public report API (`/api/v1`, API keys)
   and the internal API for the admin UI (`/internal/api`, own port). Decisions: [docs/adr](docs/adr/README.md).
