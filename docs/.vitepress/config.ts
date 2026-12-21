@@ -10,6 +10,8 @@ export default defineConfig({
   base: process.env.DOCS_BASE ?? '/',
   cleanUrls: true,
   lastUpdated: true,
+  // esbuild 0.28 cannot lower destructuring to VitePress's default es2020-era targets
+  vite: { build: { target: 'es2022' } },
   // GitHub shows README.md for a folder; the site serves it as the folder's index page.
   rewrites: { 'adr/README.md': 'adr/index.md' },
   srcExclude: ['node_modules/**', 'scripts/**'],
