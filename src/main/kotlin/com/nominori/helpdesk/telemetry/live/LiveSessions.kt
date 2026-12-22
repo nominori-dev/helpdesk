@@ -178,12 +178,7 @@ class LiveSessions(
         } catch (e: InterruptedException) {
             Thread.currentThread().interrupt()
         } catch (e: Exception) {
-            val message = when (e) {
-                is AppHttpException -> e.message!!
-                is java.net.http.HttpTimeoutException -> "Timed out"
-                is java.net.ConnectException -> "Connection refused"
-                else -> "${e.javaClass.simpleName}: ${e.message?.take(200)}"
-            }
+            val message = scrapeError(e)
             if (s.lastError.put(name, message) != message) send(s, "scrape-error", ScrapeErrorEvent(name, message))
         }
     }

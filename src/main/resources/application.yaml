@@ -61,9 +61,12 @@ helpdesk:
     # Background monitoring (ADR-0010): recent logs of monitored sources, in memory only.
     monitor:
       buffer-lines: 5000
+      buffer-size: 16MB
       retention: 24h
       log-interval: 5s
       health-interval: 30s
+      # Pause after /actuator/logfile answered 404.
+      log-retry-interval: 1m
   # Agent access (ADR-0011): MCP at /mcp with its OAuth server. Base URL agents use; empty: the request's origin.
   mcp:
     base-url: ${HELPDESK_MCP_BASE_URL:}

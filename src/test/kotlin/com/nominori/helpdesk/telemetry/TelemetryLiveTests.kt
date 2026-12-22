@@ -1,6 +1,12 @@
 package com.nominori.helpdesk.telemetry
 
 import com.nominori.helpdesk.project.service.ProjectService
+import com.nominori.helpdesk.telemetry.dto.LogQuery
+import com.nominori.helpdesk.telemetry.dto.MonitoringRequest
+import com.nominori.helpdesk.telemetry.dto.TelemetrySourceSaveRequest
+import com.nominori.helpdesk.telemetry.live.AppMonitors
+import com.nominori.helpdesk.telemetry.model.TelemetryKind
+import com.nominori.helpdesk.telemetry.service.TelemetryService
 import com.nominori.helpdesk.web.InternalApi
 import com.nominori.helpdesk.web.InternalApiTestClient
 import com.sun.net.httpserver.HttpServer
@@ -18,7 +24,10 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import tools.jackson.databind.json.JsonMapper
 import java.net.InetSocketAddress
 import java.util.UUID
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** ADR-0008: live sessions scrape or receive telemetry only while attached, and never echo tokens. */
@@ -27,9 +36,12 @@ import kotlin.test.assertTrue
 class TelemetryLiveTests(
     @Autowired val mvc: MockMvc,
     @Autowired val projects: ProjectService,
+    @Autowired val telemetry: TelemetryService,
+    @Autowired val monitors: AppMonitors,
 ) {
     private val json = JsonMapper()
     private val client = InternalApiTestClient(mvc)
+    @Volatile private var logFile = "2026-12-12 INFO app started\n"
     private val appToken = "app-secret-token"
 
     /** A Spring Boot application's Actuator that requires `Bearer app-secret-token`. */
@@ -42,7 +54,7 @@ class TelemetryLiveTests(
                 "/actuator/prometheus" -> 200 to "# TYPE jvm_threads_live_threads gauge\njvm_threads_live_threads 42.0\n"
                 "/actuator/health" -> 200 to """{"status":"UP"}"""
                 "/actuator/logfile" -> {
-                    val bytes = "2026-12-12 INFO app started\n"
+                    val bytes = logFile
                     ex.responseHeaders.add("Content-Range", "bytes 0-${bytes.length - 1}/${bytes.length}")
                     206 to bytes
                 }
@@ -99,7 +111,7 @@ class TelemetryLiveTests(
         ).path("id").asString()
 
         val stream = attach(auth, session)
-        val body = awaitBody(stream, "event:metrics", "event:logs", "event:health")
+        val body = awaitBody(stream, "\"value\":42.0", "app started", "\"status\":\"UP\"")
         assertTrue(body.contains("\"name\":\"jvm_threads_live_threads\"") && body.contains("\"value\":42.0"), body)
         assertTrue(body.contains("app started"), body)
         assertTrue(body.contains("\"status\":\"UP\""), body)
@@ -182,5 +194,27 @@ class TelemetryLiveTests(
         ).andExpect(status().isOk)
         val off = json.readTree(client.perform(auth, get("${InternalApi.PREFIX}/telemetry/sources/$id/monitor")).andReturn().response.contentAsString)
         assertFalse(off.path("running").asBoolean())
+    }
+
+    @Test
+    fun `level filter keeps stack traces and deleting the project stops its monitors`() {
+        logFile = "INFO fine\nERROR Unhandled exception\njava.lang.NullPointerException\n\tat com.shop.Cart.total(Cart.kt:7)\nINFO next\n"
+        val project = projects.create("trace-" + UUID.randomUUID().toString().take(8)).project
+        val id = telemetry.create(
+            TelemetrySourceSaveRequest(project.id, "app", TelemetryKind.SPRING_ACTUATOR, "http://127.0.0.1:${app.address.port}"),
+        ).source.id
+        assertFailsWith<IllegalArgumentException> { telemetry.setMonitoring(id, MonitoringRequest(true, "bad\u200Btoken")) }
+        telemetry.setMonitoring(id, MonitoringRequest(true, appToken))
+        val deadline = System.currentTimeMillis() + 10_000
+        while (monitors.get(id)!!.buffer.snapshot().size < 5 && System.currentTimeMillis() < deadline) Thread.sleep(50)
+        assertEquals(
+            listOf("ERROR Unhandled exception", "java.lang.NullPointerException", "\tat com.shop.Cart.total(Cart.kt:7)"),
+            telemetry.recentLogs(id, LogQuery(minLevel = "WARN")).lines.map { it.text },
+        )
+
+        val monitor = monitors.get(id)!!
+        projects.delete(project.id)
+        assertNull(monitors.get(id))
+        assertFalse(monitor.alive)
     }
 }

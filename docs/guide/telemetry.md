@@ -63,7 +63,7 @@ By default Helpdesk reads an application only while someone watches it. An admin
 
 - Helpdesk watches the application on its own: it tails the log file every 5 seconds and checks health every
   30 seconds. OTLP sources keep the records the application pushes, even when nobody watches.
-- The most recent log lines stay in backend memory: 24 hours, at most 5,000 lines per source. Nothing is written to
+- The most recent log lines stay in backend memory: 24 hours, at most 5,000 lines and 16 MB per source. Nothing is written to
   the database, and a restart starts empty.
 - [AI agents](ai-agents.md) with the `telemetry:read` permission read these logs.
 - Pulled sources need the application token here. It is stored encrypted on the server and never shown again;
@@ -71,4 +71,6 @@ By default Helpdesk reads an application only while someone watches it. An admin
 
 Watching a source in the web UI works as before, with the token from your browser vault.
 
-Limits are set with `helpdesk.telemetry.monitor.buffer-lines`, `retention`, `log-interval` and `health-interval`.
+Limits are set with `helpdesk.telemetry.monitor.buffer-lines`, `buffer-size`, `retention`, `log-interval`,
+`log-retry-interval` (after a 404 from the log file) and `health-interval`. Pointing a source at another project,
+URL or service starts its log buffer empty.

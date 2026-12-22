@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.DisposableBean
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
+import org.springframework.util.unit.DataSize
 import tools.jackson.databind.json.JsonMapper
 import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
@@ -15,18 +16,20 @@ import java.util.concurrent.ConcurrentHashMap
 data class BufferedLine(val seq: Long, val receivedAt: Long, val line: LogLine)
 
 /**
- * The most recent log lines of one application: at most [capacity] lines, none older than [maxAgeMs]. In memory
- * only; a restart starts empty (ADR-0010).
+ * The most recent log lines of one application: at most [capacity] lines and about [maxBytes] of text, none older
+ * than [maxAgeMs]. In memory only; a restart starts empty (ADR-0010).
  */
-class LogBuffer(private val capacity: Int, private val maxAgeMs: Long) {
+class LogBuffer(private val capacity: Int, private val maxAgeMs: Long, private val maxBytes: Long) {
     private val lines = ArrayDeque<BufferedLine>()
     private var seq = 0L
+    private var bytes = 0L
 
     @Synchronized
     fun add(batch: List<LogLine>, now: Long = System.currentTimeMillis()) {
         for (l in batch) {
             lines.addLast(BufferedLine(++seq, now, l))
-            if (lines.size > capacity) lines.removeFirst()
+            bytes += size(l)
+            while (lines.size > capacity || (bytes > maxBytes && lines.isNotEmpty())) removeFirst()
         }
         prune(now)
     }
@@ -38,7 +41,17 @@ class LogBuffer(private val capacity: Int, private val maxAgeMs: Long) {
     }
 
     private fun prune(now: Long) {
-        while (lines.isNotEmpty() && now - lines.first().receivedAt > maxAgeMs) lines.removeFirst()
+        while (lines.isNotEmpty() && now - lines.first().receivedAt > maxAgeMs) removeFirst()
+    }
+
+    private fun removeFirst() {
+        bytes -= size(lines.removeFirst().line)
+    }
+
+    /** Upper estimate of the heap a line holds: two bytes per character plus object overhead. */
+    private fun size(l: LogLine): Long {
+        val attributes = l.attributes?.entries?.sumOf { (k, v) -> 2L * (k.length + v.length) + 100 } ?: 0L
+        return 2L * (l.text.length + (l.level?.length ?: 0) + (l.service?.length ?: 0)) + attributes + 100
     }
 }
 
@@ -53,11 +66,12 @@ class AppMonitor(
     val kind: TelemetryKind,
     val serviceName: String?,
     private val baseUrl: String,
-    private val client: AppClient?,
+    client: AppClient?,
     val buffer: LogBuffer,
     private val json: JsonMapper,
     private val logIntervalMs: Long,
     private val healthIntervalMs: Long,
+    private val logRetryIntervalMs: Long,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
     val startedAt = System.currentTimeMillis()
@@ -68,12 +82,27 @@ class AppMonitor(
         private set
     val errors = ConcurrentHashMap<String, String>()
 
+    @Volatile private var client = client
+    @Volatile private var nextLogs = 0L
+    @Volatile private var nextHealth = 0L
     @Volatile private var running = true
     private var thread: Thread? = null
-    private var tail: LogTail? = client?.takeIf { kind == TelemetryKind.SPRING_ACTUATOR }?.let { LogTail(it, "$baseUrl/actuator/logfile") }
+    private val tail: LogTail? = client?.takeIf { kind == TelemetryKind.SPRING_ACTUATOR }?.let { LogTail(it, "$baseUrl/actuator/logfile") }
 
     fun start() {
         if (client != null) thread = Thread.ofVirtual().name("telemetry-monitor-$sourceId").start(::run)
+    }
+
+    /** Whether this monitor watches exactly what [source] now describes, so it can go on with its buffer. */
+    fun watches(source: TelemetrySource) = source.projectId == projectId && source.kind == kind &&
+        source.serviceName == serviceName && monitoredUrl(source) == baseUrl
+
+    /** Uses [newClient] (the credential may have changed) from now on and checks again at once. */
+    fun refresh(newClient: AppClient?) {
+        client = newClient
+        if (newClient != null) tail?.client = newClient
+        nextLogs = 0L
+        nextHealth = 0L
     }
 
     fun stop() {
@@ -84,18 +113,17 @@ class AppMonitor(
     val alive: Boolean get() = running && (client == null || thread?.isAlive == true)
 
     private fun run() {
-        var nextLogs = 0L
-        var nextHealth = 0L
         while (running) {
             val now = System.currentTimeMillis()
             if (tail != null && now >= nextLogs) {
                 nextLogs = now + logIntervalMs
                 part("logs") {
                     try {
-                        val lines = tail!!.poll()
+                        val lines = tail.poll()
                         if (lines.isNotEmpty()) buffer.add(lines)
                     } catch (e: AppHttpException) {
-                        if (e.status == 404) tail = null // no log file exposed: stop asking
+                        // no log file exposed, or not yet (startup, redeployment): ask less often
+                        if (e.status == 404) nextLogs = now + logRetryIntervalMs
                         throw e
                     }
                 }
@@ -132,12 +160,7 @@ class AppMonitor(
         } catch (e: InterruptedException) {
             running = false
         } catch (e: Exception) {
-            val message = when (e) {
-                is AppHttpException -> e.message!!
-                is java.net.http.HttpTimeoutException -> "Timed out"
-                is java.net.ConnectException -> "Connection refused"
-                else -> "${e.javaClass.simpleName}: ${e.message?.take(200)}"
-            }
+            val message = scrapeError(e)
             if (errors.put(name, message) != message) log.info("Monitor of telemetry source {}: {} failed: {}", sourceId, name, message)
             if (name == "health") {
                 health = "UNREACHABLE"
@@ -147,30 +170,45 @@ class AppMonitor(
     }
 }
 
+private fun monitoredUrl(source: TelemetrySource) = source.baseUrl?.trimEnd('/').orEmpty()
+
 /** The running monitors, one per monitored telemetry source (ADR-0010). */
 @Component
 class AppMonitors(
     private val json: JsonMapper,
     @Value("\${helpdesk.telemetry.monitor.buffer-lines:5000}") private val bufferLines: Int,
+    @Value("\${helpdesk.telemetry.monitor.buffer-size:16MB}") private val bufferSize: DataSize,
     @Value("\${helpdesk.telemetry.monitor.retention:24h}") private val retention: Duration,
     @Value("\${helpdesk.telemetry.monitor.log-interval:5s}") private val logInterval: Duration,
     @Value("\${helpdesk.telemetry.monitor.health-interval:30s}") private val healthInterval: Duration,
+    @Value("\${helpdesk.telemetry.monitor.log-retry-interval:1m}") private val logRetryInterval: Duration,
 ) : DisposableBean {
     private val monitors = ConcurrentHashMap<Long, AppMonitor>()
 
-    /** (Re)starts the monitor of [source]; [authorization] is the decrypted credential of pulled sources. Keeps buffered lines. */
+    /**
+     * Starts monitoring [source]; [authorization] is the decrypted credential of pulled sources. A running monitor
+     * of the same application goes on with the new credential. When the source now points elsewhere (another
+     * project, URL, kind or service) a new monitor starts with an empty buffer, so logs never change projects.
+     */
     fun start(source: TelemetrySource, authorization: String?) {
-        val id = source.id!!
-        val previous = monitors.remove(id)
-        previous?.stop()
-        val buffer = previous?.buffer ?: LogBuffer(bufferLines, retention.toMillis())
         val client = if (source.kind.pulled) AppClient(AppClient.authorization(authorization)) else null
-        val monitor = AppMonitor(
-            id, source.projectId, source.kind, source.serviceName, source.baseUrl?.trimEnd('/').orEmpty(), client, buffer,
-            json, logInterval.toMillis(), healthInterval.toMillis(),
-        )
-        monitors[id] = monitor
-        monitor.start()
+        monitors.compute(source.id!!) { id, current ->
+            if (current != null && current.alive && current.watches(source)) {
+                current.refresh(client)
+                return@compute current
+            }
+            current?.stop()
+            AppMonitor(
+                id, source.projectId, source.kind, source.serviceName, monitoredUrl(source), client,
+                LogBuffer(bufferLines, retention.toMillis(), bufferSize.toBytes()),
+                json, logInterval.toMillis(), healthInterval.toMillis(), logRetryInterval.toMillis(),
+            ).also { it.start() }
+        }
+    }
+
+    /** Stops the monitors of every source of [projectId]. */
+    fun stopProject(projectId: Long) {
+        monitors.values.filter { it.projectId == projectId }.forEach { stop(it.sourceId) }
     }
 
     fun stop(sourceId: Long) {

@@ -11,6 +11,15 @@ import java.time.Duration
 /** HTTP status other than success from the watched application. */
 class AppHttpException(val status: Int) : RuntimeException("HTTP $status")
 
+/** What to show for a failed scrape. Never the raw message: the JDK puts a rejected header value, the token, into it. */
+fun scrapeError(e: Exception): String = when (e) {
+    is AppHttpException -> "HTTP ${e.status}"
+    is java.net.http.HttpTimeoutException -> "Timed out"
+    is java.net.ConnectException -> "Connection refused"
+    is IllegalArgumentException -> "Invalid URL or token"
+    else -> e.javaClass.simpleName
+}
+
 /**
  * Reads an application's telemetry endpoints for one live session. [authorization] is the `Authorization` header
  * value, held in memory for the session only.
@@ -46,6 +55,9 @@ class AppClient(private val authorization: String?, private val http: HttpClient
             return if (Regex("^(Bearer|Basic|Token|ApiKey)\\s+\\S", RegexOption.IGNORE_CASE).containsMatchIn(t)) t else "Bearer $t"
         }
 
+        /** Whether [token] can be sent in a header: printable ASCII only. */
+        fun validToken(token: String) = token.trim().all { it in ' '..'~' }
+
         private fun InputStream.readAtMost(max: Int): ByteArray = readNBytes(max)
     }
 }
@@ -54,7 +66,7 @@ class AppClient(private val authorization: String?, private val http: HttpClient
  * Follows a log file served over HTTP (Spring Boot `/actuator/logfile`) with Range requests: the first call returns
  * the last [TAIL_BYTES], later calls whatever was appended. A shorter file (rotation) starts over at its tail.
  */
-class LogTail(private val client: AppClient, private val url: String) {
+class LogTail(@Volatile var client: AppClient, private val url: String) {
     private var offset = -1L
     private var carry = ""
 
