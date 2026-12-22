@@ -2,6 +2,8 @@ package com.nominori.helpdesk.mcp.protocol
 
 import com.nominori.helpdesk.mcp.dto.AgentPrincipal
 import com.nominori.helpdesk.mcp.dto.AgentScope
+import com.nominori.helpdesk.mcp.dto.cutMiddle
+import com.nominori.helpdesk.mcp.dto.toAgentReport
 import com.nominori.helpdesk.project.service.ProjectService
 import com.nominori.helpdesk.report.dto.CreateIssueRequest
 import com.nominori.helpdesk.report.dto.ReportFilter
@@ -81,14 +83,18 @@ class McpTools(
 
         McpTool(
             "get_report", "Get a bug report",
-            "Everything about one bug report: description, stack trace, reproduction steps, metadata, AI summary " +
-                "and the pipeline steps that ran for it (e.g. created GitHub/GitLab issues).",
+            "Everything about one bug report: description, stack trace, reproduction steps, metadata " +
+                "and the pipeline steps that ran for it (e.g. created GitHub/GitLab issues). Very long fields are " +
+                "cut in the middle.",
             setOf(AgentScope.REPORTS_READ), readOnly = true,
             inputSchema = schema("id" to integer("Report id"), required = listOf("id")),
         ) { p, a ->
             val id = a.requiredLong("id")
             val detail = reports.detail(id)?.takeIf { p.canSeeProject(it.project.id) } ?: throw ToolException("Report $id not found")
-            mapOf("report" to detail, "pipelineSteps" to pipeline.executions(id))
+            mapOf(
+                "report" to detail.toAgentReport(),
+                "pipelineSteps" to pipeline.executions(id).takeLast(MAX_STEPS).map { it.copy(message = it.message?.cutMiddle(500)) },
+            )
         },
 
         McpTool(
@@ -272,5 +278,6 @@ class McpTools(
     }
 }
 
+private const val MAX_STEPS = 20
 private const val MAX_LINE_CHARS = 2_000
 private const val LOG_BUDGET_CHARS = 40_000

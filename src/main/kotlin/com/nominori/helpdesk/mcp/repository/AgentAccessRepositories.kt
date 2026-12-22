@@ -10,10 +10,16 @@ import java.time.Instant
 interface OAuthClientRepository : JpaRepository<OAuthClient, Long> {
     fun findByClientId(clientId: String): OAuthClient?
 
-    /** Registrations that never got a grant, older than [before] (abandoned sign-ins). */
+    /**
+     * Clients without a grant: abandoned registrations that never got one, created before [registeredBefore], and
+     * clients last used before [usedBefore].
+     */
     @Modifying
-    @Query("delete from OAuthClient c where c.createdAt < :before and not exists (select 1 from AccessToken t where t.clientId = c.id)")
-    fun deleteUnused(before: Instant): Int
+    @Query(
+        "delete from OAuthClient c where ((c.lastUsedAt is null and c.createdAt < :registeredBefore) or c.lastUsedAt < :usedBefore) " +
+            "and not exists (select 1 from AccessToken t where t.clientId = c.id)",
+    )
+    fun deleteUnused(registeredBefore: Instant, usedBefore: Instant): Int
 }
 
 interface AccessTokenRepository : JpaRepository<AccessToken, Long> {
@@ -22,6 +28,15 @@ interface AccessTokenRepository : JpaRepository<AccessToken, Long> {
     fun findByPreviousRefreshHash(hash: String): AccessToken?
     fun findAllByUserIdOrderByCreatedAtDesc(userId: Long): List<AccessToken>
     fun countByUserId(userId: Long): Long
+
+    /** Writes only this column, so it cannot undo a token rotation that runs at the same time. */
+    @Modifying
+    @Query("update AccessToken t set t.lastUsedAt = :now where t.id = :id")
+    fun touch(id: Long, now: Instant): Int
+
+    @Modifying
+    @Query("delete from AccessToken t where t.userId = :userId")
+    fun deleteByUser(userId: Long): Int
 
     /** Personal tokens past their expiry and OAuth grants whose refresh token expired. */
     @Modifying

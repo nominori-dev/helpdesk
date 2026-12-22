@@ -3,9 +3,11 @@ package com.nominori.helpdesk.security.service
 import com.nominori.helpdesk.security.dto.CurrentUserDto
 import com.nominori.helpdesk.security.dto.UserDto
 import com.nominori.helpdesk.security.dto.toDto
+import com.nominori.helpdesk.security.event.PasswordChangedEvent
 import com.nominori.helpdesk.security.model.AppUser
 import com.nominori.helpdesk.security.model.Role
 import com.nominori.helpdesk.security.repository.AppUserRepository
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.security.core.userdetails.User
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.security.core.userdetails.UserDetailsService
@@ -21,6 +23,7 @@ class UserServiceImpl(
     private val users: AppUserRepository,
     private val encoder: PasswordEncoder,
     private val json: JsonMapper,
+    private val publisher: ApplicationEventPublisher,
 ) : UserService {
 
     @Transactional(readOnly = true)
@@ -54,7 +57,7 @@ class UserServiceImpl(
     override fun changePassword(username: String, rawPassword: String) {
         requireStrong(rawPassword)
         val u = users.findByUsernameIgnoreCase(username) ?: error("Unknown user")
-        u.passwordHash = encoder.encode(rawPassword)!!
+        setPassword(u, rawPassword)
     }
 
     @Transactional
@@ -62,7 +65,7 @@ class UserServiceImpl(
         val u = users.findByUsernameIgnoreCase(username) ?: error("Unknown user")
         require(encoder.matches(currentPassword, u.passwordHash)) { "Current password is incorrect" }
         requireStrong(newPassword)
-        u.passwordHash = encoder.encode(newPassword)!!
+        setPassword(u, newPassword)
     }
 
     @Transactional
@@ -92,7 +95,7 @@ class UserServiceImpl(
     override fun resetPassword(id: Long, rawPassword: String) {
         requireStrong(rawPassword)
         val u = users.findById(id).orElseThrow()
-        u.passwordHash = encoder.encode(rawPassword)!!
+        setPassword(u, rawPassword)
     }
 
     @Transactional(readOnly = true)
@@ -114,6 +117,11 @@ class UserServiceImpl(
 
     private fun readUiSettings(stored: String?): Map<String, Any?> =
         if (stored.isNullOrBlank()) emptyMap() else json.readValue(stored, uiSettingsType)
+
+    private fun setPassword(u: AppUser, rawPassword: String) {
+        u.passwordHash = encoder.encode(rawPassword)!!
+        publisher.publishEvent(PasswordChangedEvent(u.id!!))
+    }
 
     private fun requireStrong(pw: String) =
         require(pw.length >= 10) { "Password must be at least 10 characters" }
