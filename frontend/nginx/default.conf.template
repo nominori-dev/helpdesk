@@ -7,6 +7,13 @@ map $http_x_forwarded_proto $forwarded_proto {
   ''      $scheme;
 }
 
+# The port the browser or agent used. OAuth URLs for agents are built from it; without X-Forwarded-Port the backend
+# assumes 80 or 443.
+map $http_host $forwarded_port {
+  default             $http_x_forwarded_port;
+  "~:(?<port>[0-9]+)$" $port;
+}
+
 server {
   listen 8080;
   server_name _;
@@ -53,7 +60,8 @@ server {
   # AI agents (ADR-0011): the MCP endpoint and its OAuth server, on the same origin as this UI
   location ~ ^/(mcp|oauth/|\.well-known/oauth-) {
     proxy_pass ${HELPDESK_BACKEND_URL};
-    proxy_set_header Host $host;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-Port $forwarded_port;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $forwarded_proto;
     proxy_http_version 1.1;

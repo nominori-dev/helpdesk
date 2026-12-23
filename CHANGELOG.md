@@ -5,6 +5,26 @@ Versions are `YYYY.M.N`: release year, month, and the number of the release with
 
 ## [Unreleased]
 
+### Security
+- Changing or resetting a password revokes the user's agent tokens.
+- A telemetry source moved to another project, URL or service starts with an empty log buffer.
+- Application tokens can no longer appear in monitoring errors or the server log; tokens with characters that are
+  not allowed in a header are rejected.
+- Log buffers of monitored sources are limited to 16 MB (`helpdesk.telemetry.monitor.buffer-size`) as well as 5,000
+  lines, and OTLP attributes are limited in number and length.
+- Agent sign-in requests are rate limited per client, and many pending ones no longer block new sign-ins.
+
+### Fixed
+- Agent sign-in: works when the web UI is on a non-standard port, keeps `state` and redirect URIs unchanged, and
+  survives a revoked or expired grant. `HELPDESK_MCP_BASE_URL` now reaches the backend in `compose.yaml`.
+- Using an agent token while it is being refreshed no longer signs the agent out.
+- `get_report` works for reports with long stack traces: long fields are cut, and the summary, which repeats them,
+  is left out.
+- `get_app_logs` with `minLevel` keeps stack traces and recognises level names such as `Warning` and `Critical`.
+- Background monitoring: resumes reading the log file after a 404, stops when the project is deleted, and no longer
+  repeats lines after the source is saved.
+- MCP: JSON-RPC batches are answered for protocol versions that have them.
+
 ## [2026.12.3] - 2026-12-13
 
 ### Added

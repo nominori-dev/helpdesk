@@ -1,6 +1,7 @@
 package com.nominori.helpdesk.telemetry.service
 
 import com.nominori.helpdesk.crypto.service.SecretCipher
+import com.nominori.helpdesk.project.event.ProjectDeletingEvent
 import com.nominori.helpdesk.project.service.ProjectService
 import com.nominori.helpdesk.telemetry.dto.LogQuery
 import com.nominori.helpdesk.telemetry.dto.MonitorStatusDto
@@ -11,6 +12,7 @@ import com.nominori.helpdesk.telemetry.dto.TelemetrySourceDto
 import com.nominori.helpdesk.telemetry.dto.TelemetrySourceSaveRequest
 import com.nominori.helpdesk.telemetry.dto.TelemetrySourceSaved
 import com.nominori.helpdesk.telemetry.dto.toDto
+import com.nominori.helpdesk.telemetry.live.AppClient
 import com.nominori.helpdesk.telemetry.live.AppMonitors
 import com.nominori.helpdesk.telemetry.live.LiveSessions
 import com.nominori.helpdesk.telemetry.live.OtlpLogLine
@@ -22,6 +24,8 @@ import org.springframework.boot.context.event.ApplicationReadyEvent
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.support.TransactionSynchronization
+import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.net.URI
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -80,6 +84,8 @@ class TelemetryService(
             when {
                 req.credential == null -> {}
                 req.credential.isBlank() -> source.monitorCredential = null
+                !AppClient.validToken(req.credential) ->
+                    throw IllegalArgumentException("The token contains characters that cannot be sent in a header")
                 else -> source.monitorCredential = cipher.encrypt(req.credential.trim())
             }
         }
@@ -110,8 +116,13 @@ class TelemetryService(
         val min = query.minLevel?.uppercase()?.let { LEVELS.indexOf(if (it == "WARNING") "WARN" else it) }?.takeIf { it >= 0 }
         val needle = query.contains?.trim()?.lowercase()?.ifEmpty { null }
         val all = m.buffer.snapshot()
+        // In a log file, a line without a level (stack trace, wrapped message) belongs to the line before it.
+        val continues = m.kind == TelemetryKind.SPRING_ACTUATOR
+        var previous = -1
         val matches = all.filter { b ->
-            (min == null || (b.line.level?.let { LEVELS.indexOf(it.uppercase()) } ?: -1) >= min) &&
+            val level = b.line.level?.let { LEVELS.indexOf(it.uppercase()) } ?: if (continues) previous else -1
+            previous = level
+            (min == null || level >= min) &&
                 (needle == null || b.line.text.lowercase().contains(needle)) &&
                 (query.since == null || (b.line.at ?: b.receivedAt) >= query.since)
         }
@@ -152,6 +163,14 @@ class TelemetryService(
     fun delete(id: Long) {
         sources.delete(find(id))
         monitors.stop(id)
+    }
+
+    /** The database deletes a project's sources with it; their monitors stop once that is committed. */
+    @EventListener
+    fun onProjectDeleting(e: ProjectDeletingEvent) {
+        TransactionSynchronizationManager.registerSynchronization(object : TransactionSynchronization {
+            override fun afterCommit() = monitors.stopProject(e.projectId)
+        })
     }
 
     /** Opens a live session for [user]; for OTLP sources [token] must be the viewer token. */

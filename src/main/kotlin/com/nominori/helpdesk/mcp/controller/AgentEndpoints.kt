@@ -66,6 +66,7 @@ class OAuthController(
     private val json: JsonMapper,
 ) {
     private val registrations = AttemptLimiter(maxFailures = 30, windowMillis = 3_600_000)
+    private val authorizations = AttemptLimiter(maxFailures = 60, windowMillis = 600_000)
     private val tokenFailures = AttemptLimiter(maxFailures = 30, windowMillis = 60_000)
 
     /** RFC 9728, both at the root and with the resource path appended. */
@@ -127,13 +128,17 @@ class OAuthController(
 
     /** Validates the request and sends the browser to the consent page of the web UI (which signs in first). */
     @GetMapping("${AgentPaths.OAUTH}/authorize")
-    fun authorize(@RequestParam params: Map<String, String>): ResponseEntity<String> =
-        when (val outcome = oauth.authorize(params)) {
+    fun authorize(@RequestParam params: Map<String, String>, req: HttpServletRequest): ResponseEntity<String> {
+        val ip = req.remoteAddr
+        if (authorizations.isBlocked(ip)) throw OAuthException("temporarily_unavailable", "Too many sign-in requests", 429)
+        authorizations.recordFailure(ip) // counts requests, not failures
+        return when (val outcome = oauth.authorize(params)) {
             is AuthorizeOutcome.Consent -> redirect("${AgentPaths.CONSENT_PAGE}?request=${outcome.requestId}")
             is AuthorizeOutcome.ErrorRedirect -> redirect(outcome.url)
             is AuthorizeOutcome.BadRequest -> ResponseEntity.badRequest().contentType(MediaType.TEXT_PLAIN)
                 .body("Cannot sign in this agent: ${outcome.message}")
         }
+    }
 
     @PostMapping("${AgentPaths.OAUTH}/token", consumes = [MediaType.APPLICATION_FORM_URLENCODED_VALUE])
     fun token(@RequestParam form: MultiValueMap<String, String>, req: HttpServletRequest): ResponseEntity<Any> {
@@ -222,7 +227,7 @@ class McpController(
         } catch (e: Exception) {
             return ResponseEntity.badRequest().body(server.error(null, McpServer.PARSE_ERROR, "Parse error"))
         }
-        val response = server.handle(principal, message) ?: return ResponseEntity.accepted().build()
+        val response = server.handle(principal, message, version) ?: return ResponseEntity.accepted().build()
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(response)
     }
 

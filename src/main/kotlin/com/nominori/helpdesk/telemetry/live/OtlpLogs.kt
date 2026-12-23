@@ -14,12 +14,15 @@ data class OtlpLogLine(val service: String?, val line: LogLine)
 object OtlpLogs {
     private const val MAX_TEXT = 8_000
     private const val MAX_RECORDS = 5_000
+    private const val MAX_ATTRIBUTES = 64
+    private const val MAX_KEY = 200
+    private const val MAX_VALUE = 1_000
 
     fun fromProtobuf(bytes: ByteArray): List<OtlpLogLine> {
         val req = ExportLogsServiceRequest.parseFrom(bytes)
         val out = ArrayList<OtlpLogLine>()
         for (rl in req.resourceLogsList) {
-            val service = rl.resource.attributesList.firstOrNull { it.key == "service.name" }?.value?.let(::render)
+            val service = rl.resource.attributesList.firstOrNull { it.key == "service.name" }?.value?.let { render(it).take(MAX_KEY) }
             for (sl in rl.scopeLogsList) for (r in sl.logRecordsList) {
                 if (out.size >= MAX_RECORDS) return out
                 val nanos = if (r.timeUnixNano != 0L) r.timeUnixNano else r.observedTimeUnixNano
@@ -27,7 +30,7 @@ object OtlpLogs {
                     service,
                     LogLine(
                         at = nanos.takeIf { it > 0 }?.div(1_000_000),
-                        level = r.severityText.ifBlank { severity(r.severityNumberValue) },
+                        level = level(r.severityNumberValue, r.severityText),
                         text = render(r.body).take(MAX_TEXT),
                         service = service,
                         attributes = attributes(r.attributesList),
@@ -43,17 +46,18 @@ object OtlpLogs {
         val out = ArrayList<OtlpLogLine>()
         for (rl in root.path("resourceLogs")) {
             val service = rl.path("resource").path("attributes")
-                .firstOrNull { it.path("key").asString("") == "service.name" }?.path("value")?.let(::render)
+                .firstOrNull { it.path("key").asString("") == "service.name" }?.path("value")?.let { render(it).take(MAX_KEY) }
             for (sl in rl.path("scopeLogs")) for (r in sl.path("logRecords")) {
                 if (out.size >= MAX_RECORDS) return out
                 val nanos = listOf("timeUnixNano", "observedTimeUnixNano")
                     .firstNotNullOfOrNull { r.path(it).asString("").toLongOrNull()?.takeIf { n -> n > 0 } }
-                val attrs = r.path("attributes").associate { it.path("key").asString("") to render(it.path("value")) }
+                val attrs = r.path("attributes").take(MAX_ATTRIBUTES)
+                    .associate { it.path("key").asString("").take(MAX_KEY) to render(it.path("value")).take(MAX_VALUE) }
                 out += OtlpLogLine(
                     service,
                     LogLine(
                         at = nanos?.div(1_000_000),
-                        level = r.path("severityText").asString("").ifBlank { severity(r.path("severityNumber").asInt(0)) },
+                        level = level(r.path("severityNumber").asInt(0), r.path("severityText").asString("")),
                         text = render(r.path("body")).take(MAX_TEXT),
                         service = service,
                         attributes = attrs.ifEmpty { null },
@@ -62,6 +66,25 @@ object OtlpLogs {
             }
         }
         return out
+    }
+
+    /**
+     * One of TRACE..FATAL: from the severity number, else from the sender's own name for the level (.NET "Critical",
+     * syslog "err" ...). An unknown name is kept as it is.
+     */
+    fun level(number: Int, text: String): String? {
+        severity(number)?.let { return it }
+        val name = text.trim().uppercase().take(20)
+        return when (name.trimEnd('2', '3', '4')) {
+            "" -> null
+            "TRACE", "VERBOSE", "FINER", "FINEST" -> "TRACE"
+            "DEBUG", "FINE" -> "DEBUG"
+            "INFO", "INFORMATION", "INFORMATIONAL", "NOTICE", "CONFIG" -> "INFO"
+            "WARN", "WARNING" -> "WARN"
+            "ERROR", "ERR", "SEVERE" -> "ERROR"
+            "FATAL", "CRITICAL", "CRIT", "ALERT", "EMERG", "EMERGENCY", "PANIC" -> "FATAL"
+            else -> name
+        }
     }
 
     /** Severity number ranges of the OpenTelemetry log data model. */
@@ -75,7 +98,8 @@ object OtlpLogs {
         else -> null
     }
 
-    private fun attributes(list: List<KeyValue>) = list.associate { it.key to render(it.value).take(1_000) }.ifEmpty { null }
+    private fun attributes(list: List<KeyValue>) =
+        list.take(MAX_ATTRIBUTES).associate { it.key.take(MAX_KEY) to render(it.value).take(MAX_VALUE) }.ifEmpty { null }
 
     private fun render(v: AnyValue): String = when (v.valueCase) {
         AnyValue.ValueCase.STRING_VALUE -> v.stringValue

@@ -10,8 +10,8 @@ import tools.jackson.databind.json.JsonMapper
 import tools.jackson.databind.node.ObjectNode
 
 /**
- * The Model Context Protocol over Streamable HTTP, stateless (ADR-0011): each POST carries one JSON-RPC message and
- * gets one JSON response; no sessions and no server-initiated messages. Implements `initialize`, `ping`,
+ * The Model Context Protocol over Streamable HTTP, stateless (ADR-0011): each POST carries one JSON-RPC message (or a
+ * batch, in protocol versions that have them) and gets one JSON response; no sessions and no server-initiated messages. Implements `initialize`, `ping`,
  * `tools/list` and `tools/call`.
  */
 @Component
@@ -23,8 +23,20 @@ class McpServer(
     private val version = build.ifAvailable?.version ?: "dev"
     private val log = LoggerFactory.getLogger(javaClass)
 
-    /** The JSON response to [message], or null for notifications and responses (HTTP 202, no body). */
-    fun handle(principal: AgentPrincipal, message: JsonNode): JsonNode? {
+    /**
+     * The JSON response to [message], or null for notifications and responses (HTTP 202, no body). [version] is the
+     * `MCP-Protocol-Version` header; versions with batches (up to 2025-03-26) do not send it.
+     */
+    fun handle(principal: AgentPrincipal, message: JsonNode, version: String?): JsonNode? {
+        if (!message.isArray || (version != null && version !in BATCH_VERSIONS)) return handle(principal, message)
+        if (message.isEmpty) return error(null, INVALID_REQUEST, "Empty batch")
+        if (message.size() > MAX_BATCH) return error(null, INVALID_REQUEST, "At most $MAX_BATCH messages in a batch")
+        val responses = json.createArrayNode()
+        for (m in message) handle(principal, m)?.let { responses.add(it) }
+        return responses.takeIf { !it.isEmpty }
+    }
+
+    private fun handle(principal: AgentPrincipal, message: JsonNode): JsonNode? {
         if (!message.isObject || message.path("jsonrpc").asString("") != "2.0") return error(null, INVALID_REQUEST, "Not a JSON-RPC 2.0 message")
         val id = message.get("id")?.takeIf { !it.isNull }
         val method = message.path("method").takeIf { it.isString }?.asString()
@@ -126,6 +138,8 @@ class McpServer(
     companion object {
         /** Newest first; the client's version is used when we support it. */
         val SUPPORTED_VERSIONS = listOf("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
+        private val BATCH_VERSIONS = setOf("2025-03-26", "2024-11-05")
+        private const val MAX_BATCH = 20
         const val PARSE_ERROR = -32700
         const val INVALID_REQUEST = -32600
         const val METHOD_NOT_FOUND = -32601

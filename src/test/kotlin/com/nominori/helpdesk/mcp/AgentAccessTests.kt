@@ -1,5 +1,11 @@
 package com.nominori.helpdesk.mcp
 
+import com.nominori.helpdesk.mcp.dto.AgentScope
+import com.nominori.helpdesk.mcp.model.OAuthClient
+import com.nominori.helpdesk.mcp.repository.AccessTokenRepository
+import com.nominori.helpdesk.mcp.repository.OAuthClientRepository
+import com.nominori.helpdesk.mcp.service.AccessTokenService
+import com.nominori.helpdesk.mcp.service.AuthorizeOutcome
 import com.nominori.helpdesk.mcp.service.OAuthService
 import com.nominori.helpdesk.project.service.ProjectService
 import com.nominori.helpdesk.report.dto.CreateIssueRequest
@@ -23,13 +29,20 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delet
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.mock.web.MockHttpServletResponse
+import org.springframework.transaction.support.TransactionTemplate
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import java.net.URI
+import java.time.Duration
+import java.time.Instant
 import java.util.UUID
+import java.util.concurrent.CompletableFuture
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** ADR-0011: MCP endpoint, personal tokens, the browser sign-in (OAuth with PKCE) and scope/project limits. */
@@ -41,6 +54,11 @@ class AgentAccessTests(
     @Autowired val reports: ReportService,
     @Autowired val users: UserService,
     @Autowired val telemetry: TelemetryService,
+    @Autowired val oauth: OAuthService,
+    @Autowired val access: AccessTokenService,
+    @Autowired val clientRows: OAuthClientRepository,
+    @Autowired val tokenRows: AccessTokenRepository,
+    @Autowired val tx: TransactionTemplate,
 ) {
     private val json = JsonMapper()
     private val client = InternalApiTestClient(mvc)
@@ -293,5 +311,89 @@ class AgentAccessTests(
         assertTrue(lines[0].startsWith("App ${source.id}: 60 of 60 buffered lines match; showing the newest "), lines[0])
         assertTrue(lines[0].endsWith("(size limit reached: narrow with since, contains or minLevel)."), lines[0])
         assertTrue(lines.last().contains("failure 60 ") && lines.last().endsWith(" …[cut]"), "newest last, long lines cut")
+    }
+
+    private val ping = mapOf("jsonrpc" to "2.0", "id" to 1, "method" to "ping")
+
+    @Test
+    fun `a new password ends the user's agent access`() {
+        val name = "agent-reset-${unique()}"
+        val user = users.create(name, "agent-password-123", Role.USER)
+        val token = personalToken(client.login(name, "agent-password-123"), listOf("reports:read"))
+        assertEquals(200, mcp(token, ping).status)
+        users.resetPassword(user.id, "agent-password-456")
+        assertEquals(401, mcp(token, ping).status)
+
+        val second = personalToken(client.login(name, "agent-password-456"), listOf("reports:read"))
+        users.changeOwnPassword(name, "agent-password-456", "agent-password-789")
+        assertEquals(401, mcp(second, ping).status)
+    }
+
+    @Test
+    fun `many pending sign-ins do not block new ones`() {
+        val row = clientRows.save(OAuthClient("flood-${unique()}", "flood", "http://localhost/cb"))
+        val params = mapOf("client_id" to row.clientId, "response_type" to "code", "code_challenge" to "c".repeat(43), "code_challenge_method" to "S256")
+        repeat(OAuthService.MAX_PENDING + 5) { oauth.authorize(params) }
+        val last = assertIs<AuthorizeOutcome.Consent>(oauth.authorize(params))
+        assertEquals("flood", oauth.describe("admin", last.requestId).clientName)
+    }
+
+    @Test
+    fun `clients that were in use survive the cleanup`() {
+        val old = Instant.now().minus(Duration.ofDays(400))
+        fun row(lastUsed: Instant?) = clientRows.save(OAuthClient("c-${unique()}", "c", "http://localhost/cb", old, lastUsed)).id!!
+        val abandoned = row(null)
+        val recent = row(Instant.now().minus(Duration.ofDays(60)))
+        val unused = row(old)
+        access.cleanUp()
+        assertEquals(listOf(false, true, false), listOf(abandoned, recent, unused).map(clientRows::existsById))
+    }
+
+    @Test
+    fun `recording the last use does not undo a concurrent refresh`() {
+        val row = clientRows.save(OAuthClient("r-${unique()}", "r", "http://localhost/cb"))
+        val admin = users.findByUsername("admin")!!
+        val first = access.issueGrant(admin.id, row, setOf(AgentScope.REPORTS_READ), null)
+        val second = tx.execute {
+            val stale = tokenRows.findByTokenHash(AccessTokenService.hash(first.accessToken))!!
+            val refreshed = CompletableFuture.supplyAsync { access.refresh(row, first.refreshToken) }.join()
+            tokenRows.touch(stale.id!!, Instant.now())
+            refreshed
+        }!!
+        assertNull(access.authenticate(first.accessToken))
+        assertNotNull(access.authenticate(second.accessToken))
+        assertNotNull(tokenRows.findByTokenHash(AccessTokenService.hash(second.accessToken))!!.lastUsedAt)
+    }
+
+    @Test
+    fun `reports with long fields are readable`() {
+        val project = projects.create("mcp-long-${unique()}")
+        val trace = "java.lang.IllegalStateException: top\n" + "\tat com.shop.\"Cart\".total(Cart.kt:7)\n".repeat(2_500) + "Caused by: root cause"
+        val res = mvc.perform(
+            post("/api/v1/reports").header("X-Api-Key", project.apiKey).contentType(MediaType.APPLICATION_JSON).content(
+                json.writeValueAsString(mapOf("title" to "Long", "description" to "d\n".repeat(9_000), "reproSteps" to "r\n".repeat(9_000), "stackTrace" to trace)),
+            ),
+        ).andReturn().response
+        assertTrue(res.status in 200..299, res.contentAsString)
+        val id = json.readTree(res.contentAsString).path("id").asLong()
+        val result = call(personalToken(client.login(), listOf("reports:read")), "get_report", mapOf("id" to id))
+        assertFalse(result.path("isError").asBoolean(), text(result).take(200))
+        val stack = data(result).path("report").path("stackTrace").asString()
+        assertTrue(stack.startsWith("java.lang.IllegalStateException: top") && stack.endsWith("Caused by: root cause"))
+        assertContains(stack, "characters cut")
+    }
+
+    @Test
+    fun `batches are answered for versions that have them`() {
+        val token = personalToken(client.login(), listOf("reports:read"))
+        fun batch(body: String, version: String? = null) = mvc.perform(
+            post("/mcp").contentType(MediaType.APPLICATION_JSON).header("Authorization", "Bearer $token").content(body)
+                .apply { if (version != null) header("MCP-Protocol-Version", version) },
+        ).andReturn().response
+        val two = """[{"jsonrpc":"2.0","id":1,"method":"tools/list"},{"jsonrpc":"2.0","method":"notifications/x"},{"jsonrpc":"2.0","id":2,"method":"ping"}]"""
+        assertEquals(listOf(1, 2), json.readTree(batch(two).contentAsString).list().map { it.path("id").asInt() })
+        assertEquals(202, batch("""[{"jsonrpc":"2.0","method":"notifications/x"}]""").status)
+        assertEquals(-32600, json.readTree(batch("[]").contentAsString).path("error").path("code").asInt())
+        assertEquals(-32600, json.readTree(batch(two, "2025-06-18").contentAsString).path("error").path("code").asInt())
     }
 }

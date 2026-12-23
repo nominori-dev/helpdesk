@@ -23,7 +23,7 @@ A telemetry source can be **monitored**. An admin switches this per source.
     anybody watches.
   - OTLP push sources need no thread: records the project's applications push are kept by the monitor as they
     arrive, instead of being dropped when nobody watches.
-- Each monitor keeps the **recent log lines in memory**: at most 5,000 lines and 24 hours per source
+- Each monitor keeps the **recent log lines in memory**: at most 5,000 lines, 16 MB and 24 hours per source
   (`helpdesk.telemetry.monitor.*`). Nothing is written to the database; a restart starts empty. Metrics are not
   kept.
 - A pulled source needs a credential for this: the `Authorization` value for the application. It is **stored in

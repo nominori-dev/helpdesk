@@ -66,7 +66,8 @@ its linked GitHub/GitLab issues when [issue status sync](issue-sync.md) is on.
 
 `get_app_logs` answers in plain text, one log line per row (`<time> <LEVEL> <text>`). An answer is cut at about
 40,000 characters and lines at 2,000; the first row says how many lines matched and how many are shown. Agents
-narrow with `minLevel`, `since` and `contains`.
+narrow with `minLevel`, `since` and `contains`. `get_report` cuts very long fields, such as stack traces, in the
+middle.
 
 Logs are available only for applications with **background monitoring** on (see
 [Live telemetry](telemetry.md#background-monitoring)).
@@ -78,3 +79,4 @@ Logs are available only for applications with **background monitoring** on (see
 - The OAuth metadata uses the address of the request. Behind proxies that change the host or scheme, set
   `HELPDESK_MCP_BASE_URL` to the web UI's external address, e.g. `https://helpdesk.example.com`.
 - Revoking a token, disabling a user or removing a scope from their role takes effect on the agent's next call.
+- Changing or resetting a user's password revokes all their agent tokens; agents must sign in again.

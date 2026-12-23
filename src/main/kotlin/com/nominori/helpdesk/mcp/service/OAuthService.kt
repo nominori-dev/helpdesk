@@ -6,11 +6,13 @@ import com.nominori.helpdesk.mcp.dto.ConsentRequest
 import com.nominori.helpdesk.mcp.dto.toDto
 import com.nominori.helpdesk.mcp.model.OAuthClient
 import com.nominori.helpdesk.mcp.repository.OAuthClientRepository
+import com.nominori.helpdesk.security.event.PasswordChangedEvent
 import com.nominori.helpdesk.security.service.UserService
+import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import org.springframework.web.util.UriComponentsBuilder
 import java.net.URI
+import java.net.URLEncoder
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
@@ -88,6 +90,7 @@ class OAuthService(
             ?: return AuthorizeOutcome.BadRequest("redirect_uri is required")
         if (registered.none { redirectMatches(it, redirect) }) return AuthorizeOutcome.BadRequest("redirect_uri is not registered for this client")
         val state = params["state"]
+        if (state != null && state.length > MAX_STATE) return AuthorizeOutcome.BadRequest("state is too long")
         fun fail(code: String, description: String) = AuthorizeOutcome.ErrorRedirect(
             withParams(redirect, mapOf("error" to code, "error_description" to description, "state" to state)),
         )
@@ -166,7 +169,15 @@ class OAuthService(
         val now = System.currentTimeMillis()
         pending.entries.removeIf { now - it.value.createdAt > PENDING_TTL_MS }
         codes.entries.removeIf { now - it.value.createdAt > CODE_TTL_MS }
-        if (pending.size > MAX_PENDING) throw OAuthException("temporarily_unavailable", "Too many pending sign-ins", 503)
+        // Make room instead of refusing: a flood of requests must not lock everybody out.
+        val excess = pending.size - MAX_PENDING + 1
+        if (excess > 0) pending.values.sortedBy { it.createdAt }.take(excess).forEach { pending.remove(it.id) }
+    }
+
+    /** Codes approved before the password changed must not become new tokens after it. */
+    @EventListener
+    fun onPasswordChanged(e: PasswordChangedEvent) {
+        codes.values.removeIf { it.userId == e.userId }
     }
 
     private fun randomId(bytes: Int) = Base64.getUrlEncoder().withoutPadding().encodeToString(ByteArray(bytes).also(random::nextBytes))
@@ -175,6 +186,7 @@ class OAuthService(
         const val PENDING_TTL_MS = 10 * 60_000L
         const val CODE_TTL_MS = 60_000L
         const val MAX_PENDING = 1_000
+        const val MAX_STATE = 4_000
         val SUPPORTED_GRANTS = setOf("authorization_code", "refresh_token")
         private val PKCE_CHALLENGE = Regex("^[A-Za-z0-9_-]{43}$")
         private val PKCE_VERIFIER = Regex("^[A-Za-z0-9._~-]{43,128}$")
@@ -206,14 +218,21 @@ class OAuthService(
             if (registered == requested) return true
             val a = runCatching { URI.create(registered) }.getOrNull() ?: return false
             val b = runCatching { URI.create(requested) }.getOrNull() ?: return false
-            return a.scheme == "http" && b.scheme == "http" && a.host in LOOPBACK && a.host == b.host &&
+            return a.scheme == "http" && b.scheme == "http" && a.host in LOOPBACK && a.host == b.host && b.rawFragment == null &&
                 a.rawPath.orEmpty() == b.rawPath.orEmpty() && a.rawQuery == b.rawQuery
         }
 
+        /** Appends [params] strictly encoded; [uri] itself stays exactly as registered. */
         fun withParams(uri: String, params: Map<String, String?>): String {
-            val b = UriComponentsBuilder.fromUriString(uri)
-            params.forEach { (k, v) -> if (v != null) b.queryParam(k, v) }
-            return b.encode().build().toUriString()
+            val query = params.entries.filter { it.value != null }.joinToString("&") { (k, v) -> "$k=${encode(v!!)}" }
+            val separator = when {
+                '?' !in uri -> "?"
+                uri.endsWith('?') || uri.endsWith('&') -> ""
+                else -> "&"
+            }
+            return uri + separator + query
         }
+
+        private fun encode(value: String) = URLEncoder.encode(value, Charsets.UTF_8).replace("+", "%20")
     }
 }

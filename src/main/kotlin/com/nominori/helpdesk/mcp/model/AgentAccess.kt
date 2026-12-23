@@ -23,6 +23,9 @@ class OAuthClient(
     var redirectUris: String,
     @Column(name = "created_at", nullable = false)
     var createdAt: Instant = Instant.now(),
+    /** Last time a grant of this client was issued or refreshed; null when it never got one. */
+    @Column(name = "last_used_at")
+    var lastUsedAt: Instant? = null,
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null,
 ) {

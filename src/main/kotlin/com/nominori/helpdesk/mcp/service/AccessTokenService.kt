@@ -13,8 +13,10 @@ import com.nominori.helpdesk.mcp.repository.AccessTokenRepository
 import com.nominori.helpdesk.mcp.repository.OAuthClientRepository
 import com.nominori.helpdesk.project.service.ProjectService
 import com.nominori.helpdesk.security.dto.UserDto
+import com.nominori.helpdesk.security.event.PasswordChangedEvent
 import com.nominori.helpdesk.security.model.Role
 import com.nominori.helpdesk.security.service.UserService
+import org.springframework.context.event.EventListener
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -77,7 +79,7 @@ class AccessTokenService(
         val now = Instant.now()
         if (row.expiresAt?.isBefore(now) == true) return null
         val user = runCatching { users.get(row.userId) }.getOrNull()?.takeIf { it.enabled } ?: return null
-        if (row.lastUsedAt == null || row.lastUsedAt!!.isBefore(now.minusSeconds(60))) row.lastUsedAt = now
+        if (row.lastUsedAt == null || row.lastUsedAt!!.isBefore(now.minusSeconds(60))) tokens.touch(row.id!!, now)
         val scopes = AgentScope.parse(row.scopes).filter { user.role in it.roles }.toSet()
         return AgentPrincipal(row.id!!, user.id, user.username, user.role, scopes, row.projectIdSet(), row.name)
     }
@@ -106,6 +108,7 @@ class AccessTokenService(
         val access = newToken(ACCESS_PREFIX)
         val refresh = newToken(REFRESH_PREFIX)
         val now = Instant.now()
+        client.lastUsedAt = now
         tokens.save(
             AccessToken(
                 userId = userId, name = client.clientName, kind = AccessTokenKind.OAUTH, clientId = client.id,
@@ -139,6 +142,7 @@ class AccessTokenService(
             ?: throw OAuthException("invalid_grant", "User is disabled")
         val access = newToken(ACCESS_PREFIX)
         val refresh = newToken(REFRESH_PREFIX)
+        client.lastUsedAt = now
         row.tokenHash = hash(access)
         row.tokenHint = access.take(HINT_LENGTH)
         row.expiresAt = now.plus(ACCESS_TTL)
@@ -160,7 +164,14 @@ class AccessTokenService(
     @Transactional
     fun cleanUp() {
         tokens.deleteExpired(Instant.now())
-        clients.deleteUnused(Instant.now().minus(Duration.ofDays(1)))
+        clients.deleteUnused(Instant.now().minus(ABANDONED_CLIENT_TTL), Instant.now().minus(UNUSED_CLIENT_TTL))
+    }
+
+    /** Whoever knew the old password may have created tokens: a new password ends all agent access of the user. */
+    @EventListener
+    @Transactional
+    fun onPasswordChanged(e: PasswordChangedEvent) {
+        tokens.deleteByUser(e.userId)
     }
 
     private fun user(username: String) = users.findByUsername(username) ?: throw NoSuchElementException("User not found")
@@ -176,6 +187,8 @@ class AccessTokenService(
         const val MAX_TOKENS_PER_USER = 50
         val ACCESS_TTL: Duration = Duration.ofHours(1)
         val REFRESH_TTL: Duration = Duration.ofDays(30)
+        val ABANDONED_CLIENT_TTL: Duration = Duration.ofDays(1)
+        val UNUSED_CLIENT_TTL: Duration = Duration.ofDays(365)
 
         fun hash(token: String): String = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.toByteArray()))
     }

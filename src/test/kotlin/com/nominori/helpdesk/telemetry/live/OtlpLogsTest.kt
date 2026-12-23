@@ -53,6 +53,20 @@ class OtlpLogsTest {
         assertEquals("<2 bytes>", line.line.attributes?.get("raw"))
     }
 
+    @Test
+    fun `levels are normalised and attributes limited`() {
+        assertEquals(listOf("WARN", "FATAL", "INFO", "ERROR", "ERROR", "CUSTOM", null),
+            listOf("Warning", "Critical", "Information", "err", "ERROR3", "custom", "").map { OtlpLogs.level(0, it) })
+        assertEquals("ERROR", OtlpLogs.level(17, "whatever"))
+
+        val attributes = (1..100).joinToString(",") { """{"key":"k$it","value":{"stringValue":"${"x".repeat(5_000)}"}}""" }
+        val body = """{"resourceLogs":[{"scopeLogs":[{"logRecords":[{"severityText":"Warning","attributes":[$attributes]}]}]}]}"""
+        val line = OtlpLogs.fromJson(json, body.toByteArray()).single().line
+        assertEquals("WARN", line.level)
+        assertEquals(64, line.attributes!!.size)
+        assertEquals(setOf(1_000), line.attributes.values.map { it.length }.toSet())
+    }
+
     private fun kv(key: String, value: String) =
         KeyValue.newBuilder().setKey(key).setValue(AnyValue.newBuilder().setStringValue(value)).build()
 }
