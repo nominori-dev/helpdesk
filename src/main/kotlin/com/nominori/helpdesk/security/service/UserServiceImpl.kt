@@ -101,18 +101,34 @@ class UserServiceImpl(
     @Transactional(readOnly = true)
     override fun currentUser(username: String): CurrentUserDto {
         val u = users.findByUsernameIgnoreCase(username) ?: throw NoSuchElementException("Unknown user")
-        return CurrentUserDto(u.id!!, u.username, u.role, readUiSettings(u.uiSettings))
+        return CurrentUserDto(u.id!!, u.username, u.role, readUiSettings(u.uiSettings) - UserService.MANAGED_UI_SETTINGS)
     }
 
     @Transactional
     override fun replaceUiSettings(username: String, settings: Map<String, Any?>): Map<String, Any?> {
-        val serialized = json.writeValueAsString(settings)
+        val own = settings - UserService.MANAGED_UI_SETTINGS
+        val serialized = json.writeValueAsString(own)
         require(serialized.toByteArray(Charsets.UTF_8).size <= UserService.MAX_UI_SETTINGS_BYTES) {
             "UI settings must not exceed ${UserService.MAX_UI_SETTINGS_BYTES} bytes"
         }
-        val u = users.findByUsernameIgnoreCase(username) ?: throw NoSuchElementException("Unknown user")
-        u.uiSettings = serialized
+        val u = users.findForUpdate(username) ?: throw NoSuchElementException("Unknown user")
+        u.uiSettings = json.writeValueAsString(own + readUiSettings(u.uiSettings).filterKeys { it in UserService.MANAGED_UI_SETTINGS })
         return readUiSettings(serialized)
+    }
+
+    @Transactional(readOnly = true)
+    override fun managedUiSettings(username: String): Map<String, Any?> {
+        val u = users.findByUsernameIgnoreCase(username) ?: throw NoSuchElementException("Unknown user")
+        return readUiSettings(u.uiSettings).filterKeys { it in UserService.MANAGED_UI_SETTINGS }
+    }
+
+    @Transactional
+    override fun changeManagedUiSettings(username: String, change: (Map<String, Any?>) -> Map<String, Any?>): Map<String, Any?> {
+        val u = users.findForUpdate(username) ?: throw NoSuchElementException("Unknown user")
+        val (managed, own) = readUiSettings(u.uiSettings).entries.partition { it.key in UserService.MANAGED_UI_SETTINGS }
+        val changed = change(managed.associate { it.toPair() }).filterKeys { it in UserService.MANAGED_UI_SETTINGS }
+        u.uiSettings = json.writeValueAsString(own.associate { it.toPair() } + changed)
+        return readUiSettings(u.uiSettings).filterKeys { it in UserService.MANAGED_UI_SETTINGS }
     }
 
     private fun readUiSettings(stored: String?): Map<String, Any?> =
