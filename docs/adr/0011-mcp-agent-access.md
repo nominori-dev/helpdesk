@@ -28,7 +28,7 @@ Helpdesk is an **MCP server** with its own **OAuth 2.1 authorization server**.
   to narrow the query.
 - Reports created by an agent get the source `AGENT` and record the agent's name and user
   (`created_by_agent`, e.g. "Claude Code (alice)").
-- **Scopes**: `reports:read`, `reports:write`, `telemetry:read`. A token also has a **project list** (or all
+- **Scopes**: `reports:read`, `reports:write`, `telemetry:read`, and `layouts:write` (ADR-0012). A token also has a **project list** (or all
   projects). Every call checks, at that moment:
   1. the token is valid and not expired;
   2. its user exists and is enabled;
