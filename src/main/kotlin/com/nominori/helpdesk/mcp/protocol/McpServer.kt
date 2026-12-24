@@ -1,6 +1,7 @@
 package com.nominori.helpdesk.mcp.protocol
 
 import com.nominori.helpdesk.mcp.dto.AgentPrincipal
+import com.nominori.helpdesk.mcp.dto.AgentScope
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.boot.info.BuildProperties
@@ -71,7 +72,8 @@ class McpServer(
             "instructions",
             "Helpdesk: bug reports of applications and live logs of monitored applications. You act as user " +
                 "'${p.username}' (${p.role}) with scopes ${p.scopes.joinToString(" ") { it.value }.ifEmpty { "none" }}, " +
-                "limited to $projects. Use list_projects and list_apps to find ids.",
+                "limited to $projects. Use list_projects and list_apps to find ids." +
+                (if (p.has(AgentScope.LAYOUTS_WRITE)) " You can also design the user's web UI with save_layout." else ""),
         )
         return node
     }

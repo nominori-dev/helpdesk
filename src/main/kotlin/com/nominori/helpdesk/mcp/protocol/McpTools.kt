@@ -4,6 +4,12 @@ import com.nominori.helpdesk.mcp.dto.AgentPrincipal
 import com.nominori.helpdesk.mcp.dto.AgentScope
 import com.nominori.helpdesk.mcp.dto.cutMiddle
 import com.nominori.helpdesk.mcp.dto.toAgentReport
+import com.nominori.helpdesk.layout.dto.LayoutCatalog
+import com.nominori.helpdesk.layout.dto.LayoutDto
+import com.nominori.helpdesk.layout.dto.LayoutSpec
+import com.nominori.helpdesk.layout.dto.MAX_LAYOUT_DESCRIPTION
+import com.nominori.helpdesk.layout.dto.MAX_LAYOUT_NAME
+import com.nominori.helpdesk.layout.service.LayoutService
 import com.nominori.helpdesk.project.service.ProjectService
 import com.nominori.helpdesk.report.dto.CreateIssueRequest
 import com.nominori.helpdesk.report.dto.ReportFilter
@@ -56,6 +62,7 @@ class McpTools(
     private val pipeline: ReportPipelineGateway,
     private val projects: ProjectService,
     private val telemetry: TelemetryService,
+    private val layouts: LayoutService,
 ) {
     val all: List<McpTool> = listOf(
         McpTool(
@@ -189,7 +196,65 @@ class McpTools(
             }
             ToolText(formatLogs(id, result.lines, result.matched, result.buffered))
         },
+
+        McpTool(
+            "list_layouts", "List UI layouts",
+            "Layouts of the user's Helpdesk web UI: built-in ones and their own, and which one is in use (`active`).",
+            setOf(AgentScope.LAYOUTS_WRITE), readOnly = true,
+            inputSchema = schema(),
+        ) { p, _ -> layouts.list(p.username).let { l -> mapOf("active" to l.active, "layouts" to l.layouts.map(::layoutSummary)) } },
+
+        McpTool(
+            "get_layout", "Get a UI layout",
+            "Everything a layout sets. Read the layout in use before changing it, so that you change only what was asked.",
+            setOf(AgentScope.LAYOUTS_WRITE), readOnly = true,
+            inputSchema = schema("id" to string("Layout id, see list_layouts"), required = listOf("id")),
+        ) { p, a -> layouts.get(p.username, a.requiredText("id")).let { layoutSummary(it) + ("spec" to it.spec) } },
+
+        McpTool(
+            "save_layout", "Design a UI layout",
+            "Creates a layout of the user's Helpdesk web UI, or changes one of their own. A layout arranges standard " +
+                "components, which stay responsive on every screen; it cannot contain CSS, HTML or scripts, and it can hide " +
+                "but not remove. `spec` holds only what should differ from `baseId` (new layout) or from the layout `id` " +
+                "(change). Built-in layouts cannot be changed: save a new one based on them. Colours and the light or dark " +
+                "theme are not part of a layout.",
+            setOf(AgentScope.LAYOUTS_WRITE), readOnly = false,
+            inputSchema = schema(
+                "id" to string("Layout to change; leave out to create one"),
+                "name" to string("Name shown to the user, at most $MAX_LAYOUT_NAME characters. Required for a new layout."),
+                "description" to string("What it is for, at most $MAX_LAYOUT_DESCRIPTION characters"),
+                "baseId" to string("New layouts: the layout to start from (default DEFAULT)"),
+                "spec" to LayoutCatalog.jsonSchema(),
+                "apply" to mapOf("type" to "boolean", "description" to "Also switch the user's web UI to it. Default false: they can select it themselves."),
+                required = listOf("spec"),
+            ),
+        ) { p, a -> saveLayout(p, a) },
+
+        McpTool(
+            "apply_layout", "Switch the UI layout",
+            "Switches the user's web UI to a layout. Open pages follow within about 15 seconds. Use DEFAULT to go back to the default layout.",
+            setOf(AgentScope.LAYOUTS_WRITE), readOnly = false,
+            inputSchema = schema("id" to string("Layout id, see list_layouts"), required = listOf("id")),
+        ) { p, a -> mapOf("active" to layouts.select(p.username, a.requiredText("id")).active) },
     )
+
+    private fun layoutSummary(l: LayoutDto): Map<String, Any?> =
+        mapOf("id" to l.id, "name" to l.name, "description" to l.description, "builtIn" to l.builtIn)
+
+    private fun saveLayout(p: AgentPrincipal, a: JsonNode): Any {
+        val id = a.text("id")
+        val current = id?.let { layouts.get(p.username, it) }
+        val base: LayoutSpec = (current ?: layouts.get(p.username, a.text("baseId") ?: "DEFAULT")).spec
+        val patch = a.path("spec").takeIf { it.isObject } ?: throw ToolException("spec must be an object")
+        val spec = LayoutCatalog.merge(base, patch)
+        val saved = if (current == null) {
+            layouts.create(p.username, a.requiredText("name"), a.text("description"), spec, p.label)
+        } else {
+            layouts.update(p.username, current.id, a.text("name") ?: current.name, a.text("description") ?: current.description, spec, p.label)
+        }
+        val active = if (a.path("apply").asBoolean(false)) layouts.select(p.username, saved.id).active else layouts.list(p.username).active
+        return layoutSummary(saved) + mapOf("active" to (active == saved.id), "spec" to saved.spec)
+    }
 
     fun find(name: String) = all.firstOrNull { it.name == name }
 

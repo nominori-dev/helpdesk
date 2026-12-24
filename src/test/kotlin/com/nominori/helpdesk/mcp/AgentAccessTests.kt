@@ -113,6 +113,37 @@ class AgentAccessTests(
     }
 
     @Test
+    fun `an agent designs a layout for its user`() {
+        val user = "designer-${unique()}"
+        users.create(user, "test-password-123", Role.USER)
+        val auth = client.login(user, "test-password-123")
+        val token = personalToken(auth, listOf("layouts:write"))
+        assertEquals("DEFAULT", data(call(token, "list_layouts")).path("active").asString())
+
+        val saved = data(call(token, "save_layout", mapOf("name" to "Board first", "baseId" to "SIDEBAR", "spec" to mapOf("shell" to mapOf("startPage" to "BOARD")))))
+        val id = saved.path("id").asString()
+        assertFalse(saved.path("active").asBoolean(), "not switched unless asked")
+        assertEquals("SIDE", saved.path("spec").path("shell").path("nav").asString())
+
+        call(token, "save_layout", mapOf("id" to id, "apply" to true, "spec" to mapOf("pages" to mapOf("hidden" to listOf("TELEMETRY")))))
+        val list = json.readTree(client.perform(auth, get("${InternalApi.PREFIX}/layouts")).andReturn().response.contentAsString)
+        assertEquals(id, list.path("active").asString())
+        val mine = list.path("layouts").first { it.path("id").asString() == id }
+        assertEquals("test ($user)", mine.path("agent").asString())
+        assertEquals("Board first", mine.path("name").asString())
+        assertEquals("BOARD", mine.path("spec").path("shell").path("startPage").asString(), "a change keeps the rest")
+
+        val rejected = call(token, "save_layout", mapOf("name" to "x", "spec" to mapOf("shell" to mapOf("onload" to "alert(1)"))))
+        assertTrue(rejected.path("isError").asBoolean())
+        assertContains(text(rejected), "unknown fields: onload")
+        assertTrue(call(token, "save_layout", mapOf("id" to "DEFAULT", "spec" to emptyMap<String, Any>())).path("isError").asBoolean())
+        assertEquals("DEFAULT", data(call(token, "apply_layout", mapOf("id" to "DEFAULT"))).path("active").asString())
+
+        val reader = personalToken(auth, listOf("reports:read"))
+        assertTrue(rpc(reader, "tools/call", mapOf("name" to "list_layouts")).has("error"), "needs layouts:write")
+    }
+
+    @Test
     fun `personal token is limited to its scopes and projects`() {
         val tag = unique()
         val mine = projects.create("mcp-mine-$tag").project
