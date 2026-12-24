@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
+import { collectionGrid } from '@/components/collection'
 import { EmptyState } from '@/components/empty-state'
 import { FormField } from '@/components/form-field'
 import { KeyRevealDialog } from '@/components/key-reveal-dialog'
@@ -20,11 +21,15 @@ import { applyFieldErrors, errorMessage } from '@/lib/api/errors'
 import type { IssuedKeyDto } from '@/lib/api/generated/model'
 import { projectCreate, useProjectList } from '@/lib/api/generated/project/project'
 import { invalidateProjects } from '@/lib/api/invalidate'
+import { useLayoutSpec } from '@/lib/layout'
 import { listItem, spring } from '@/lib/motion'
+import { cn } from '@/lib/utils'
 
 export function ProjectsPage() {
   const { t } = useTranslation(['projects', 'common'])
   const projects = useProjectList()
+  const { view } = useLayoutSpec().projects
+  const asList = view === 'LIST'
   const [createOpen, setCreateOpen] = useState(false)
   const [issued, setIssued] = useState<IssuedKeyDto | null>(null)
   const list = [...(projects.data ?? [])].sort((a, b) => Number(b.isDefault) - Number(a.isDefault) || a.name.localeCompare(b.name))
@@ -44,16 +49,16 @@ export function ProjectsPage() {
       {projects.isError ? (
         <EmptyState icon={SearchX} title={t('common:state.error')} description={t('common:state.errorDescription')} action={<Button size="sm" variant="outline" onClick={() => void projects.refetch()}>{t('common:actions.retry')}</Button>} />
       ) : !projects.data ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)}</div>
+        <div className={collectionGrid(view)}>{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)}</div>
       ) : (
-        <motion.div layout className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <motion.div layout className={collectionGrid(view)}>
           <AnimatePresence initial={false}>
             {list.map((p, i) => (
               <motion.div key={p.id} layout {...listItem} transition={{ ...spring.layout, delay: Math.min(i, 8) * 0.02 }}>
                 <Link
                   to="/projects/$id"
                   params={{ id: String(p.id) }}
-                  className="group flex h-full flex-col justify-between gap-6 rounded-xl border bg-card p-4 transition-[border-color,box-shadow] hover:border-foreground/25 hover:shadow-sm"
+                  className={cn('group flex h-full justify-between rounded-xl border bg-card transition-[border-color,box-shadow] hover:border-foreground/25 hover:shadow-sm', asList ? 'flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3' : 'flex-col gap-6 p-4')}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">

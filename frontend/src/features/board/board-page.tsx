@@ -10,14 +10,15 @@ import {
   KeyboardCode,
   type KeyboardCoordinateGetter,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
   pointerWithin,
+  TouchSensor,
   useSensor,
   useSensors,
 } from '@dnd-kit/core'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { Plus, SearchX } from 'lucide-react'
+import { Eye, Plus, SearchX } from 'lucide-react'
 import { LayoutGroup } from 'motion/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -30,6 +31,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useProjectList } from '@/lib/api/generated/project/project'
 import { getReportBoardQueryKey, reportMoveToWorkflow, useReportBoard } from '@/lib/api/generated/report/report'
 import type { BoardColumnDto } from '@/lib/api/generated/model'
+import { useLayoutSpec } from '@/lib/layout'
+import { cn } from '@/lib/utils'
 import { useNewIssue } from '@/features/reports/new-issue'
 import { LiftedCard } from './board-card'
 import { BoardColumn } from './board-column'
@@ -43,27 +46,27 @@ const collision: CollisionDetection = (args) => {
   return hits.length ? hits : closestCenter(args)
 }
 
-/** Arrow keys jump a whole column left/right instead of nudging the card by a few pixels. */
-const columnJump: KeyboardCoordinateGetter = (event, { context }) => {
+/** Arrow keys jump to the previous or next status (beside or above/below, by layout) instead of nudging the card. */
+const statusJump: KeyboardCoordinateGetter = (event, { context }) => {
   const { collisionRect, droppableRects, droppableContainers } = context
   if (!collisionRect) return undefined
-  const direction = event.code === KeyboardCode.Right ? 1 : event.code === KeyboardCode.Left ? -1 : 0
-  if (!direction) return undefined
+  const forward = event.code === KeyboardCode.Right || event.code === KeyboardCode.Down
+  if (!forward && event.code !== KeyboardCode.Left && event.code !== KeyboardCode.Up) return undefined
   event.preventDefault()
-  const columns = droppableContainers
+  const areas = droppableContainers
     .getEnabled()
     .map((c) => droppableRects.get(c.id))
     .filter((r): r is NonNullable<typeof r> => !!r)
-    .sort((a, b) => a.left - b.left)
-  const center = collisionRect.left + collisionRect.width / 2
-  const current = columns.findIndex((r) => center >= r.left && center <= r.left + r.width)
-  const target = columns[Math.min(columns.length - 1, Math.max(0, (current === -1 ? 0 : current) + direction))]
+    .sort((a, b) => a.top - b.top || a.left - b.left)
+  const x = collisionRect.left + collisionRect.width / 2
+  const current = areas.findIndex((r) => x >= r.left && x <= r.left + r.width && collisionRect.top >= r.top && collisionRect.top <= r.top + r.height)
+  const target = areas[Math.min(areas.length - 1, Math.max(0, (current === -1 ? 0 : current) + (forward ? 1 : -1)))]
   if (!target) return undefined
   return { x: target.left + target.width / 2 - collisionRect.width / 2, y: target.top + 48 }
 }
 
 export function BoardPage({ projectId }: { projectId?: number }) {
-  const { t } = useTranslation(['board', 'common'])
+  const { t } = useTranslation(['board', 'common', 'layout'])
   const navigate = useNavigate({ from: '/board' })
   const queryClient = useQueryClient()
   const params = projectId ? { projectId } : undefined
@@ -71,6 +74,11 @@ export function BoardPage({ projectId }: { projectId?: number }) {
   const board = useReportBoard(params)
   const projects = useProjectList()
   const openNewIssue = useNewIssue()
+
+  const layout = useLayoutSpec().board
+  const rows = layout.view === 'ROWS'
+  // Statuses the layout hides, opened for now by the user
+  const [opened, setOpened] = useState<WorkflowStatus[]>([])
 
   const [activeId, setActiveId] = useState<number | null>(null)
   const [overColumn, setOverColumn] = useState<WorkflowStatus | null>(null)
@@ -83,6 +91,15 @@ export function BoardPage({ projectId }: { projectId?: number }) {
     const data = board.data ?? []
     return pending ? moveCard(data, pending.id, pending.to) : data
   }, [board.data, pending])
+
+  const isShown = (s: WorkflowStatus) => !layout.hidden.includes(s) || opened.includes(s)
+  const arranged = layout.order.flatMap((s) => columns.find((c) => c.status === s) ?? [])
+  const visible = arranged.filter((c) => isShown(c.status))
+  const collapsed = arranged.filter((c) => !isShown(c.status))
+  const visibleCount = layout.order.filter(isShown).length
+  // Columns scroll sideways when they do not fit; rows let their cards wrap instead.
+  const area = rows ? 'grid gap-3' : 'grid gap-3 overflow-x-auto'
+  const areaStyle = rows ? undefined : { gridTemplateColumns: `repeat(${visibleCount}, minmax(15rem, 1fr))` }
 
   // Drop the optimistic layer once the server data shows the move.
   useEffect(() => {
@@ -110,8 +127,10 @@ export function BoardPage({ projectId }: { projectId?: number }) {
   })
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: columnJump }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
+    // Touch: hold to pick a card up, so that swiping over cards still scrolls.
+    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: statusJump }),
   )
 
   const active = activeId !== null ? findCard(columns, activeId) : null
@@ -195,11 +214,11 @@ export function BoardPage({ projectId }: { projectId?: number }) {
           action={<Button size="sm" variant="outline" onClick={() => void board.refetch()}>{t('common:actions.retry')}</Button>}
         />
       ) : !board.data ? (
-        <div className="grid grid-cols-[repeat(4,minmax(15rem,1fr))] gap-3 overflow-x-auto">
-          {Array.from({ length: 4 }, (_, c) => (
-            <div key={c} className="flex min-h-[28rem] flex-col gap-2 rounded-xl bg-muted/40 p-2">
+        <div className={area} style={areaStyle}>
+          {Array.from({ length: visibleCount }, (_, c) => (
+            <div key={c} className={cn('flex flex-col gap-2 rounded-xl bg-muted/40 p-2', !rows && 'min-h-[28rem]')}>
               <Skeleton className="mx-2 mt-1 mb-2 h-4 w-24" />
-              {Array.from({ length: 3 - (c % 2) }, (_, i) => <Skeleton key={i} className="h-28 rounded-lg" />)}
+              {Array.from({ length: rows ? 1 : 3 - (c % 2) }, (_, i) => <Skeleton key={i} className="h-28 rounded-lg" />)}
             </div>
           ))}
         </div>
@@ -217,11 +236,12 @@ export function BoardPage({ projectId }: { projectId?: number }) {
           accessibility={{ announcements, screenReaderInstructions: { draggable: t('board:a11y.instructions') } }}
         >
           <LayoutGroup id="board">
-            <div className="grid grid-cols-[repeat(4,minmax(15rem,1fr))] gap-3 overflow-x-auto pb-2">
-              {columns.map((column) => (
+            <div className={cn(area, 'pb-2')} style={areaStyle}>
+              {visible.map((column) => (
                 <BoardColumn
                   key={column.status}
                   column={column}
+                  rows={rows}
                   droppedId={droppedId}
                   onOpen={openReport}
                   placeholder={
@@ -232,6 +252,16 @@ export function BoardPage({ projectId }: { projectId?: number }) {
                 />
               ))}
             </div>
+            {collapsed.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {collapsed.map((c) => (
+                  <Button key={c.status} variant="outline" size="sm" className="border-dashed text-muted-foreground" onClick={() => setOpened((o) => [...o, c.status])}>
+                    <Eye />
+                    {t('layout:board.openStatus', { status: label(c.status), count: c.items.length })}
+                  </Button>
+                ))}
+              </div>
+            )}
             {/* No drop animation from dnd-kit: the shared layoutId lets Motion fly the card into its slot. */}
             <DragOverlay dropAnimation={null}>{active ? <LiftedCard card={active.card} /> : null}</DragOverlay>
           </LayoutGroup>

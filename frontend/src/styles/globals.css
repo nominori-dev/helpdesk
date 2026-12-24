@@ -59,6 +59,25 @@
   --input: oklch(0.3 0 0);
 }
 
+/*
+ * Layout tokens (ADR-0012): the layout in use picks one of these sets. All spacing utilities are multiples of
+ * --spacing. Compact applies only from tablets up, so touch targets on phones keep their size.
+ */
+@media (min-width: 48rem) {
+  html[data-density='compact'] {
+    --spacing: 0.215rem;
+  }
+}
+html[data-density='spacious'] {
+  --spacing: 0.28rem;
+}
+html[data-corners='sharp'] {
+  --radius: 0.125rem;
+}
+html[data-corners='soft'] {
+  --radius: 0.875rem;
+}
+
 @theme inline {
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
@@ -88,8 +107,8 @@
   --color-status-warning: var(--status-warning);
   --color-status-failed: var(--status-failed);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: max(0px, calc(var(--radius) - 4px));
+  --radius-md: max(0px, calc(var(--radius) - 2px));
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 }

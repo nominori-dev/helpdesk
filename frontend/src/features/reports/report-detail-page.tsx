@@ -5,11 +5,12 @@ import {
   RotateCw, SearchX, Trash2, XCircle,
 } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { type ReactNode, useState } from 'react'
+import { Fragment, type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { EmptyState } from '@/components/empty-state'
+import { HiddenItems } from '@/components/hidden-items'
 import { Markdown } from '@/components/markdown'
 import { ReportStatusBadge, SeverityBadge } from '@/components/status'
 import { Button } from '@/components/ui/button'
@@ -23,12 +24,15 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { errorMessage } from '@/lib/api/errors'
 import { ApiError } from '@/lib/api/http'
 import { invalidateReports } from '@/lib/api/invalidate'
-import type { ReportDetailResponse, ReportExecutionDto } from '@/lib/api/generated/model'
+import type { ReportDetailResponse, ReportDetailSpecOrderItem, ReportExecutionDto } from '@/lib/api/generated/model'
 import { useProjectList } from '@/lib/api/generated/project/project'
 import {
   getReportDetailQueryKey, reportAssign, reportDelete, reportMoveToWorkflow, reportRerun, useReportDetail,
 } from '@/lib/api/generated/report/report'
+import { blockLabel } from '@/features/layout/labels'
+import { CUSTOMIZE_NS } from '@/features/layout/namespaces'
 import { formatDateTime, formatRelative } from '@/lib/format'
+import { useLayoutSpec } from '@/lib/layout'
 import { spring } from '@/lib/motion'
 import { useMe } from '@/lib/session'
 import { cn } from '@/lib/utils'
@@ -39,7 +43,7 @@ const WORKFLOW = ['OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'] as const
 type Workflow = (typeof WORKFLOW)[number]
 
 export function ReportDetailPage({ id }: { id: number }) {
-  const { t, i18n } = useTranslation(['reports', 'common'])
+  const { t, i18n } = useTranslation(CUSTOMIZE_NS)
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const isAdmin = useMe().data?.role === 'ADMIN'
@@ -48,6 +52,8 @@ export function ReportDetailPage({ id }: { id: number }) {
   const live = usePipelineEvents(id)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [assignOpen, setAssignOpen] = useState(false)
+  const layout = useLayoutSpec().report
+  const [revealed, setRevealed] = useState(false)
 
   const workflow = useMutation({
     mutationFn: (status: Workflow) => reportMoveToWorkflow(id, { status }),
@@ -93,6 +99,72 @@ export function ReportDetailPage({ id }: { id: number }) {
   const report = data?.report
   const running = report?.status === 'PROCESSING' || (live?.kind !== 'RUN_FINISHED' && live !== null && live.reportStatus === 'PROCESSING')
 
+  // Every block of the page; the layout decides where each goes. Null: this report has nothing to show there.
+  const blocks: Record<ReportDetailSpecOrderItem, ReactNode> = {
+    DESCRIPTION: report && (
+      <Section title={t('reports:detail.description')}>
+        {report.description ? <p className="text-sm whitespace-pre-wrap">{report.description}</p> : <Muted>{t('reports:detail.none')}</Muted>}
+      </Section>
+    ),
+    REPRO_STEPS: report?.reproSteps && (
+      <Section title={t('reports:detail.reproSteps')}>
+        <p className="text-sm whitespace-pre-wrap">{report.reproSteps}</p>
+      </Section>
+    ),
+    STACK_TRACE: report?.stackTrace && (
+      <Collapsible title={t('reports:detail.stackTrace')} lines={report.stackTrace.split('\n').length}>
+        <pre className="max-h-96 overflow-auto p-4 font-mono text-xs leading-relaxed">{report.stackTrace}</pre>
+      </Collapsible>
+    ),
+    SUMMARY: report?.summaryMarkdown && (
+      <Section title={t('reports:detail.summary')} hint={t('reports:detail.summaryHint')}>
+        <Markdown>{report.summaryMarkdown}</Markdown>
+      </Section>
+    ),
+    METADATA: report?.metadata && (
+      <Collapsible title={t('reports:detail.metadata')}>
+        <pre className="max-h-80 overflow-auto p-4 font-mono text-xs leading-relaxed">{prettyJson(report.metadata)}</pre>
+      </Collapsible>
+    ),
+    DETAILS: (
+      <Section title={t('reports:detail.details')}>
+        {!report ? (
+          <div className="grid gap-3">{Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-4" />)}</div>
+        ) : (
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 text-[13px]">
+            <Detail label={t('reports:columns.project')}>
+              {isAdmin ? (
+                <Link to="/projects/$id" params={{ id: String(report.project.id) }} className="hover:underline">{report.project.name}</Link>
+              ) : report.project.name}
+            </Detail>
+            {report.originalProjectName && report.originalProjectName !== report.project.name && (
+              <Detail label={t('reports:detail.originalProject')}>{report.originalProjectName}</Detail>
+            )}
+            <Detail label={t('reports:detail.source')}>
+              {t(`common:source.${report.source}`)}
+              {report.createdByAgent && <span className="text-muted-foreground"> · {report.createdByAgent}</span>}
+            </Detail>
+            <Detail label={t('reports:columns.received')}>{formatDateTime(report.receivedAt, i18n.language)}</Detail>
+            <Detail label={t('reports:detail.appVersion')}>{report.appVersion || '—'}</Detail>
+            <Detail label={t('reports:detail.os')}>{report.os || '—'}</Detail>
+          </dl>
+        )}
+      </Section>
+    ),
+    PIPELINE: (
+      <Section title={t('reports:detail.pipeline')}>
+        <Timeline executions={data?.executions} loading={!data} running={running} liveStep={running ? live?.step : null} isDefault={report?.project.isDefault} />
+      </Section>
+    ),
+    LINKED_ISSUES: <LinkedIssues reportId={id} />,
+  }
+  const present = layout.order.filter((b) => blocks[b])
+  const hiddenBlocks = report ? present.filter((b) => layout.hidden.includes(b)) : []
+  const placed = present.filter((b) => revealed || !layout.hidden.includes(b))
+  const mainBlocks = placed.filter((b) => !layout.sidebar.includes(b))
+  const sideBlocks = placed.filter((b) => layout.sidebar.includes(b))
+  const twoColumns = layout.sidebarPosition !== 'BELOW' && (mainBlocks.length > 0 || !report) && sideBlocks.length > 0
+
   return (
     <>
       <Link to="/reports" className="mb-4 inline-flex items-center gap-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground">
@@ -124,7 +196,7 @@ export function ReportDetailPage({ id }: { id: number }) {
           )}
         </div>
         {report && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="min-w-36 justify-between">
@@ -174,73 +246,28 @@ export function ReportDetailPage({ id }: { id: number }) {
         )}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        {/* Main column */}
-        <div className="grid min-w-0 content-start gap-6">
-          {!report ? (
-            <>
-              <Skeleton className="h-40 rounded-xl" />
-              <Skeleton className="h-28 rounded-xl" />
-            </>
-          ) : (
-            <>
-              <Section title={t('reports:detail.description')}>
-                {report.description ? <p className="text-sm whitespace-pre-wrap">{report.description}</p> : <Muted>{t('reports:detail.none')}</Muted>}
-              </Section>
-              {report.reproSteps && (
-                <Section title={t('reports:detail.reproSteps')}>
-                  <p className="text-sm whitespace-pre-wrap">{report.reproSteps}</p>
-                </Section>
+      <div className="@container">
+        <div className={cn('grid gap-6', twoColumns && (layout.sidebarPosition === 'LEFT' ? '@min-[56rem]:grid-cols-[20rem_minmax(0,1fr)]' : '@min-[56rem]:grid-cols-[minmax(0,1fr)_20rem]'))}>
+          {(mainBlocks.length > 0 || !report) && (
+            <div className="grid min-w-0 content-start gap-6">
+              {!report && (
+                <>
+                  <Skeleton className="h-40 rounded-xl" />
+                  <Skeleton className="h-28 rounded-xl" />
+                </>
               )}
-              {report.stackTrace && (
-                <Collapsible title={t('reports:detail.stackTrace')} lines={report.stackTrace.split('\n').length}>
-                  <pre className="max-h-96 overflow-auto p-4 font-mono text-xs leading-relaxed">{report.stackTrace}</pre>
-                </Collapsible>
-              )}
-              {report.summaryMarkdown && (
-                <Section title={t('reports:detail.summary')} hint={t('reports:detail.summaryHint')}>
-                  <Markdown>{report.summaryMarkdown}</Markdown>
-                </Section>
-              )}
-              {report.metadata && (
-                <Collapsible title={t('reports:detail.metadata')}>
-                  <pre className="max-h-80 overflow-auto p-4 font-mono text-xs leading-relaxed">{prettyJson(report.metadata)}</pre>
-                </Collapsible>
-              )}
-            </>
+              {mainBlocks.map((b) => <Fragment key={b}>{blocks[b]}</Fragment>)}
+            </div>
+          )}
+          {sideBlocks.length > 0 && (
+            <aside className={cn('grid min-w-0 content-start gap-6', layout.sidebarPosition === 'BELOW' ? '@2xl:grid-cols-2' : layout.sidebarPosition === 'LEFT' && '@min-[56rem]:order-first')}>
+              {sideBlocks.map((b) => <Fragment key={b}>{blocks[b]}</Fragment>)}
+            </aside>
           )}
         </div>
-
-        {/* Sidebar */}
-        <aside className="grid min-w-0 content-start gap-6">
-          <Section title={t('reports:detail.details')}>
-            {!report ? (
-              <div className="grid gap-3">{Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-4" />)}</div>
-            ) : (
-              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 text-[13px]">
-                <Detail label={t('reports:columns.project')}>
-                  {isAdmin ? (
-                    <Link to="/projects/$id" params={{ id: String(report.project.id) }} className="hover:underline">{report.project.name}</Link>
-                  ) : report.project.name}
-                </Detail>
-                {report.originalProjectName && report.originalProjectName !== report.project.name && (
-                  <Detail label={t('reports:detail.originalProject')}>{report.originalProjectName}</Detail>
-                )}
-                <Detail label={t('reports:detail.source')}>
-                  {t(`common:source.${report.source}`)}
-                  {report.createdByAgent && <span className="text-muted-foreground"> · {report.createdByAgent}</span>}
-                </Detail>
-                <Detail label={t('reports:columns.received')}>{formatDateTime(report.receivedAt, i18n.language)}</Detail>
-                <Detail label={t('reports:detail.appVersion')}>{report.appVersion || '—'}</Detail>
-                <Detail label={t('reports:detail.os')}>{report.os || '—'}</Detail>
-              </dl>
-            )}
-          </Section>
-          <Section title={t('reports:detail.pipeline')}>
-            <Timeline executions={data?.executions} loading={!data} running={running} liveStep={running ? live?.step : null} isDefault={report?.project.isDefault} />
-          </Section>
-          <LinkedIssues reportId={id} />
-        </aside>
+      </div>
+      <div className="mt-4 grid">
+        <HiddenItems labels={hiddenBlocks.map((b) => blockLabel(t, b))} revealed={revealed} onToggle={() => setRevealed((r) => !r)} />
       </div>
 
       {report && (

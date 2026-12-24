@@ -1,27 +1,33 @@
 import { useMutation } from '@tanstack/react-query'
 import { Check, Loader2, Monitor, Moon, Sun } from 'lucide-react'
 import { motion } from 'motion/react'
-import { type ReactNode, useState } from 'react'
+import { Fragment, type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { FormField } from '@/components/form-field'
+import { HiddenItems } from '@/components/hidden-items'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { AgentsCard } from '@/features/agents/agents-card'
+import { sectionLabel } from '@/features/layout/labels'
+import { LayoutsCard } from '@/features/layout/layouts-card'
+import { CUSTOMIZE_NS } from '@/features/layout/namespaces'
 import { MIN_PASSWORD, PasswordInput } from '@/features/users/password-input'
 import { VaultCard } from '@/features/vault/vault-card'
 import { isLanguage, LANGUAGE_NAMES, LANGUAGES } from '@/i18n'
 import { errorMessage } from '@/lib/api/errors'
 import { ApiError } from '@/lib/api/http'
 import { meChangePassword } from '@/lib/api/generated/me/me'
+import type { SettingsSpecOrderItem } from '@/lib/api/generated/model'
+import { useLayoutSpec } from '@/lib/layout'
 import { spring } from '@/lib/motion'
 import { useMe, usePreferenceActions } from '@/lib/session'
 import { type Palette, PALETTES, type ThemePreference, useTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 
 export function SettingsPage() {
-  const { t, i18n } = useTranslation(['settings', 'common'])
+  const { t, i18n } = useTranslation(CUSTOMIZE_NS)
   const me = useMe().data
   const theme = useTheme()
   const { setTheme, setLanguage, setPalette } = usePreferenceActions()
@@ -32,10 +38,12 @@ export function SettingsPage() {
     { value: 'dark', label: t('common:theme.dark'), icon: <Moon className="size-4" /> },
   ]
 
-  return (
-    <>
-      <PageHeader title={t('settings:title')} description={t('settings:description')} />
-      <div className="grid gap-6">
+  const layout = useLayoutSpec().settings
+  const [revealed, setRevealed] = useState(false)
+  const hidden = layout.order.filter((s) => layout.hidden.includes(s))
+
+  const sections: Record<SettingsSpecOrderItem, ReactNode> = {
+    PROFILE: (
         <Card title={t('settings:profile.title')} description={t('settings:profile.description')}>
           <dl className="grid max-w-md grid-cols-[auto_1fr] gap-x-8 gap-y-2 text-sm">
             <dt className="text-muted-foreground">{t('settings:profile.username')}</dt>
@@ -44,7 +52,8 @@ export function SettingsPage() {
             <dd>{me ? t(`common:role.${me.role}`) : ''}</dd>
           </dl>
         </Card>
-
+    ),
+    APPEARANCE: (
         <Card title={t('settings:appearance.title')} description={t('settings:appearance.description')}>
           <div className="grid gap-6">
             <div role="radiogroup" aria-label={t('common:userMenu.theme')} className="grid max-w-lg grid-cols-3 gap-3">
@@ -95,12 +104,19 @@ export function SettingsPage() {
             </FormField>
           </div>
         </Card>
+    ),
+    LAYOUTS: <LayoutsCard />,
+    PASSWORD: <PasswordCard />,
+    VAULT: <VaultCard />,
+    AGENTS: <AgentsCard />,
+  }
 
-        <PasswordCard />
-
-        <VaultCard />
-
-        <AgentsCard />
+  return (
+    <>
+      <PageHeader title={t('settings:title')} description={t('settings:description')} />
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6">
+        {layout.order.filter((s) => revealed || !hidden.includes(s)).map((s) => <Fragment key={s}>{sections[s]}</Fragment>)}
+        <HiddenItems labels={hidden.map((s) => sectionLabel(t, s))} revealed={revealed} onToggle={() => setRevealed((r) => !r)} />
       </div>
     </>
   )

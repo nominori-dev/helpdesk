@@ -4,27 +4,36 @@ import { motion, useMotionValue, useSpring, useTransform, useVelocity } from 'mo
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ReportStatusBadge, SeverityBadge } from '@/components/status'
-import type { ReportRow } from '@/lib/api/generated/model'
+import type { BoardSpecHiddenFieldsItem, ReportRow } from '@/lib/api/generated/model'
 import { formatRelative } from '@/lib/format'
+import { useLayoutSpec } from '@/lib/layout'
 import { spring } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
-/** Card content, shared by the card in its column and the lifted copy under the pointer. */
+type CardField = BoardSpecHiddenFieldsItem
+
+/** Card content, shared by the card in its column and the lifted copy under the pointer. The layout picks the fields. */
 function CardBody({ card, inverted }: { card: ReportRow; inverted?: boolean }) {
   const { t, i18n } = useTranslation('common')
+  const { hiddenFields } = useLayoutSpec().board
+  const has = (field: CardField) => !hiddenFields.includes(field)
   return (
     <>
       <div className="flex items-start justify-between gap-2">
         <p className="line-clamp-2 font-medium leading-snug">{card.title}</p>
-        <span className={cn('shrink-0 font-mono text-[11px]', inverted ? 'text-background/60' : 'text-muted-foreground')}>
-          #{card.id}
-        </span>
+        {has('ID') && (
+          <span className={cn('shrink-0 font-mono text-[11px]', inverted ? 'text-background/60' : 'text-muted-foreground')}>
+            #{card.id}
+          </span>
+        )}
       </div>
-      <div className="mt-3 flex items-center gap-2">
-        <SeverityBadge severity={card.severity} />
-        <ReportStatusBadge status={card.status} />
-      </div>
-      {card.createdByAgent && (
+      {(has('SEVERITY') || has('STATUS')) && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {has('SEVERITY') && <SeverityBadge severity={card.severity} />}
+          {has('STATUS') && <ReportStatusBadge status={card.status} />}
+        </div>
+      )}
+      {card.createdByAgent && has('AGENT') && (
         <div
           title={`${t('source.AGENT')}: ${card.createdByAgent}`}
           className={cn('mt-2 flex min-w-0 items-center gap-1.5 text-xs', inverted ? 'text-background/70' : 'text-muted-foreground')}
@@ -33,10 +42,12 @@ function CardBody({ card, inverted }: { card: ReportRow; inverted?: boolean }) {
           <span className="truncate">{card.createdByAgent}</span>
         </div>
       )}
-      <div className={cn('mt-3 flex items-center justify-between text-xs', inverted ? 'text-background/60' : 'text-muted-foreground')}>
-        <span className="truncate">{card.project}</span>
-        <span className="shrink-0 tabular-nums">{formatRelative(card.receivedAt, i18n.language)}</span>
-      </div>
+      {(has('PROJECT') || has('RECEIVED')) && (
+        <div className={cn('mt-3 flex items-center justify-between gap-2 text-xs', inverted ? 'text-background/60' : 'text-muted-foreground')}>
+          {has('PROJECT') && <span className="truncate">{card.project}</span>}
+          {has('RECEIVED') && <span className="shrink-0 tabular-nums">{formatRelative(card.receivedAt, i18n.language)}</span>}
+        </div>
+      )}
     </>
   )
 }
@@ -81,7 +92,7 @@ export const BoardCard = memo(function BoardCard({ card, justDropped, onOpen }: 
         else listeners?.onKeyDown?.(e)
       }}
       className={cn(
-        'cursor-grab touch-none rounded-lg border p-3 text-sm outline-none transition-colors duration-150 select-none',
+        'cursor-grab touch-manipulation rounded-lg border p-3 text-sm outline-none transition-colors duration-150 select-none',
         'hover:border-foreground/20 focus-visible:ring-2 focus-visible:ring-ring',
         justDropped ? 'border-foreground bg-foreground text-background' : 'bg-card',
       )}
