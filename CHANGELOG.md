@@ -5,6 +5,19 @@ Versions are `YYYY.M.N`: release year, month, and the number of the release with
 
 ## [Unreleased]
 
+### Added
+- Layouts (ADR-0012, **Settings → Layout**): choose how the web UI is arranged, like a theme. Five built-in ones
+  (Default, Sidebar, Triage, Kanban, Focus) and up to 12 of your own, made with a live **Customize layout** panel from
+  any page: navigation, page order and start page, spacing, table or cards, board columns or rows, the blocks of a
+  report and more. Pages, columns and blocks can be hidden but not removed.
+- AI agents can design layouts with the new permission `layouts:write` (tools `list_layouts`, `get_layout`,
+  `save_layout`, `apply_layout`). Connected agents must sign in again to get it. Layouts are validated data and cannot
+  contain CSS, HTML or scripts.
+
+### Changed
+- On phones, reports are shown as cards, the navigation scrolls sideways, and the board scrolls when you swipe over
+  cards (hold a card to move it).
+
 ### Security
 - Changing or resetting a password revokes the user's agent tokens.
 - A telemetry source moved to another project, URL or service starts with an empty log buffer.

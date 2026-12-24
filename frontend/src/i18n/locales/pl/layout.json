@@ -1,0 +1,152 @@
+{
+  "title": "Układ",
+  "description": "Rozmieszczenie stron i nawigacji. Zapisywane na koncie i używane na każdym urządzeniu; na telefonie zawsze w jednej kolumnie.",
+  "customize": "Dostosuj układ",
+  "more": "Więcej",
+  "hiddenPages": "Ukryte w nawigacji",
+  "chooseVisible": "Wybierz widoczne strony",
+  "discarded": "Odrzucono zmiany układu",
+  "undo": "Cofnij",
+  "discard": "Odrzuć",
+  "saved": "Zapisano układ",
+  "saveNew": "Zapisz jako nowy układ",
+  "saveAsNew": "Zapisz jako nowy",
+  "name": "Nazwa układu",
+  "namePlaceholder": "Nazwa, np. Mój układ",
+  "rename": "Zmień nazwę",
+  "deleteTitle": "Usunąć „{{name}}”?",
+  "deleteDescription": "Jeśli jest w użyciu, wrócisz do układu domyślnego.",
+  "agentHint": "Możesz też poprosić swojego agenta AI, np. „Zaprojektuj mi układ Helpdesk do przeglądu zgłoszeń na szerokim ekranie”. Połącz go w sekcji Agenci AI z uprawnieniem layouts:write.",
+  "tab": {
+    "page": "Ta strona",
+    "nav": "Nawigacja",
+    "look": "Wygląd"
+  },
+  "pageHint": "Opcje strony: {{page}}. Otwórz inną stronę, aby ją ułożyć.",
+  "noPageOptions": "Ta strona nie ma własnych opcji.",
+  "view": "Widok",
+  "reorder": "Zmień kolejność: {{item}}",
+  "visible": "Pokaż: {{item}}",
+  "show": "Pokaż",
+  "hide": "Ukryj",
+  "alwaysVisible": "Zawsze widoczne",
+  "hidden": {
+    "show": "Pokaż ukryte: {{items}}",
+    "hide": "Ukryj ponownie"
+  },
+  "look": {
+    "width": "Szerokość strony",
+    "widthHint": "Ma znaczenie tylko na dużych ekranach.",
+    "widths": {
+      "NORMAL": "Zwykła",
+      "WIDE": "Szeroka",
+      "FULL": "Pełna"
+    },
+    "density": "Odstępy",
+    "densities": {
+      "COMPACT": "Małe",
+      "COMFORTABLE": "Zwykłe",
+      "SPACIOUS": "Duże"
+    },
+    "corners": "Narożniki",
+    "cornerStyles": {
+      "SHARP": "Ostre",
+      "ROUNDED": "Zaokrąglone",
+      "SOFT": "Miękkie"
+    }
+  },
+  "nav": {
+    "position": "Nawigacja",
+    "positionHint": "Na małych ekranach karty są zawsze u góry.",
+    "positions": {
+      "TOP": "U góry",
+      "SIDE": "Z boku",
+      "RAIL": "Ikony"
+    },
+    "labels": "Etykiety",
+    "labelStyles": {
+      "TEXT": "Tekst",
+      "ICON_TEXT": "Ikona i tekst"
+    },
+    "pages": "Strony",
+    "pagesHint": "Ukryte strony trafiają do menu „Więcej”. Nadal można je otworzyć.",
+    "startPage": "Strona startowa"
+  },
+  "reports": {
+    "viewHint": "Na telefonie zawsze są kafelki.",
+    "views": {
+      "TABLE": "Tabela",
+      "CARDS": "Kafelki"
+    },
+    "filters": "Filtry",
+    "filtersHint": "Obok listy, gdy jest na to miejsce.",
+    "filterPositions": {
+      "TOP": "Nad listą",
+      "SIDE": "Obok"
+    },
+    "columns": "Kolumny",
+    "sortBy": "Sortuj według",
+    "ascending": "Rosnąco",
+    "descending": "Malejąco"
+  },
+  "board": {
+    "views": {
+      "COLUMNS": "Kolumny",
+      "ROWS": "Wiersze"
+    },
+    "statuses": "Statusy",
+    "statusesHint": "Ukryte statusy zmieniają się w licznik pod tablicą.",
+    "fields": "Na kartach",
+    "openStatus": "Pokaż: {{status}} ({{count}})"
+  },
+  "report": {
+    "sidebar": "Kolumna boczna",
+    "positions": {
+      "LEFT": "Z lewej",
+      "RIGHT": "Z prawej",
+      "BELOW": "Poniżej"
+    },
+    "blocks": "Bloki",
+    "blocksHint": "Ikona panelu przenosi blok do kolumny bocznej.",
+    "inSidebar": "{{item}} w kolumnie bocznej",
+    "toMain": "Przenieś do kolumny głównej",
+    "toSidebar": "Przenieś do kolumny bocznej"
+  },
+  "telemetry": {
+    "charts": "Wykresy",
+    "sizes": {
+      "SMALL": "Małe",
+      "MEDIUM": "Średnie",
+      "LARGE": "Duże"
+    }
+  },
+  "settings": {
+    "sections": "Sekcje"
+  },
+  "collections": {
+    "GRID": "Siatka",
+    "LIST": "Lista"
+  },
+  "builtIn": {
+    "DEFAULT": {
+      "name": "Domyślny",
+      "description": "Karty u góry i wyśrodkowana strona."
+    },
+    "SIDEBAR": {
+      "name": "Pasek boczny",
+      "description": "Nawigacja z boku i szeroka strona."
+    },
+    "TRIAGE": {
+      "name": "Przegląd",
+      "description": "Jak najwięcej zgłoszeń na ekranie, filtry obok listy."
+    },
+    "KANBAN": {
+      "name": "Kanban",
+      "description": "Zaczyna od tablicy na całą szerokość z krótkimi kartami."
+    },
+    "FOCUS": {
+      "name": "Skupienie",
+      "description": "Przestronnie i spokojnie: tylko zgłoszenia i tablica, jedna kolumna do czytania."
+    }
+  }
+}

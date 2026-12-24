@@ -1,7 +1,8 @@
 # AI agents (MCP)
 
 Helpdesk is a [Model Context Protocol](https://modelcontextprotocol.io) server. AI agents such as Claude Code can
-search and read bug reports, move them on the board, and read recent logs of monitored applications
+search and read bug reports, move them on the board, read recent logs of monitored applications and design the
+[layout](layouts.md) of your web UI
 ([ADR-0011](../adr/0011-mcp-agent-access.md)).
 
 An agent acts **as you**: never with more permissions than your role, and only with the scopes and projects you
@@ -59,6 +60,7 @@ As JSON, for clients configured with a file:
 | `reports:read` | Read bug reports and projects | `list_projects`, `search_reports`, `get_report` |
 | `reports:write` | Create reports, move them between board columns | `create_report`, `set_report_status` |
 | `telemetry:read` | Read logs and health of monitored applications | `list_projects`, `list_apps`, `get_app_logs` |
+| `layouts:write` | Design and switch the [layout](layouts.md) of your web UI | `list_layouts`, `get_layout`, `save_layout`, `apply_layout` |
 
 Reports an agent creates show **AI agent** as their source, with the agent's name and its user, e.g.
 *Claude Code (alice)*, on the board and on the report page. Moving a report to *Resolved* or *Closed* also closes

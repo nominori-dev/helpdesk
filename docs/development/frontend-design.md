@@ -34,6 +34,18 @@ Stack: [ADR-0005](../adr/0005-frontend-stack.md). API: `internal` OpenAPI group 
   an animated underline (`layoutId`) that slides between tabs.
 - Content area max-width ~1200 px, centred; detail pages full width of the content area.
 
+### 3.1 Layouts
+
+Users can rearrange the shell and pages ([ADR-0012](../adr/0012-ui-layouts.md)); the above is the `DEFAULT` layout.
+Rules for components:
+
+- Read the layout with `useLayoutSpec()` and map its enums to class names in code. Never put a value from a layout into
+  a class name, style or URL.
+- Use container queries where a sidebar changes the room a component has (reports table, report page). Not around
+  drag-and-drop areas: a container can become the reference for the fixed drag overlay.
+- Below 640 px every option falls back to one column.
+- Whatever can be hidden needs a visible way back (`HiddenItems`, the *More* menu, the board's counters).
+
 ## 4. Motion spec
 
 Defaults (tunable in one `motion.ts` file):
@@ -95,7 +107,8 @@ sliding background (`layoutId` on the hover layer). Selecting a row animates int
 | `/connections` | Connections | Grouped by type; sheet with dynamic form, write-only secrets ("••••• set"), "Test connection" result inline |
 | `/users` | Users (admin) | Table; create, role, enable, reset password, delete |
 | `/settings` | Settings | Profile, password, theme (system/light/dark), accent, language |
-| ⌘K | Command menu | Jump to page, report by id/title, project; actions (new issue, toggle theme, switch language) |
+| ⌘K | Command menu | Jump to page, report by id/title, project; actions (new issue, toggle theme, switch layout or language) |
+| panel | Customize layout | Live preview beside the page (lower half on phones); options of the open page, navigation, look |
 
 ## 6. Internationalisation
 

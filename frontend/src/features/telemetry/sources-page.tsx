@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { Activity, Plus, Radar, Radio, ScrollText, SearchX, Settings2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { collectionGrid } from '@/components/collection'
 import { EmptyState } from '@/components/empty-state'
 import { PageHeader } from '@/components/page-header'
 import { Badge } from '@/components/ui/badge'
@@ -10,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import type { TelemetrySourceDto, TelemetrySourceSaved } from '@/lib/api/generated/model'
 import { useProjectList } from '@/lib/api/generated/project/project'
 import { useTelemetryList } from '@/lib/api/generated/telemetry/telemetry'
+import { useLayoutSpec } from '@/lib/layout'
 import { useMe } from '@/lib/session'
 import { MonitoringDialog } from './monitoring-dialog'
 import { SourceSheet } from './source-sheet'
@@ -21,6 +23,7 @@ const KIND_ICON = { SPRING_ACTUATOR: Activity, PROMETHEUS: Radio, OTLP_PUSH: Scr
 export function TelemetrySourcesPage() {
   const { t } = useTranslation(['telemetry', 'common'])
   const sources = useTelemetryList()
+  const { view } = useLayoutSpec().telemetry
   const projects = useProjectList()
   const admin = useMe().data?.role === 'ADMIN'
   const [sheet, setSheet] = useState<{ open: boolean; source: TelemetrySourceDto | null }>({ open: false, source: null })
@@ -40,7 +43,7 @@ export function TelemetrySourcesPage() {
       {sources.isError ? (
         <EmptyState icon={SearchX} title={t('common:state.error')} description={t('common:state.errorDescription')} action={<Button size="sm" variant="outline" onClick={() => void sources.refetch()}>{t('common:actions.retry')}</Button>} />
       ) : !sources.data ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-24 rounded-xl" />)}</div>
+        <div className={collectionGrid(view)}>{[0, 1, 2].map((i) => <Skeleton key={i} className="h-24 rounded-xl" />)}</div>
       ) : sources.data.length === 0 ? (
         <EmptyState
           icon={Activity}
@@ -49,7 +52,7 @@ export function TelemetrySourcesPage() {
           action={admin && <Button size="sm" variant="outline" onClick={() => setSheet({ open: true, source: null })}><Plus />{t('telemetry:sources.create')}</Button>}
         />
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={collectionGrid(view)}>
           {sources.data.map((s) => {
             const Icon = KIND_ICON[s.kind]
             return (

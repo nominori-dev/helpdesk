@@ -2,9 +2,14 @@ import { Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { useLayoutSpec } from '@/lib/layout'
+import { cn } from '@/lib/utils'
 import { type Dashboard, evaluate, formatValue, type PanelSpec, type Scrape, springPresets } from './metrics'
 import { PanelEditor } from './panel-editor'
 import { type ChartData, TimeChart } from './time-chart'
+
+/** Charts per row by the layout's chart size, fewer on smaller screens. */
+const CHART_GRID = { SMALL: 'sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4', MEDIUM: 'md:grid-cols-2 xl:grid-cols-3', LARGE: 'lg:grid-cols-2' } as const
 
 /** Preset and custom panels over the session's rolling window of scrapes. */
 export function DashboardView({ dashboard, scrapes, kind, onChange }: {
@@ -15,6 +20,7 @@ export function DashboardView({ dashboard, scrapes, kind, onChange }: {
 }) {
   const { t } = useTranslation(['telemetry'])
   const [editing, setEditing] = useState<PanelSpec | 'new' | null>(null)
+  const { charts } = useLayoutSpec().telemetry
   const latest = scrapes[scrapes.length - 1]
 
   const save = (panel: PanelSpec) => {
@@ -40,7 +46,7 @@ export function DashboardView({ dashboard, scrapes, kind, onChange }: {
       {dashboard.panels.length === 0 ? (
         <p className="rounded-xl border border-dashed p-8 text-center text-[13px] text-muted-foreground">{t('telemetry:dashboard.empty')}</p>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className={cn('grid gap-4', CHART_GRID[charts])}>
           {dashboard.panels.map((p) => (
             <Panel
               key={p.id}

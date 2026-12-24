@@ -1,0 +1,152 @@
+{
+  "title": "Layout",
+  "description": "How pages and navigation are arranged. Saved to your account and used on every device; phones always get a one-column version.",
+  "customize": "Customize layout",
+  "more": "More",
+  "hiddenPages": "Hidden from the navigation",
+  "chooseVisible": "Choose visible pages",
+  "discarded": "Layout changes discarded",
+  "undo": "Undo",
+  "discard": "Discard",
+  "saved": "Layout saved",
+  "saveNew": "Save as new layout",
+  "saveAsNew": "Save as new",
+  "name": "Layout name",
+  "namePlaceholder": "Name, e.g. My layout",
+  "rename": "Rename",
+  "deleteTitle": "Delete “{{name}}”?",
+  "deleteDescription": "If it is in use, you go back to the default layout.",
+  "agentHint": "You can also ask your AI agent, e.g. “Design me a Helpdesk layout for triage on a wide screen”. Connect it under AI agents with the layouts:write permission.",
+  "tab": {
+    "page": "This page",
+    "nav": "Navigation",
+    "look": "Look"
+  },
+  "pageHint": "Options for: {{page}}. Open another page to arrange it.",
+  "noPageOptions": "This page has no options of its own.",
+  "view": "View",
+  "reorder": "Reorder {{item}}",
+  "visible": "Show {{item}}",
+  "show": "Show",
+  "hide": "Hide",
+  "alwaysVisible": "Always visible",
+  "hidden": {
+    "show": "Show hidden: {{items}}",
+    "hide": "Hide again"
+  },
+  "look": {
+    "width": "Page width",
+    "widthHint": "Matters on large screens only.",
+    "widths": {
+      "NORMAL": "Normal",
+      "WIDE": "Wide",
+      "FULL": "Full"
+    },
+    "density": "Spacing",
+    "densities": {
+      "COMPACT": "Compact",
+      "COMFORTABLE": "Normal",
+      "SPACIOUS": "Roomy"
+    },
+    "corners": "Corners",
+    "cornerStyles": {
+      "SHARP": "Sharp",
+      "ROUNDED": "Rounded",
+      "SOFT": "Soft"
+    }
+  },
+  "nav": {
+    "position": "Navigation",
+    "positionHint": "Small screens always have tabs on top.",
+    "positions": {
+      "TOP": "Top",
+      "SIDE": "Sidebar",
+      "RAIL": "Icons"
+    },
+    "labels": "Labels",
+    "labelStyles": {
+      "TEXT": "Text",
+      "ICON_TEXT": "Icon and text"
+    },
+    "pages": "Pages",
+    "pagesHint": "Hidden pages move to the “More” menu. They can still be opened.",
+    "startPage": "Start page"
+  },
+  "reports": {
+    "viewHint": "Phones always show cards.",
+    "views": {
+      "TABLE": "Table",
+      "CARDS": "Cards"
+    },
+    "filters": "Filters",
+    "filtersHint": "Beside the list when there is room for it.",
+    "filterPositions": {
+      "TOP": "Above",
+      "SIDE": "Beside"
+    },
+    "columns": "Columns",
+    "sortBy": "Sort by",
+    "ascending": "Ascending",
+    "descending": "Descending"
+  },
+  "board": {
+    "views": {
+      "COLUMNS": "Columns",
+      "ROWS": "Rows"
+    },
+    "statuses": "Statuses",
+    "statusesHint": "Hidden statuses shrink to a counter below the board.",
+    "fields": "On the cards",
+    "openStatus": "Show {{status}} ({{count}})"
+  },
+  "report": {
+    "sidebar": "Side column",
+    "positions": {
+      "LEFT": "Left",
+      "RIGHT": "Right",
+      "BELOW": "Below"
+    },
+    "blocks": "Blocks",
+    "blocksHint": "The panel icon moves a block to the side column.",
+    "inSidebar": "{{item}} in the side column",
+    "toMain": "Move to the main column",
+    "toSidebar": "Move to the side column"
+  },
+  "telemetry": {
+    "charts": "Charts",
+    "sizes": {
+      "SMALL": "Small",
+      "MEDIUM": "Medium",
+      "LARGE": "Large"
+    }
+  },
+  "settings": {
+    "sections": "Sections"
+  },
+  "collections": {
+    "GRID": "Grid",
+    "LIST": "List"
+  },
+  "builtIn": {
+    "DEFAULT": {
+      "name": "Default",
+      "description": "Tabs on top and a centred page."
+    },
+    "SIDEBAR": {
+      "name": "Sidebar",
+      "description": "Navigation at the side and a wide page."
+    },
+    "TRIAGE": {
+      "name": "Triage",
+      "description": "As many reports on screen as possible, with filters beside them."
+    },
+    "KANBAN": {
+      "name": "Kanban",
+      "description": "Starts on a full-width board with short cards."
+    },
+    "FOCUS": {
+      "name": "Focus",
+      "description": "Roomy and quiet: only reports and the board, one column to read."
+    }
+  }
+}

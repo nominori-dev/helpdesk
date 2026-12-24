@@ -18,6 +18,7 @@ enum class AgentScope(val value: String, val description: String, val roles: Set
     REPORTS_READ("reports:read", "Read bug reports and the projects they belong to", setOf(Role.USER, Role.ADMIN)),
     REPORTS_WRITE("reports:write", "Create bug reports and move them between workflow columns", setOf(Role.USER, Role.ADMIN)),
     TELEMETRY_READ("telemetry:read", "Read recent logs and health of monitored applications", setOf(Role.USER, Role.ADMIN)),
+    LAYOUTS_WRITE("layouts:write", "Design and switch the layout of your web UI", setOf(Role.USER, Role.ADMIN)),
     ;
 
     companion object {

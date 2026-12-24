@@ -28,7 +28,8 @@
   "scope": {
     "reports-read": "Read bug reports and the projects they belong to",
     "reports-write": "Create bug reports and move them between board columns",
-    "telemetry-read": "Read recent logs and health of monitored applications"
+    "telemetry-read": "Read recent logs and health of monitored applications",
+    "layouts-write": "Design and switch the layout of your web UI"
   },
   "grant": {
     "scopes": "Permissions",

@@ -22,6 +22,7 @@ account in the `security` slice. No separate frontend database.
 - **One JSON column `ui_settings`** for keys owned purely by the frontend (theme, palette, list
   defaults). The backend stores it opaquely with a size limit; adding a UI setting needs no migration.
   `color_scheme` and `palette` move into it once Vaadin is removed (Flyway migration copies values).
+- Exception: the `layout` and `layouts` keys are validated and changed by the backend only (ADR-0012).
 - **Purely local view state** (column widths, collapsed sidebar) stays in browser `localStorage`
   and never reaches the backend.
 

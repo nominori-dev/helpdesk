@@ -2,6 +2,7 @@ export * from './agent-access/agent-access';
 export * from './auth/auth';
 export * from './connection/connection';
 export * from './issue-sync/issue-sync';
+export * from './layout/layout';
 export * from './me/me';
 export * from './pipeline-step/pipeline-step';
 export * from './project/project';

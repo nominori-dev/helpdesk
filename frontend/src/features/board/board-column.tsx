@@ -7,8 +7,10 @@ import { spring } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { BoardCard } from './board-card'
 
-export function BoardColumn({ column, placeholder, droppedId, onOpen }: {
+export function BoardColumn({ column, rows, placeholder, droppedId, onOpen }: {
   column: BoardColumnDto
+  /** A full-width row with its cards in a grid, instead of a column. */
+  rows: boolean
   /** Where the dragged card would land in this column, with its height; null when it would not. */
   placeholder: { index: number; height: number } | null
   droppedId: number | null
@@ -34,7 +36,8 @@ export function BoardColumn({ column, placeholder, droppedId, onOpen }: {
       ref={setNodeRef}
       aria-label={t(`common:workflowStatus.${column.status}`)}
       className={cn(
-        'flex min-h-[28rem] flex-col rounded-xl border p-2 transition-colors duration-200',
+        'flex min-w-0 flex-col rounded-xl border p-2 transition-colors duration-200',
+        rows ? 'min-h-24' : 'min-h-[28rem]',
         isOver ? 'border-foreground/25 bg-accent/70' : 'border-transparent bg-muted/40',
       )}
     >
@@ -54,7 +57,7 @@ export function BoardColumn({ column, placeholder, droppedId, onOpen }: {
         </AnimatePresence>
       </header>
 
-      <div className="flex flex-1 flex-col gap-2">
+      <div className={rows ? 'grid flex-1 grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] content-start gap-2' : 'flex flex-1 flex-col gap-2'}>
         <AnimatePresence initial={false}>
           {column.items.map((card, i) => (
             <Fragment key={card.id}>
@@ -65,7 +68,7 @@ export function BoardColumn({ column, placeholder, droppedId, onOpen }: {
           {placeholder && placeholder.index >= column.items.length && slot}
         </AnimatePresence>
         {count === 0 && !placeholder && (
-          <div className="grid flex-1 place-items-center rounded-lg border border-dashed text-xs text-muted-foreground">
+          <div className="col-span-full grid min-h-14 flex-1 place-items-center rounded-lg border border-dashed text-xs text-muted-foreground">
             {t('board:emptyColumn')}
           </div>
         )}

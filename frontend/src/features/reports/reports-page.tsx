@@ -16,8 +16,12 @@ import { useProjectList } from '@/lib/api/generated/project/project'
 import { useReportList } from '@/lib/api/generated/report/report'
 import type { ReportRow } from '@/lib/api/generated/model'
 import { formatDateTime, formatRelative } from '@/lib/format'
+import { shown, useLayoutSpec } from '@/lib/layout'
 import { listItem, spring } from '@/lib/motion'
+import { PHONE, useMedia } from '@/lib/use-media'
 import { cn } from '@/lib/utils'
+import { COLUMN_KEY } from '@/features/layout/labels'
+import { GRID, gridColumns, type ReportColumn, wideOnly } from './columns'
 import { useNewIssue } from './new-issue'
 import {
   PAGE_SIZE,
@@ -29,17 +33,22 @@ import {
 } from './search'
 
 const ANY = '__any'
-/** Project and workflow columns collapse below the lg breakpoint so the title keeps its room. */
-const GRID =
-  'grid grid-cols-[3.5rem_minmax(0,1fr)_6.5rem_7.5rem_7rem] lg:grid-cols-[4.5rem_minmax(0,1fr)_9rem_6.5rem_8rem_7rem_7.5rem] items-center gap-3 px-4'
-const WIDE = 'max-lg:hidden'
+/** Sort fields and texts of the columns a layout arranges. */
+const SORT_FIELD = {
+  ID: 'id', TITLE: 'title', PROJECT: 'project', SEVERITY: 'severity', STATUS: 'status', WORKFLOW: 'workflowStatus', RECEIVED: 'receivedAt',
+} as const satisfies Record<ReportColumn, SortField>
 
 export function ReportsPage({ search }: { search: ReportsSearch }) {
   const openNewIssue = useNewIssue()
-  const { t, i18n } = useTranslation(['reports', 'common'])
+  const { t, i18n } = useTranslation(['reports', 'common', 'layout'])
   const navigate = useNavigate({ from: '/reports/' })
   const setSearch = (patch: Partial<ReportsSearch>, resetPage = true) =>
     void navigate({ search: (prev) => ({ ...prev, ...patch, ...(resetPage ? { page: undefined } : {}) }), replace: true })
+
+  const layout = useLayoutSpec().reports
+  const columns = shown(layout)
+  const cards = useMedia(PHONE) || layout.view === 'CARDS'
+  const side = layout.filters === 'SIDE'
 
   const page = search.page ?? 0
   const sort = search.sort ?? 'receivedAt'
@@ -80,13 +89,16 @@ export function ReportsPage({ search }: { search: ReportsSearch }) {
   const toggleSort = (field: SortField) =>
     setSearch({ sort: field, dir: sort === field && dir === 'asc' ? 'desc' : 'asc' }, false)
 
-  const header = (field: SortField, label: string, className?: string) => (
+  const header = (column: ReportColumn, className?: string) => {
+    const field = SORT_FIELD[column]
+    return (
     <button
+      key={column}
       type="button"
       onClick={() => toggleSort(field)}
       className={cn('group flex items-center gap-1 text-left transition-colors hover:text-foreground', className)}
     >
-      {label}
+      {t(`reports:columns.${COLUMN_KEY[column]}`)}
       <motion.span
         animate={{ rotate: sort === field && dir === 'desc' ? 180 : 0, opacity: sort === field ? 1 : 0 }}
         transition={spring.ui}
@@ -95,6 +107,22 @@ export function ReportsPage({ search }: { search: ReportsSearch }) {
         <ArrowUp className="size-3" />
       </motion.span>
     </button>
+    )
+  }
+
+  const open = (r: ReportRow) => void navigate({ to: '/reports/$id', params: { id: String(r.id) } })
+  const pager = data && total > PAGE_SIZE && (
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-2.5 text-[13px] text-muted-foreground">
+      <span className="tabular-nums">{t('common:pagination.range', { from, to, total })}</span>
+      <div className="flex gap-2">
+        <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setSearch({ page: page - 1 || undefined }, false)}>
+          {t('common:actions.previous')}
+        </Button>
+        <Button variant="outline" size="sm" disabled={to >= total} onClick={() => setSearch({ page: page + 1 }, false)}>
+          {t('common:actions.next')}
+        </Button>
+      </div>
+    </div>
   )
 
   return (
@@ -121,12 +149,14 @@ export function ReportsPage({ search }: { search: ReportsSearch }) {
         }
       />
 
-      <div className="mb-4 flex flex-wrap items-center gap-2">
+      <div className="@container">
+      <div className={cn(side && 'items-start gap-6 @5xl:grid @5xl:grid-cols-[13rem_minmax(0,1fr)]')}>
+      <div className={cn('mb-4 flex flex-wrap items-center gap-2', side && '@5xl:mb-0 @5xl:flex-col @5xl:items-stretch @5xl:*:w-full')}>
         <Input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder={t('reports:search')}
-          className="h-8 w-72"
+          className="h-8 w-72 max-sm:w-full"
           aria-label={t('reports:search')}
         />
         <FilterSelect
@@ -153,6 +183,25 @@ export function ReportsPage({ search }: { search: ReportsSearch }) {
           options={SEVERITIES.map((s) => ({ value: s, label: t(`common:severity.${s}`) }))}
           onChange={(v) => setSearch({ severity: v as ReportsSearch['severity'] })}
         />
+        {cards && (
+          <div className="flex gap-1">
+            <Select value={sort} onValueChange={(v) => setSearch({ sort: v as SortField, dir }, false)}>
+              <SelectTrigger size="sm" className="min-w-36 flex-1" aria-label={t('layout:reports.sortBy')}><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {layout.order.map((c) => <SelectItem key={c} value={SORT_FIELD[c]}>{t(`reports:columns.${COLUMN_KEY[c]}`)}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Button
+              variant="outline"
+              size="icon-sm"
+              aria-label={dir === 'asc' ? t('layout:reports.ascending') : t('layout:reports.descending')}
+              title={dir === 'asc' ? t('layout:reports.ascending') : t('layout:reports.descending')}
+              onClick={() => setSearch({ sort, dir: dir === 'asc' ? 'desc' : 'asc' }, false)}
+            >
+              <ArrowUp className={cn('transition-transform', dir === 'desc' && 'rotate-180')} />
+            </Button>
+          </div>
+        )}
         <AnimatePresence>
           {filtered && (
             <motion.div initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -4 }}>
@@ -185,16 +234,24 @@ export function ReportsPage({ search }: { search: ReportsSearch }) {
         ) : (
           <EmptyState icon={Inbox} title={t('reports:emptyTitle')} description={t('reports:emptyDescription')} />
         )
+      ) : cards ? (
+        <div className="overflow-hidden rounded-xl border">
+          <motion.div
+            animate={{ opacity: reports.isPlaceholderData ? 0.55 : 1 }}
+            transition={{ duration: 0.15 }}
+            className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-3 bg-muted/20 p-3"
+          >
+            {data
+              ? data.items.map((r) => <ReportCard key={r.id} report={r} columns={columns} onOpen={() => open(r)} language={i18n.language} />)
+              : Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-28 rounded-lg" />)}
+          </motion.div>
+          {pager}
+        </div>
       ) : (
-        <div role="table" className="overflow-hidden rounded-xl border">
+        <div className="@container min-w-0">
+        <div role="table" className="overflow-hidden rounded-xl border" style={gridColumns(columns)}>
           <div role="row" className={cn(GRID, 'h-10 border-b bg-muted/40 text-xs font-medium text-muted-foreground')}>
-            {header('id', t('reports:columns.id'))}
-            {header('title', t('reports:columns.title'))}
-            {header('project', t('reports:columns.project'), WIDE)}
-            {header('severity', t('reports:columns.severity'))}
-            {header('status', t('reports:columns.status'))}
-            {header('workflowStatus', t('reports:columns.workflow'), WIDE)}
-            {header('receivedAt', t('reports:columns.received'), 'justify-self-end')}
+            {columns.map((c) => header(c, cn(wideOnly(c, columns), c === 'RECEIVED' && c === columns.at(-1) && 'justify-self-end')))}
           </div>
           <motion.div
             role="rowgroup"
@@ -203,45 +260,54 @@ export function ReportsPage({ search }: { search: ReportsSearch }) {
             onMouseLeave={() => setHovered(null)}
           >
             {!data ? (
-              Array.from({ length: 8 }, (_, i) => <SkeletonRow key={i} />)
+              Array.from({ length: 8 }, (_, i) => (
+                <div key={i} className={cn(GRID, 'h-12 border-b last:border-b-0')}>
+                  {columns.map((c) => <Skeleton key={c} className={cn('h-3 w-3/4', wideOnly(c, columns))} />)}
+                </div>
+              ))
             ) : (
               <LayoutGroup id="report-rows">
                 <AnimatePresence initial={false} mode="popLayout">
                   {data.items.map((r) => (
-                    <Row
-                      key={r.id}
-                      report={r}
-                      hovered={hovered === r.id}
-                      onHover={() => setHovered(r.id)}
-                      onOpen={() => void navigate({ to: '/reports/$id', params: { id: String(r.id) } })}
-                      language={i18n.language}
-                    />
+                    <Row key={r.id} report={r} columns={columns} hovered={hovered === r.id} onHover={() => setHovered(r.id)} onOpen={() => open(r)} language={i18n.language} />
                   ))}
                 </AnimatePresence>
               </LayoutGroup>
             )}
           </motion.div>
-          {data && total > PAGE_SIZE && (
-            <div className="flex items-center justify-between border-t px-4 py-2.5 text-[13px] text-muted-foreground">
-              <span className="tabular-nums">{t('common:pagination.range', { from, to, total })}</span>
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setSearch({ page: page - 1 || undefined }, false)}>
-                  {t('common:actions.previous')}
-                </Button>
-                <Button variant="outline" size="sm" disabled={to >= total} onClick={() => setSearch({ page: page + 1 }, false)}>
-                  {t('common:actions.next')}
-                </Button>
-              </div>
-            </div>
-          )}
+          {pager}
+        </div>
         </div>
       )}
+      </div>
+      </div>
     </>
   )
 }
 
-function Row({ report: r, hovered, onHover, onOpen, language }: {
+/** One value of a report, as the table and the cards show it. */
+function Cell({ column, report: r, language }: { column: ReportColumn; report: ReportRow; language: string }) {
+  switch (column) {
+    case 'ID': return <span className="font-mono text-xs text-muted-foreground">#{r.id}</span>
+    case 'TITLE': return <span className="block truncate font-medium">{r.title}</span>
+    case 'PROJECT': return <span className="block truncate text-muted-foreground">{r.project}</span>
+    case 'SEVERITY': return <SeverityBadge severity={r.severity} />
+    case 'STATUS': return <ReportStatusBadge status={r.status} />
+    case 'WORKFLOW': return <WorkflowLabel status={r.workflowStatus} />
+    case 'RECEIVED': return (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span className="text-[13px] text-muted-foreground tabular-nums">{formatRelative(r.receivedAt, language)}</span>
+        </TooltipTrigger>
+        <TooltipContent>{formatDateTime(r.receivedAt, language)}</TooltipContent>
+      </Tooltip>
+    )
+  }
+}
+
+function Row({ report: r, columns, hovered, onHover, onOpen, language }: {
   report: ReportRow
+  columns: ReportColumn[]
   hovered: boolean
   onHover: () => void
   onOpen: () => void
@@ -263,35 +329,32 @@ function Row({ report: r, hovered, onHover, onOpen, language }: {
       {hovered && (
         <motion.div layoutId="row-hover" transition={spring.ui} className="absolute inset-0 -z-0 bg-accent/70" />
       )}
-      <span className="relative font-mono text-xs text-muted-foreground">#{r.id}</span>
-      <span className="relative truncate font-medium">{r.title}</span>
-      <span className={cn('relative truncate text-muted-foreground', WIDE)}>{r.project}</span>
-      <span className="relative"><SeverityBadge severity={r.severity} /></span>
-      <span className="relative"><ReportStatusBadge status={r.status} /></span>
-      <span className={cn('relative', WIDE)}><WorkflowLabel status={r.workflowStatus} /></span>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <span className="relative justify-self-end text-[13px] text-muted-foreground tabular-nums">
-            {formatRelative(r.receivedAt, language)}
-          </span>
-        </TooltipTrigger>
-        <TooltipContent>{formatDateTime(r.receivedAt, language)}</TooltipContent>
-      </Tooltip>
+      {columns.map((c) => (
+        <div key={c} role="cell" className={cn('relative min-w-0', wideOnly(c, columns), c === 'RECEIVED' && c === columns.at(-1) && 'justify-self-end')}>
+          <Cell column={c} report={r} language={language} />
+        </div>
+      ))}
     </motion.div>
   )
 }
 
-function SkeletonRow() {
+/** A report as a card: the title, then the layout's other columns that are visible, in its order. */
+function ReportCard({ report: r, columns, onOpen, language }: { report: ReportRow; columns: ReportColumn[]; onOpen: () => void; language: string }) {
+  const badges = columns.filter((c) => c === 'SEVERITY' || c === 'STATUS')
+  const meta = columns.filter((c) => c === 'PROJECT' || c === 'WORKFLOW' || c === 'RECEIVED')
   return (
-    <div className={cn(GRID, 'h-12 border-b last:border-b-0')}>
-      <Skeleton className="h-3 w-10" />
-      <Skeleton className="h-3 w-3/4" />
-      <Skeleton className={cn('h-3 w-20', WIDE)} />
-      <Skeleton className="h-5 w-16 rounded-full" />
-      <Skeleton className="h-3 w-20" />
-      <Skeleton className={cn('h-3 w-16', WIDE)} />
-      <Skeleton className="h-3 w-16 justify-self-end" />
-    </div>
+    <button type="button" onClick={onOpen} className="flex min-w-0 flex-col gap-3 rounded-lg border bg-card p-3 text-left text-sm transition-colors outline-none hover:border-foreground/25 focus-visible:ring-2 focus-visible:ring-ring">
+      <span className="flex w-full items-start justify-between gap-2">
+        <span className="line-clamp-2 leading-snug font-medium [overflow-wrap:anywhere]">{r.title}</span>
+        {columns.includes('ID') && <span className="shrink-0"><Cell column="ID" report={r} language={language} /></span>}
+      </span>
+      {badges.length > 0 && <span className="flex flex-wrap items-center gap-2">{badges.map((c) => <Cell key={c} column={c} report={r} language={language} />)}</span>}
+      {meta.length > 0 && (
+        <span className="mt-auto flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-xs *:max-w-full">
+          {meta.map((c) => <Cell key={c} column={c} report={r} language={language} />)}
+        </span>
+      )}
+    </button>
   )
 }
 

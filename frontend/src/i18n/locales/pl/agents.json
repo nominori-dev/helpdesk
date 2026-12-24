@@ -28,7 +28,8 @@
   "scope": {
     "reports-read": "Odczyt zgłoszeń błędów i ich projektów",
     "reports-write": "Tworzenie zgłoszeń i przenoszenie ich między kolumnami tablicy",
-    "telemetry-read": "Odczyt ostatnich logów i stanu monitorowanych aplikacji"
+    "telemetry-read": "Odczyt ostatnich logów i stanu monitorowanych aplikacji",
+    "layouts-write": "Projektowanie i przełączanie układu interfejsu"
   },
   "grant": {
     "scopes": "Uprawnienia",

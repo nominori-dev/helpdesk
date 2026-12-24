@@ -53,7 +53,7 @@ export function LoginPage({ redirect }: { redirect?: string }) {
       await new Promise((r) => setTimeout(r, reduced ? 0 : 420))
       // href keeps the query of the page the user came from (e.g. an agent's sign-in request); same-origin paths only
       if (redirect?.startsWith('/') && !redirect.startsWith('//')) await navigate({ href: redirect, replace: true })
-      else await navigate({ to: '/reports', replace: true })
+      else await navigate({ to: '/', replace: true })
     } catch (e) {
       if (e instanceof ApiError && e.status === 429) {
         setLockedUntil(Date.now() + (e.retryAfterSeconds ?? 900) * 1000)
