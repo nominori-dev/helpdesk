@@ -5,6 +5,8 @@ Versions are `YYYY.M.N`: release year, month, and the number of the release with
 
 ## [Unreleased]
 
+## [2026.12.4] - 2026-12-24
+
 ### Added
 - Layouts (ADR-0012, **Settings → Layout**): choose how the web UI is arranged, like a theme. Five built-in ones
   (Default, Sidebar, Triage, Kanban, Focus) and up to 12 of your own, made with a live **Customize layout** panel from
