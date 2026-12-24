@@ -26,6 +26,7 @@ Versions are `YYYY.M.N`: release year, month, and the number of the release with
 - Log buffers of monitored sources are limited to 16 MB (`helpdesk.telemetry.monitor.buffer-size`) as well as 5,000
   lines, and OTLP attributes are limited in number and length.
 - Agent sign-in requests are rate limited per client, and many pending ones no longer block new sign-ins.
+- Updated Spring Boot to 4.1.4 and Kotlin to 2.4.21.
 
 ### Fixed
 - Agent sign-in: works when the web UI is on a non-standard port, keeps `state` and redirect URIs unchanged, and
