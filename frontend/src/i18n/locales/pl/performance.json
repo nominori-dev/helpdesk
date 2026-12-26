@@ -1,0 +1,154 @@
+{
+  "description": "Wydajność Twoich aplikacji w czasie i raporty na jej temat.",
+  "back": "Wróć do wydajności",
+  "prometheusDown": "Prometheus nie odpowiada, więc nie można pokazać pomiarów. Sprawdź, czy jego kontener działa.",
+  "tabs": {
+    "sources": "Źródła",
+    "performance": "Wydajność"
+  },
+  "disabled": {
+    "title": "Pomiar wydajności nie jest skonfigurowany",
+    "description": "Pomiary są przechowywane w Prometheusie, który jest opcjonalny. Aby go włączyć, ustaw COMPOSE_PROFILES, HELPDESK_PROMETHEUS_URL i HELPDESK_PROMETHEUS_TOKEN w pliku .env na serwerze i uruchom ponownie. Szczegóły są w przewodniku na stronie Performance."
+  },
+  "sources": {
+    "title": "Aplikacje",
+    "emptyTitle": "Brak aplikacji",
+    "emptyDescription": "Najpierw dodaj źródło telemetrii.",
+    "measure": "Mierz {{name}}",
+    "unsupported": "Wysyła tylko logi; nie można mierzyć",
+    "off": "Bez pomiaru",
+    "waiting": "Czekam na pierwszy odczyt…",
+    "stale": "Prometheus przestał odczytywać tę aplikację",
+    "on": "Mierzona, ostatni odczyt {{time}}",
+    "checkAccess": "Sprawdź dostęp"
+  },
+  "problem": {
+    "TIMEOUT": "Aplikacja nie odpowiada na czas.",
+    "UNREACHABLE": "Nie można połączyć się z aplikacją.",
+    "HTTP_ERROR": "Aplikacja odpowiada błędem.",
+    "UNAUTHORIZED": "Aplikacja odrzuca dostęp zapisany dla tego źródła.",
+    "NOT_FOUND": "Pod tym adresem nie ma metryk.",
+    "TOO_LARGE": "Aplikacja podaje zbyt wiele metryk.",
+    "NO_METRICS": "Adres odpowiada, ale nie ma żadnej z metryk mierzonych przez Helpdesk.",
+    "CREDENTIAL_UNREADABLE": "Nie można odszyfrować zapisanego dostępu; zmienił się tajny klucz serwera.",
+    "INVALID_ADDRESS": "Adres lub zapisany dostęp jest nieprawidłowy."
+  },
+  "period": {
+    "label": "Okres",
+    "15m": "Ostatnie 15 minut",
+    "1h": "Ostatnia godzina",
+    "6h": "Ostatnie 6 godzin",
+    "24h": "Ostatnie 24 godziny",
+    "7d": "Ostatnie 7 dni",
+    "custom": "Własny",
+    "from": "Od",
+    "to": "Do",
+    "refresh": "Odśwież"
+  },
+  "create": {
+    "open": "Utwórz raport",
+    "title": "Nowy raport wydajności",
+    "description": "{{from}} – {{to}}. Raport można otwierać tak długo, jak Prometheus przechowuje te pomiary.",
+    "name": "Tytuł"
+  },
+  "reports": {
+    "title": "Raporty",
+    "emptyTitle": "Brak raportów",
+    "emptyDescription": "Otwórz mierzoną aplikację, wybierz okres i utwórz raport.",
+    "name": "Tytuł",
+    "application": "Aplikacja",
+    "period": "Okres",
+    "created": "Utworzono",
+    "delete": "Usuń {{title}}",
+    "deleteTitle": "Usunąć {{title}}?",
+    "deleteDescription": "Usuwany jest tylko raport; pomiary pozostają w Prometheusie.",
+    "notShown": "Nie można pokazać raportu",
+    "expiredTitle": "Brak pomiarów",
+    "expiredDescription": "Prometheus nie ma już pomiarów z tego okresu."
+  },
+  "view": {
+    "attention": "Wymaga uwagi",
+    "nothing": "W tym okresie nic nie budzi zastrzeżeń.",
+    "coverage": "Zmierzono {{measured}} z {{total}} min. Dane dotyczą tylko tego czasu.",
+    "value": "Wartość",
+    "change": "Zmiana",
+    "previous": "Poprzedni okres",
+    "compare": "Porównaj z",
+    "ofLimit": "z {{limit}}",
+    "noPercentiles": "Brak percentyli, ponieważ aplikacja nie publikuje histogramu czasu odpowiedzi. Ustawienie opisuje przewodnik.",
+    "emptyTitle": "Brak pomiarów w tym okresie",
+    "emptyDescription": "Włącz pomiar i odczekaj minutę lub dwie albo wybierz inny okres."
+  },
+  "group": {
+    "latency": "Czas odpowiedzi",
+    "traffic": "Ruch",
+    "reliability": "Niezawodność",
+    "resources": "Zasoby"
+  },
+  "figure": {
+    "latencyAvg": "Średnia",
+    "latencyP50": "Mediana",
+    "latencyP95": "95. percentyl",
+    "latencyP99": "99. percentyl",
+    "latencyMax": "Najwolniejsze żądanie",
+    "requests": "Żądania",
+    "requestRate": "Średnie tempo",
+    "requestRatePeak": "Najbardziej obciążona minuta",
+    "clientErrors": "Błędy klienta (4xx)",
+    "availability": "Dostępność",
+    "errorRate": "Udział błędów serwera (5xx)",
+    "serverErrors": "Błędy serwera (5xx)",
+    "errorLogs": "Wpisy ERROR w logach",
+    "restarts": "Restarty",
+    "cpuAvg": "CPU, średnio",
+    "cpuMax": "CPU, najwyżej",
+    "heapAvg": "Sterta, średnio",
+    "heapMax": "Sterta, najwyżej",
+    "gcShare": "Czas odśmiecania pamięci",
+    "threadsMax": "Wątki, najwyżej",
+    "dbActiveMax": "Połączenia z bazą, najwyżej",
+    "dbPendingMax": "Oczekujące na połączenie, najwyżej"
+  },
+  "finding": {
+    "availability": "Aplikacja odpowiedziała tylko na {{value}} odczytów.",
+    "errorRate": "{{value}} żądań zakończyło się błędem serwera.",
+    "latency": "Odpowiedzi są wolne: {{value}}.",
+    "slower": "Odpowiedzi trwają o {{value}} dłużej niż w porównaniu.",
+    "cpu": "Procesor jest obciążony: średnio {{value}}.",
+    "heap": "Sterta jest prawie pełna: średnio {{value}}.",
+    "gc": "Odśmiecanie pamięci zajmuje {{value}} czasu.",
+    "dbPending": "Żądania czekały na połączenie z bazą, jednocześnie do {{value}}.",
+    "restarts": "Aplikacja uruchomiła się ponownie. Restarty: {{value}}."
+  },
+  "chart": {
+    "latency": "Czas odpowiedzi",
+    "requests": "Żądania",
+    "errors": "Udział błędów serwera",
+    "cpu": "CPU",
+    "heap": "Sterta",
+    "gc": "Czas odśmiecania pamięci",
+    "threads": "Wątki",
+    "db": "Połączenia z bazą"
+  },
+  "series": {
+    "latencyAvg": "Średnia",
+    "latencyP95": "95. percentyl",
+    "requestRate": "Żądania",
+    "errorRate": "Błędy",
+    "cpu": "CPU",
+    "heap": "Sterta",
+    "gcShare": "GC",
+    "threads": "Wątki",
+    "dbActive": "Połączenia"
+  },
+  "endpoints": {
+    "title": "Endpointy według łącznego czasu odpowiedzi",
+    "endpoint": "Endpoint",
+    "requests": "Żądania",
+    "errors": "Błędy",
+    "average": "Średnia",
+    "max": "Najwolniejsze",
+    "share": "Udział w czasie",
+    "other": "Wszystkie pozostałe"
+  }
+}

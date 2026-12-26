@@ -4,18 +4,24 @@ import com.nominori.helpdesk.crypto.service.SecretCipher
 import com.nominori.helpdesk.project.event.ProjectDeletingEvent
 import com.nominori.helpdesk.project.service.ProjectService
 import com.nominori.helpdesk.telemetry.dto.LogQuery
+import com.nominori.helpdesk.telemetry.dto.MetricSample
 import com.nominori.helpdesk.telemetry.dto.MonitorStatusDto
 import com.nominori.helpdesk.telemetry.dto.MonitoredLogLine
 import com.nominori.helpdesk.telemetry.dto.MonitoringRequest
 import com.nominori.helpdesk.telemetry.dto.RecentLogsDto
+import com.nominori.helpdesk.telemetry.dto.ScrapeException
+import com.nominori.helpdesk.telemetry.dto.ScrapeProblem
 import com.nominori.helpdesk.telemetry.dto.TelemetrySourceDto
 import com.nominori.helpdesk.telemetry.dto.TelemetrySourceSaveRequest
 import com.nominori.helpdesk.telemetry.dto.TelemetrySourceSaved
 import com.nominori.helpdesk.telemetry.dto.toDto
 import com.nominori.helpdesk.telemetry.live.AppClient
+import com.nominori.helpdesk.telemetry.live.AppHttpException
 import com.nominori.helpdesk.telemetry.live.AppMonitors
 import com.nominori.helpdesk.telemetry.live.LiveSessions
 import com.nominori.helpdesk.telemetry.live.OtlpLogLine
+import com.nominori.helpdesk.telemetry.live.PrometheusText
+import com.nominori.helpdesk.telemetry.live.scrapeError
 import com.nominori.helpdesk.telemetry.model.TelemetryKind
 import com.nominori.helpdesk.telemetry.model.TelemetrySource
 import com.nominori.helpdesk.telemetry.repository.TelemetrySourceRepository
@@ -27,6 +33,7 @@ import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.support.TransactionSynchronization
 import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.net.URI
+import java.net.http.HttpTimeoutException
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.HexFormat
@@ -132,6 +139,46 @@ class TelemetryService(
         return RecentLogsDto(id, lines, matches.size, all.size)
     }
 
+    /**
+     * Reads the metrics [names] of a pulled source once, with its stored credential (ADR-0014), whether or not it is
+     * monitored. Throws [ScrapeException] when the application does not deliver them. Not transactional: a slow
+     * application must not hold a database connection.
+     */
+    fun scrapeMetrics(id: Long, names: Set<String>): List<MetricSample> {
+        val source = find(id)
+        require(source.kind.pulled) { "Only Actuator and Prometheus sources have metrics" }
+        val credential = try {
+            source.monitorCredential?.let(cipher::decrypt)
+        } catch (e: Exception) {
+            throw ScrapeException(ScrapeProblem.CREDENTIAL_UNREADABLE, "The stored token cannot be decrypted")
+        }
+        val base = source.baseUrl.orEmpty()
+        val url = if (source.kind == TelemetryKind.SPRING_ACTUATOR) "$base/actuator/prometheus" else base
+        // Causes are not attached: the JDK puts a rejected header value, the token, into its message.
+        val body = try {
+            val (status, body, _) = AppClient(AppClient.authorization(credential)).request(url, null, MAX_METRICS_BYTES + 1)
+            if (status !in 200..299) throw AppHttpException(status)
+            body
+        } catch (e: InterruptedException) {
+            throw e
+        } catch (e: Exception) {
+            throw ScrapeException(problemOf(e), scrapeError(e))
+        }
+        if (body.size > MAX_METRICS_BYTES) throw ScrapeException(ScrapeProblem.TOO_LARGE, "Metrics are larger than 8 MB")
+        val samples = PrometheusText.parse(body.decodeToString(), Int.MAX_VALUE, names).samples
+        if (samples.isEmpty()) throw ScrapeException(ScrapeProblem.NO_METRICS, "None of the measured metrics found")
+        return samples
+    }
+
+    private fun problemOf(e: Exception) = when {
+        e is AppHttpException && e.status in setOf(401, 403) -> ScrapeProblem.UNAUTHORIZED
+        e is AppHttpException && e.status == 404 -> ScrapeProblem.NOT_FOUND
+        e is AppHttpException -> ScrapeProblem.HTTP_ERROR
+        e is HttpTimeoutException -> ScrapeProblem.TIMEOUT
+        e is IllegalArgumentException -> ScrapeProblem.INVALID_ADDRESS
+        else -> ScrapeProblem.UNREACHABLE
+    }
+
     /** Starts the monitors of monitored sources when the application is up. */
     @EventListener(ApplicationReadyEvent::class)
     @Transactional(readOnly = true)
@@ -223,6 +270,7 @@ class TelemetryService(
     private fun find(id: Long) = sources.findById(id).orElseThrow { NoSuchElementException("Telemetry source not found") }
 
     private companion object {
+        const val MAX_METRICS_BYTES = 8 * 1024 * 1024
         val LEVELS = listOf("TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL")
     }
 }

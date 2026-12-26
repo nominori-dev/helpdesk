@@ -23,7 +23,7 @@ logging:
   file:
     name: ${DEMO_LOG_FILE:build/shop-api.log}
 demo:
-  # Bearer token helpdesk sends to /actuator/** (keep it in the helpdesk vault, never in helpdesk's database).
+  # Bearer token helpdesk sends to /actuator/** (from the helpdesk vault, or stored encrypted for monitoring).
   actuator-token: ${DEMO_ACTUATOR_TOKEN:demo-actuator-token}
   # Requests per second the built-in traffic generator sends to the shop's own API (0 = off).
   traffic-rps: ${DEMO_TRAFFIC_RPS:8}

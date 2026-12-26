@@ -26,6 +26,12 @@ is served on the main port and the Vite dev server proxies `/internal/api` to it
 CI runs all of these on every pull request and fails when the generated API client or the exported public API
 document is out of date.
 
+## Performance measuring in development
+
+Measuring needs a Prometheus ([guide](../guide/performance.md)). With the dev profile the internal API is on port 8080,
+so use your own Prometheus with the scrape job from the guide and `host.docker.internal:8080` as the backend, and
+start the backend with `HELPDESK_PROMETHEUS_URL=http://localhost:9090` and `HELPDESK_PROMETHEUS_TOKEN`.
+
 ## Layout
 
 - `src/main/kotlin/com/nominori/helpdesk/`: one package per feature slice (`report`, `project`, `connection`,

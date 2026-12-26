@@ -31,7 +31,7 @@
     "emptyTitle": "Brak źródeł telemetrii",
     "emptyDescription": "Dodaj aplikację Spring Boot, endpoint Prometheus lub strumień logów OpenTelemetry.",
     "deleteTitle": "Usunąć {{name}}?",
-    "deleteDescription": "Układ pulpitu zostanie usunięty. Otwarte sesje się zakończą."
+    "deleteDescription": "Układ pulpitu zostanie usunięty. Otwarte sesje się zakończą. Zapisane raporty wydajności tej aplikacji też zostaną usunięte."
   },
   "token": {
     "title": "Token podglądu dla {{name}}",

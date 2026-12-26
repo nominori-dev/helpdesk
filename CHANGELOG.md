@@ -6,6 +6,13 @@ Versions are `YYYY.M.N`: release year, month, and the number of the release with
 ## [Unreleased]
 
 ### Added
+- Performance measurements and reports for admins (ADR-0014, **Telemetry → Performance**): Helpdesk reads the metrics
+  of selected applications every 15 seconds and shows response times, traffic, errors, CPU, memory, database
+  connections and the slowest endpoints of any period up to 7 days. Periods can be saved as reports and compared.
+  Admins do not enter an application token for it: the one stored for the source is used, and it never leaves the
+  backend.
+- Optional `prometheus` service in `compose.yaml` that keeps these measurements outside Helpdesk's database. Off by
+  default; enabled with three settings in `.env` ([guide](https://github.com/nominori-dev/helpdesk/blob/master/docs/guide/performance.md)).
 - Plugins (ADR-0013, **Plugins** page for admins): external services that add connection types, pipeline actions,
   blocks on the report page, project tabs and pages. An admin installs a plugin from its address after reviewing what
   it asks for, and chooses its projects.
@@ -13,6 +20,13 @@ Versions are `YYYY.M.N`: release year, month, and the number of the release with
   Texts are anonymised.
 - Component library for plugin UI: 24 components that Helpdesk draws itself. Plugins cannot send CSS, HTML or scripts.
 - TypeScript SDK (`plugin-sdk/`) and an example plugin (`samples/plugin-demo`).
+
+### Changed
+- `compose.yaml` needs Docker Compose 2.23.1 or newer.
+
+### Fixed
+- An application that stops in the middle of an answer no longer blocks its background monitor or live session: the
+  answer is given up after 5 seconds.
 
 ## [2026.12.4] - 2026-12-24
 

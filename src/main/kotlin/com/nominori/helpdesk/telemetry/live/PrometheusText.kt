@@ -9,7 +9,8 @@ import com.nominori.helpdesk.telemetry.dto.MetricSample
 object PrometheusText {
     class Parsed(val types: Map<String, String>, val samples: List<MetricSample>)
 
-    fun parse(text: String, maxSamples: Int = 20_000): Parsed {
+    /** With [names], only samples of these metrics are kept (and counted against [maxSamples]). */
+    fun parse(text: String, maxSamples: Int = 20_000, names: Set<String>? = null): Parsed {
         val types = LinkedHashMap<String, String>()
         val samples = ArrayList<MetricSample>()
         for (raw in text.lineSequence()) {
@@ -20,6 +21,7 @@ object PrometheusText {
                 if (parts.size == 4 && parts[1] == "TYPE") types[parts[2]] = parts[3].lowercase()
                 continue
             }
+            if (names != null && line.takeWhile { it != '{' && !it.isWhitespace() } !in names) continue
             if (samples.size >= maxSamples) break
             parseSample(line)?.let(samples::add)
         }

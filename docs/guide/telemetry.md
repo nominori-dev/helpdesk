@@ -2,7 +2,8 @@
 
 The **Telemetry** page shows an application's logs and metrics live, while you watch. Helpdesk writes none of it
 to the database: close the page and the data is gone. Only
-sources with [background monitoring](#background-monitoring) keep their recent logs, in memory.
+sources with [background monitoring](#background-monitoring) keep their recent logs, in memory. To measure an
+application over time and create reports, see [Performance](performance.md).
 
 ## Try it
 
@@ -67,7 +68,7 @@ By default Helpdesk reads an application only while someone watches it. An admin
   the database, and a restart starts empty.
 - [AI agents](ai-agents.md) with the `telemetry:read` permission read these logs.
 - Pulled sources need the application token here. It is stored encrypted on the server and never shown again;
-  leave the field empty to keep the stored token.
+  leave the field empty to keep the stored token. [Performance measuring](performance.md) uses the same token.
 
 Watching a source in the web UI works as before, with the token from your browser vault.
 

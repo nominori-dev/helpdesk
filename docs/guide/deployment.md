@@ -1,15 +1,18 @@
 # Deployment
 
-Production runs three containers from [compose.yaml](https://github.com/nominori-dev/helpdesk/blob/master/compose.yaml):
+Production runs three containers, and optionally a fourth, from [compose.yaml](https://github.com/nominori-dev/helpdesk/blob/master/compose.yaml):
 
 | Service | Image | Published | Purpose |
 |---|---|---|---|
 | `mysql` | `mysql:8.4` | — | database; data in the `helpdesk-mysql` volume |
 | `backend` | `ghcr.io/nominori-dev/helpdesk-backend:<version>` | `8080` | public report API (`/api/v1`), plugin API (`/api/plugin/v1`) |
 | `frontend` | `ghcr.io/nominori-dev/helpdesk-frontend:<version>` | `127.0.0.1:8090` | admin UI; proxies `/internal/api` to `backend:8081` |
+| `prometheus` | `prom/prometheus` | — | optional: [performance measurements](performance.md); data in the `helpdesk-prometheus` volume |
 
 The internal API (8081) is reachable only on the compose network, through the frontend. Health and build info
 (8082, `/actuator/health`, `/actuator/info`) stay inside the backend container and drive its health check.
+
+The `prometheus` service starts only when it is enabled in `.env` ([how](performance.md#enable-it)).
 
 ## Install
 
@@ -48,6 +51,10 @@ checkout. For a private GitHub repository, sign in first: `docker login ghcr.io`
 All state is the MySQL database plus `HELPDESK_SECRET_KEY` from `.env`. Without that key, connection secrets in a
 backup cannot be decrypted, so store `.env` safely (it contains secrets) next to the dumps.
 
+If performance measuring is enabled, its measurements are in the `helpdesk-prometheus` volume and **not** in these
+dumps. Without them performance reports open empty; everything else is unaffected. To keep them, stop the `prometheus`
+service and copy its volume as shown for MySQL below.
+
 ```bash
 scripts/backup.sh                       # backups/helpdesk-YYYYmmdd-HHMMSS.sql.gz, keeps the newest 14 (KEEP=n)
 BACKUP_DIR=/mnt/backup scripts/backup.sh
@@ -85,6 +92,9 @@ scripts/backup.sh
 sed -i 's/^HELPDESK_VERSION=.*/HELPDESK_VERSION=2026.12.2/' .env   # the new release
 docker compose pull && docker compose up -d
 ```
+
+Take `compose.yaml` from the new release too (compare it with yours if you changed it). New settings are listed in
+`.env.example`; all of them are optional. `compose.yaml` needs Docker Compose 2.23.1 or newer.
 
 Database migrations run automatically when the backend starts. To roll back, set the previous version and restore
 the backup taken before the upgrade (migrations are not reversed).

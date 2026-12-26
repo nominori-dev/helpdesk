@@ -20,6 +20,7 @@ Status values: Proposed → Accepted → (Deprecated | Superseded by ADR-NNNN).
 | [0011](0011-mcp-agent-access.md) | AI agent access over MCP with per-user scoped tokens | Proposed |
 | [0012](0012-ui-layouts.md) | UI layouts as validated data | Accepted |
 | [0013](0013-plugins.md) | Plugins as external services with a component catalog | Proposed |
+| [0014](0014-performance-measurements.md) | Performance measurements and reports | Proposed |
 
 Milestone plan that applies these decisions: [milestone 1](../project/milestone-1-frontend-preparation.md).
 

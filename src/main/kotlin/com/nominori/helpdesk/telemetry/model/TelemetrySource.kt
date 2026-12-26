@@ -22,8 +22,8 @@ enum class TelemetryKind(val pulled: Boolean) {
 }
 
 /**
- * An application to watch. Configuration only: telemetry is never written to the database (ADR-0008). Monitored
- * sources keep recent logs in memory (ADR-0010).
+ * An application to watch. Configuration only (ADR-0008). Monitored sources keep recent logs in memory (ADR-0010);
+ * performance figures go to an optional Prometheus (ADR-0014).
  */
 @Entity
 @Table(name = "telemetry_source")
@@ -49,7 +49,7 @@ class TelemetrySource(
     /** Watched by the backend itself, without a viewer (ADR-0010): recent logs are kept in memory. */
     @Column(nullable = false)
     var monitored: Boolean = false,
-    /** Pulled sources: `Authorization` value for background monitoring, encrypted with SecretCipher. */
+    /** Pulled sources: `Authorization` value for background monitoring and performance measuring, encrypted with SecretCipher. */
     @Column(name = "monitor_credential")
     var monitorCredential: String? = null,
     /** Opaque JSON owned by the frontend: the panels of the source's dashboard. */

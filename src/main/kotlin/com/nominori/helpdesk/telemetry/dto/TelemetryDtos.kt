@@ -24,11 +24,13 @@ data class TelemetrySourceDto(
     val monitored: Boolean = false,
     /** Pulled sources: a monitoring credential is stored (it is never returned). */
     val hasMonitorCredential: Boolean = false,
+    /** Helpdesk can read metrics from it: performance can be measured (ADR-0014). */
+    val hasMetrics: Boolean = false,
 )
 
 fun TelemetrySource.toDto() = TelemetrySourceDto(
     id!!, projectId, name, kind, baseUrl, serviceName, scrapeIntervalSeconds, viewTokenHash != null, dashboard,
-    monitored, monitorCredential != null,
+    monitored, monitorCredential != null, kind.pulled,
 )
 
 data class TelemetrySourceSaveRequest(
@@ -120,3 +122,27 @@ data class LogQuery(val minLevel: String? = null, val contains: String? = null, 
 
 /** Newest-last lines matching a [LogQuery]; [matched] counts all matches before the limit was applied. */
 data class RecentLogsDto(val sourceId: Long, val lines: List<MonitoredLogLine>, val matched: Int, val buffered: Int)
+
+// --- reading metrics for other slices (ADR-0014) ----------------------------------------------------------------
+
+/** Why metrics could not be read. [applicationDown]: the application's fault, not a matter of configuration. */
+enum class ScrapeProblem(val applicationDown: Boolean) {
+    /** No answer in time. */
+    TIMEOUT(true),
+    UNREACHABLE(true),
+    /** An HTTP error other than those below. */
+    HTTP_ERROR(true),
+    /** 401 or 403: the stored credential is missing or not accepted. */
+    UNAUTHORIZED(false),
+    /** 404: the metrics endpoint is not exposed. */
+    NOT_FOUND(false),
+    TOO_LARGE(false),
+    /** The endpoint answers without any of the wanted metrics. */
+    NO_METRICS(false),
+    /** The stored credential cannot be decrypted: `helpdesk.secret-key` has changed. */
+    CREDENTIAL_UNREADABLE(false),
+    INVALID_ADDRESS(false),
+}
+
+/** [message] is safe to show and log: it never contains the credential. */
+class ScrapeException(val problem: ScrapeProblem, message: String) : RuntimeException(message)

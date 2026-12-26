@@ -1,6 +1,6 @@
 # 0008. Live-only telemetry
 
-- Status: Proposed; partly superseded by [ADR-0010](0010-background-app-monitoring.md) (monitored sources keep recent logs in memory)
+- Status: Proposed; partly superseded by [ADR-0010](0010-background-app-monitoring.md) (monitored sources keep recent logs in memory); [ADR-0014](0014-performance-measurements.md) adds measurements over time, in Prometheus
 - Date: 2026-12-12
 
 ## Context

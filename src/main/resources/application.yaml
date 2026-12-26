@@ -67,6 +67,14 @@ helpdesk:
       health-interval: 30s
       # Pause after /actuator/logfile answered 404.
       log-retry-interval: 1m
+  # Performance measurements and reports (ADR-0014), kept in an optional Prometheus. Off while the URL is empty.
+  performance:
+    prometheus-url: ${HELPDESK_PROMETHEUS_URL:}
+    # Prometheus sends this bearer token when it reads /prometheus/targets on the internal port.
+    prometheus-token: ${HELPDESK_PROMETHEUS_TOKEN:}
+    # Sources measured at the same time.
+    max-sources: 20
+    max-reports-per-source: 100
   # Agent access (ADR-0011): MCP at /mcp with its OAuth server. Base URL agents use; empty: the request's origin.
   mcp:
     base-url: ${HELPDESK_MCP_BASE_URL:}
