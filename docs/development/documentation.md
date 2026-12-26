@@ -1,6 +1,9 @@
 # Documentation
 
-This site is built with [VitePress](https://vitepress.dev) from the Markdown files in `docs/` of the repository.
+The public site is built with [VitePress](https://vitepress.dev) from `docs/`. It contains only what people who use and
+run Helpdesk need: `guide/`, `reference/` and the changelog. The other folders are for contributors and are read in the
+repository (`srcExclude` in `docs/.vitepress/config.ts`).
+
 Docs change in the same pull request as the code they describe.
 
 ```bash
@@ -19,7 +22,8 @@ npm --prefix docs run build    # static site in docs/.vitepress/dist; fails on d
 | `adr/` | Architecture decisions, one numbered file each; a changed decision gets a new ADR. |
 | `project/` | Milestone plans. |
 
-New pages need an entry in the sidebar in `docs/.vitepress/config.ts`. Link to other pages with relative `.md`
+New site pages need an entry in the sidebar in `docs/.vitepress/config.ts` and must not link to contributor folders
+(the build fails on such dead links). Link to other pages with relative `.md`
 paths, so the links work both on GitHub and on the site. Link to files outside `docs/` with full GitHub URLs.
 
 ## API reference

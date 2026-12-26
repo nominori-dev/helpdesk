@@ -7,7 +7,7 @@ It has two parts, deployed together:
 
 - **Backend**: Kotlin and Spring Boot with MySQL. It serves only APIs: the **public API** (`/api/v1`) that your apps
   send reports to with a project API key, and the **internal API** (`/internal/api`) for the admin UI, on its own
-  port ([ADR-0001](../adr/0001-split-public-and-internal-api.md)).
+  port.
 - **Admin UI**: a React app behind nginx, reachable only from your internal network. It is where you triage
   reports, edit pipelines and manage connections and users.
 

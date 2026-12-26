@@ -12,15 +12,12 @@ export default defineConfig({
   lastUpdated: true,
   // esbuild 0.28 cannot lower destructuring to VitePress's default es2020-era targets
   vite: { build: { target: 'es2022' } },
-  // GitHub shows README.md for a folder; the site serves it as the folder's index page.
-  rewrites: { 'adr/README.md': 'adr/index.md' },
-  srcExclude: ['node_modules/**', 'scripts/**'],
+  // The site is for people who use and run Helpdesk; contributor docs are read in the repository.
+  srcExclude: ['node_modules/**', 'scripts/**', 'adr/**', 'development/**', 'project/**'],
   themeConfig: {
     nav: [
       { text: 'Guide', link: '/guide/', activeMatch: '^/guide/' },
       { text: 'API', link: '/reference/api', activeMatch: '^/reference/' },
-      { text: 'Development', link: '/development/', activeMatch: '^/development/' },
-      { text: 'Decisions', link: '/adr/', activeMatch: '^/adr/' },
       { text: 'Changelog', link: '/changelog' },
     ],
     sidebar: {
@@ -112,7 +109,6 @@ export default defineConfig({
     },
     search: { provider: 'local' },
     socialLinks: [{ icon: 'github', link: repo }],
-    editLink: { pattern: `${repo}/edit/master/docs/:path`, text: 'Edit this page on GitHub' },
     outline: [2, 3],
   },
 })
