@@ -20,6 +20,10 @@ data class StepDto(
     val minSeverity: Severity?,
     val stopOnFailure: Boolean,
     val enabled: Boolean,
+    /** Name of the action, e.g. "GitHub issue" or the name a plugin gives it. */
+    val typeLabel: String = type.label,
+    /** Which plugin action this is, when [type] is PLUGIN. */
+    val pluginType: String? = null,
 )
 
 data class StepSaveRequest(
@@ -31,6 +35,7 @@ data class StepSaveRequest(
     val minSeverity: Severity? = null,
     val stopOnFailure: Boolean = false,
     val enabled: Boolean = true,
+    val pluginType: String? = null,
 )
 
 data class StepExecutionDto(
@@ -39,9 +44,10 @@ data class StepExecutionDto(
     val status: ExecStatus,
     val resultUrl: String?,
     val message: String?,
+    val stepLabel: String = stepType.label,
 )
 
-fun StepExecution.toDto() = StepExecutionDto(startedAt, stepType, status, resultUrl, message)
+fun StepExecution.toDto() = StepExecutionDto(startedAt, stepType, status, resultUrl, message, stepLabel ?: stepType.label)
 
 /** What a [PipelineProgressDto] reports: a run started, one step finished, or the run ended. */
 enum class ProgressKind { RUN_STARTED, STEP, RUN_FINISHED }

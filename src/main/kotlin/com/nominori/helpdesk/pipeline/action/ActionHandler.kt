@@ -13,7 +13,7 @@ import tools.jackson.databind.json.JsonMapper
  * Template variables (all report text is anonymised) plus outputs of earlier steps
  * (e.g. `steps.github.url`).
  */
-class ActionContext(val vars: MutableMap<String, String>) {
+class ActionContext(val vars: MutableMap<String, String>, val projectId: Long? = null) {
     val title: String get() = vars["report.title"].orEmpty()
     val summary: String get() = vars["summary"].orEmpty()
 }
@@ -56,6 +56,10 @@ class ActionRegistry(handlers: List<ActionHandler>) {
 
 object Templates {
     private val placeholder = Regex("\\{\\{\\s*([\\w.]+)\\s*}}")
+
+    /** Fills in `{{report.title}}` and the like as plain text. */
+    fun render(template: String, vars: Map<String, String>): String =
+        placeholder.replace(template) { vars[it.groupValues[1]].orEmpty() }
 
     fun render(template: String, vars: Map<String, String>, jsonEscape: Boolean, json: JsonMapper): String =
         placeholder.replace(template) { m ->

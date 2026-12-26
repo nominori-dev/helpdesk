@@ -20,4 +20,7 @@ export interface StepDto {
   minSeverity?: StepDtoMinSeverity;
   stopOnFailure: boolean;
   enabled: boolean;
+  typeLabel: string;
+  /** @nullable */
+  pluginType?: string | null;
 }

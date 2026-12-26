@@ -1,4 +1,4 @@
-import { Globe } from 'lucide-react'
+import { Globe, Puzzle } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { ConnectionTypeDto } from '@/lib/api/generated/model'
 
@@ -6,7 +6,11 @@ export const TYPE_ICON: Record<ConnectionTypeDto['type'], ReactNode> = {
   GITHUB: <GithubMark />,
   GITLAB: <GitlabMark />,
   CUSTOM_HTTP: <Globe className="size-4" />,
+  PLUGIN: <Puzzle className="size-4" />,
 }
+
+/** Identifies a type: all plugin types share the type PLUGIN and differ in `pluginType`. */
+export const typeId = (x: { type: string; pluginType?: string | null }) => x.pluginType ?? x.type
 
 function GithubMark() {
   return (

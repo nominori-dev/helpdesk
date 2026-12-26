@@ -12,4 +12,5 @@ export const StepWriteRequestType = {
   GITHUB: 'GITHUB',
   GITLAB: 'GITLAB',
   CUSTOM_HTTP: 'CUSTOM_HTTP',
+  PLUGIN: 'PLUGIN',
 } as const;

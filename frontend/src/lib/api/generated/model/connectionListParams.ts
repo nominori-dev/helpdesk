@@ -5,4 +5,5 @@ import type { ConnectionListType } from './connectionListType';
 
 export type ConnectionListParams = {
   type?: ConnectionListType;
+  pluginType?: string;
 };

@@ -1,0 +1,516 @@
+{
+  "maxDepth" : 8,
+  "maxNodes" : 400,
+  "root" : [ "Text", "Heading", "Markdown", "Code", "Badge", "Link", "KeyValue", "Stat", "Table", "List", "Progress", "BarChart", "Callout", "EmptyState", "Divider", "Button", "Stack", "Row", "Grid", "Card", "Form" ],
+  "components" : [ {
+    "name" : "Stack",
+    "description" : "Children below each other.",
+    "props" : [ {
+      "name" : "gap",
+      "kind" : "choice",
+      "description" : "Space between the children",
+      "values" : [ "medium", "small", "large" ]
+    } ],
+    "children" : [ "Text", "Heading", "Markdown", "Code", "Badge", "Link", "KeyValue", "Stat", "Table", "List", "Progress", "BarChart", "Callout", "EmptyState", "Divider", "Button", "Stack", "Row", "Grid", "Card", "Form" ]
+  }, {
+    "name" : "Row",
+    "description" : "Small children beside each other, such as badges and buttons. Wraps when there is no room.",
+    "props" : [ {
+      "name" : "gap",
+      "kind" : "choice",
+      "description" : "Space between the children",
+      "values" : [ "small", "medium", "large" ]
+    } ],
+    "children" : [ "Text", "Badge", "Link", "Button" ]
+  }, {
+    "name" : "Grid",
+    "description" : "Children in equal columns; fewer columns where there is no room.",
+    "props" : [ {
+      "name" : "columns",
+      "kind" : "choice",
+      "description" : "Most columns to use",
+      "values" : [ "2", "3", "4" ]
+    }, {
+      "name" : "gap",
+      "kind" : "choice",
+      "description" : "Space between the children",
+      "values" : [ "medium", "small", "large" ]
+    } ],
+    "children" : [ "Text", "Heading", "Markdown", "Code", "Badge", "Link", "KeyValue", "Stat", "Table", "List", "Progress", "BarChart", "Callout", "EmptyState", "Divider", "Button", "Card", "Stack" ]
+  }, {
+    "name" : "Card",
+    "description" : "A framed group. Cards cannot contain cards.",
+    "props" : [ {
+      "name" : "title",
+      "kind" : "text",
+      "description" : "Title of the card",
+      "max" : 80
+    } ],
+    "children" : [ "Text", "Heading", "Markdown", "Code", "Badge", "Link", "KeyValue", "Stat", "Table", "List", "Progress", "BarChart", "Callout", "EmptyState", "Divider", "Button", "Stack", "Row", "Grid", "Form" ]
+  }, {
+    "name" : "Divider",
+    "description" : "A thin line between groups.",
+    "props" : [ ]
+  }, {
+    "name" : "Heading",
+    "description" : "Title of a group.",
+    "props" : [ {
+      "name" : "text",
+      "kind" : "text",
+      "description" : "The title",
+      "required" : true,
+      "max" : 120
+    } ]
+  }, {
+    "name" : "Text",
+    "description" : "A paragraph. Line breaks are kept.",
+    "props" : [ {
+      "name" : "text",
+      "kind" : "text",
+      "description" : "The text",
+      "required" : true,
+      "max" : 5000
+    }, {
+      "name" : "tone",
+      "kind" : "choice",
+      "description" : "Colour with a meaning",
+      "values" : [ "default", "muted", "success", "warning", "danger" ]
+    }, {
+      "name" : "size",
+      "kind" : "choice",
+      "description" : "Text size",
+      "values" : [ "medium", "small" ]
+    } ]
+  }, {
+    "name" : "Markdown",
+    "description" : "Formatted text: headings, lists, links, tables and code. HTML and images are not shown.",
+    "props" : [ {
+      "name" : "text",
+      "kind" : "text",
+      "description" : "Markdown",
+      "required" : true,
+      "max" : 50000
+    } ]
+  }, {
+    "name" : "Code",
+    "description" : "Preformatted text such as a log.",
+    "props" : [ {
+      "name" : "text",
+      "kind" : "text",
+      "description" : "The text",
+      "required" : true,
+      "max" : 50000
+    } ]
+  }, {
+    "name" : "Badge",
+    "description" : "A short status.",
+    "props" : [ {
+      "name" : "text",
+      "kind" : "text",
+      "description" : "The status",
+      "required" : true,
+      "max" : 40
+    }, {
+      "name" : "tone",
+      "kind" : "choice",
+      "description" : "Colour with a meaning",
+      "values" : [ "default", "info", "success", "warning", "danger" ]
+    } ]
+  }, {
+    "name" : "Link",
+    "description" : "A link to a website or to a report. Needs `href` or `reportId`.",
+    "props" : [ {
+      "name" : "text",
+      "kind" : "text",
+      "description" : "The link's text",
+      "required" : true,
+      "max" : 200
+    }, {
+      "name" : "href",
+      "kind" : "url",
+      "description" : "Opens this http(s) address in a new tab"
+    }, {
+      "name" : "reportId",
+      "kind" : "number",
+      "description" : "Opens this report in Helpdesk",
+      "min" : 1,
+      "max" : 9000000000000000
+    } ]
+  }, {
+    "name" : "KeyValue",
+    "description" : "Names with their values.",
+    "props" : [ {
+      "name" : "items",
+      "kind" : "items",
+      "description" : "The pairs",
+      "required" : true,
+      "maxItems" : 50,
+      "fields" : [ {
+        "name" : "label",
+        "kind" : "text",
+        "description" : "Name",
+        "required" : true,
+        "max" : 80
+      }, {
+        "name" : "value",
+        "kind" : "text",
+        "description" : "Value",
+        "required" : true,
+        "max" : 500
+      }, {
+        "name" : "href",
+        "kind" : "url",
+        "description" : "Opens this http(s) address in a new tab"
+      }, {
+        "name" : "reportId",
+        "kind" : "number",
+        "description" : "Opens this report in Helpdesk",
+        "min" : 1,
+        "max" : 9000000000000000
+      } ]
+    } ]
+  }, {
+    "name" : "Stat",
+    "description" : "One important number.",
+    "props" : [ {
+      "name" : "label",
+      "kind" : "text",
+      "description" : "What it counts",
+      "required" : true,
+      "max" : 60
+    }, {
+      "name" : "value",
+      "kind" : "text",
+      "description" : "The number, formatted",
+      "required" : true,
+      "max" : 30
+    }, {
+      "name" : "hint",
+      "kind" : "text",
+      "description" : "Small text below it",
+      "max" : 120
+    }, {
+      "name" : "tone",
+      "kind" : "choice",
+      "description" : "Colour with a meaning",
+      "values" : [ "default", "info", "success", "warning", "danger" ]
+    } ]
+  }, {
+    "name" : "Table",
+    "description" : "Rows and columns. Scrolls sideways when there is no room.",
+    "props" : [ {
+      "name" : "columns",
+      "kind" : "items",
+      "description" : "The columns",
+      "required" : true,
+      "maxItems" : 8,
+      "fields" : [ {
+        "name" : "label",
+        "kind" : "text",
+        "description" : "Header",
+        "required" : true,
+        "max" : 60
+      }, {
+        "name" : "align",
+        "kind" : "choice",
+        "description" : "Alignment; numbers go right",
+        "values" : [ "left", "right" ]
+      } ]
+    }, {
+      "name" : "rows",
+      "kind" : "items",
+      "description" : "The rows; a row with a link can be opened",
+      "required" : true,
+      "maxItems" : 100,
+      "fields" : [ {
+        "name" : "cells",
+        "kind" : "textList",
+        "description" : "One text per column",
+        "required" : true,
+        "maxItems" : 8,
+        "max" : 500
+      }, {
+        "name" : "href",
+        "kind" : "url",
+        "description" : "Opens this http(s) address in a new tab"
+      }, {
+        "name" : "reportId",
+        "kind" : "number",
+        "description" : "Opens this report in Helpdesk",
+        "min" : 1,
+        "max" : 9000000000000000
+      } ]
+    } ]
+  }, {
+    "name" : "List",
+    "description" : "Items below each other, each with an optional second line, status and link.",
+    "props" : [ {
+      "name" : "items",
+      "kind" : "items",
+      "description" : "The items",
+      "required" : true,
+      "maxItems" : 100,
+      "fields" : [ {
+        "name" : "title",
+        "kind" : "text",
+        "description" : "First line",
+        "required" : true,
+        "max" : 200
+      }, {
+        "name" : "description",
+        "kind" : "text",
+        "description" : "Second line",
+        "max" : 500
+      }, {
+        "name" : "badge",
+        "kind" : "text",
+        "description" : "Status at the end",
+        "max" : 40
+      }, {
+        "name" : "tone",
+        "kind" : "choice",
+        "description" : "Colour of the status",
+        "values" : [ "default", "info", "success", "warning", "danger" ]
+      }, {
+        "name" : "href",
+        "kind" : "url",
+        "description" : "Opens this http(s) address in a new tab"
+      }, {
+        "name" : "reportId",
+        "kind" : "number",
+        "description" : "Opens this report in Helpdesk",
+        "min" : 1,
+        "max" : 9000000000000000
+      } ]
+    } ]
+  }, {
+    "name" : "Progress",
+    "description" : "A progress bar.",
+    "props" : [ {
+      "name" : "value",
+      "kind" : "number",
+      "description" : "Percent",
+      "required" : true,
+      "min" : 0,
+      "max" : 100
+    }, {
+      "name" : "label",
+      "kind" : "text",
+      "description" : "Text above it",
+      "max" : 120
+    } ]
+  }, {
+    "name" : "BarChart",
+    "description" : "Horizontal bars to compare a few numbers.",
+    "props" : [ {
+      "name" : "items",
+      "kind" : "items",
+      "description" : "The bars",
+      "required" : true,
+      "maxItems" : 20,
+      "fields" : [ {
+        "name" : "label",
+        "kind" : "text",
+        "description" : "Name",
+        "required" : true,
+        "max" : 80
+      }, {
+        "name" : "value",
+        "kind" : "number",
+        "description" : "Length of the bar",
+        "required" : true,
+        "min" : 0,
+        "max" : 1000000000000
+      } ]
+    } ]
+  }, {
+    "name" : "Callout",
+    "description" : "A framed message.",
+    "props" : [ {
+      "name" : "text",
+      "kind" : "text",
+      "description" : "The message",
+      "required" : true,
+      "max" : 1000
+    }, {
+      "name" : "title",
+      "kind" : "text",
+      "description" : "Title",
+      "max" : 120
+    }, {
+      "name" : "tone",
+      "kind" : "choice",
+      "description" : "Colour with a meaning",
+      "values" : [ "default", "info", "success", "warning", "danger" ]
+    } ]
+  }, {
+    "name" : "EmptyState",
+    "description" : "Shown instead of content when there is none.",
+    "props" : [ {
+      "name" : "title",
+      "kind" : "text",
+      "description" : "What is missing",
+      "required" : true,
+      "max" : 120
+    }, {
+      "name" : "description",
+      "kind" : "text",
+      "description" : "What to do about it",
+      "max" : 300
+    } ]
+  }, {
+    "name" : "Button",
+    "description" : "Calls the plugin with `action`.",
+    "props" : [ {
+      "name" : "label",
+      "kind" : "text",
+      "description" : "The button's text",
+      "required" : true,
+      "max" : 40
+    }, {
+      "name" : "action",
+      "kind" : "name",
+      "description" : "Sent to the plugin when pressed",
+      "required" : true
+    }, {
+      "name" : "values",
+      "kind" : "textMap",
+      "description" : "Sent to the plugin with the action"
+    }, {
+      "name" : "variant",
+      "kind" : "choice",
+      "description" : "Importance. `danger` always asks for confirmation.",
+      "values" : [ "secondary", "primary", "danger" ]
+    }, {
+      "name" : "confirm",
+      "kind" : "text",
+      "description" : "Question to confirm before the plugin is called",
+      "max" : 300
+    } ]
+  }, {
+    "name" : "Form",
+    "description" : "Fields with a submit button, which calls the plugin with `action` and the values by field name.",
+    "props" : [ {
+      "name" : "action",
+      "kind" : "name",
+      "description" : "Sent to the plugin when submitted",
+      "required" : true
+    }, {
+      "name" : "submitLabel",
+      "kind" : "text",
+      "description" : "Text of the submit button",
+      "max" : 40
+    } ],
+    "children" : [ "TextField", "SelectField", "SwitchField", "Text", "Divider" ]
+  }, {
+    "name" : "TextField",
+    "description" : "Text input, only inside a form. There is no password field: secrets belong into connections.",
+    "props" : [ {
+      "name" : "name",
+      "kind" : "name",
+      "description" : "Name of the value",
+      "required" : true
+    }, {
+      "name" : "label",
+      "kind" : "text",
+      "description" : "Label",
+      "required" : true,
+      "max" : 80
+    }, {
+      "name" : "value",
+      "kind" : "text",
+      "description" : "Initial value",
+      "max" : 5000
+    }, {
+      "name" : "placeholder",
+      "kind" : "text",
+      "description" : "Example shown while empty",
+      "max" : 200
+    }, {
+      "name" : "hint",
+      "kind" : "text",
+      "description" : "Help below the field",
+      "max" : 200
+    }, {
+      "name" : "required",
+      "kind" : "flag",
+      "description" : "Cannot be left empty"
+    }, {
+      "name" : "multiline",
+      "kind" : "flag",
+      "description" : "Several lines"
+    } ]
+  }, {
+    "name" : "SelectField",
+    "description" : "Choice of one option, only inside a form.",
+    "props" : [ {
+      "name" : "name",
+      "kind" : "name",
+      "description" : "Name of the value",
+      "required" : true
+    }, {
+      "name" : "label",
+      "kind" : "text",
+      "description" : "Label",
+      "required" : true,
+      "max" : 80
+    }, {
+      "name" : "value",
+      "kind" : "text",
+      "description" : "Initially chosen option",
+      "max" : 200
+    }, {
+      "name" : "hint",
+      "kind" : "text",
+      "description" : "Help below the field",
+      "max" : 200
+    }, {
+      "name" : "required",
+      "kind" : "flag",
+      "description" : "An option must be chosen"
+    }, {
+      "name" : "options",
+      "kind" : "items",
+      "description" : "The options",
+      "required" : true,
+      "maxItems" : 100,
+      "fields" : [ {
+        "name" : "value",
+        "kind" : "text",
+        "description" : "Sent to the plugin",
+        "required" : true,
+        "max" : 200
+      }, {
+        "name" : "label",
+        "kind" : "text",
+        "description" : "Shown to the user",
+        "required" : true,
+        "max" : 120
+      } ]
+    } ]
+  }, {
+    "name" : "SwitchField",
+    "description" : "On or off, only inside a form. Its value is `true` or `false`.",
+    "props" : [ {
+      "name" : "name",
+      "kind" : "name",
+      "description" : "Name of the value",
+      "required" : true
+    }, {
+      "name" : "label",
+      "kind" : "text",
+      "description" : "Label",
+      "required" : true,
+      "max" : 80
+    }, {
+      "name" : "hint",
+      "kind" : "text",
+      "description" : "Help below the field",
+      "max" : 200
+    }, {
+      "name" : "value",
+      "kind" : "flag",
+      "description" : "Initially on"
+    } ]
+  } ]
+}

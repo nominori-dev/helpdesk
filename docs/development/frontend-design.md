@@ -46,6 +46,16 @@ Rules for components:
 - Below 640 px every option falls back to one column.
 - Whatever can be hidden needs a visible way back (`HiddenItems`, the *More* menu, the board's counters).
 
+### 3.2 Plugins
+
+[Plugins](plugins.md) add blocks, tabs and pages ([ADR-0013](../adr/0013-plugins.md)) as data that `PluginView` draws:
+
+- The host owns the frame: title, name of the plugin, loading, failure and retry. A plugin fills only the inside.
+- A new component goes into `UiCatalog.kt` first; then regenerate the types and add it to
+  `features/plugins/components.tsx`, built from the same parts as the rest of the UI. It has choices with meaning
+  (`tone`, `variant`), never colours, sizes or class names.
+- Every component must work in the narrow side column of a report and on a phone.
+
 ## 4. Motion spec
 
 Defaults (tunable in one `motion.ts` file):
@@ -105,6 +115,8 @@ sliding background (`layoutId` on the hover layer). Selecting a row animates int
 | `/projects` | Projects | Cards or table; create; API key shown once in a reveal-and-copy dialog |
 | `/projects/:id` | Project | Tabs: **Pipeline** (step list, drag to reorder 4.1, enable switch, step sheet with dynamic form + "Test step"), **Settings** (rename, rotate key, delete) |
 | `/connections` | Connections | Grouped by type; sheet with dynamic form, write-only secrets ("••••• set"), "Test connection" result inline |
+| `/plugins` | Plugins (admin) | Install from an address after a review of permissions; switch, projects, update, credentials, remove; last failure |
+| `/plugin/:plugin/:page` | Page of a plugin | In the *More* menu and ⌘K |
 | `/users` | Users (admin) | Table; create, role, enable, reset password, delete |
 | `/settings` | Settings | Profile, password, theme (system/light/dark), accent, language |
 | ⌘K | Command menu | Jump to page, report by id/title, project; actions (new issue, toggle theme, switch layout or language) |

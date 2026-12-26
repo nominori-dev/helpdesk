@@ -2,6 +2,9 @@ package com.nominori.helpdesk.report.event
 
 import com.nominori.helpdesk.report.dto.WorkflowStatus
 
+/** Published inside the transaction that stores a new report, whatever its source (durable; plugins subscribe to it). */
+data class ReportCreatedEvent(val reportId: Long)
+
 /** Published after a report has been attached to a project; triggers the project's pipeline. */
 data class ReportAttachedEvent(val reportId: Long)
 

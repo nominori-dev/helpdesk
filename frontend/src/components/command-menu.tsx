@@ -16,6 +16,8 @@ import {
 import { SeverityBadge } from '@/components/status'
 import { layoutText } from '@/features/layout/labels'
 import { CUSTOMIZE_NS } from '@/features/layout/namespaces'
+import { PLUGIN_ICON } from '@/features/plugins/icons'
+import { usePluginUi } from '@/features/plugins/use-plugin-ui'
 import { useNewIssue } from '@/features/reports/new-issue'
 import { LANGUAGE_NAMES, LANGUAGES } from '@/i18n'
 import { errorMessage } from '@/lib/api/errors'
@@ -51,6 +53,7 @@ export function CommandMenu({ open, onOpenChange, isAdmin }: { open: boolean; on
     { query: { enabled: open && searching, placeholderData: keepPreviousData, staleTime: 10_000 } },
   )
   const projects = useProjectList({ query: { enabled: open && isAdmin } })
+  const pluginPages = usePluginUi('page')
   const needle = query.trim().toLowerCase()
   const matchingProjects = needle ? (projects.data ?? []).filter((p) => p.name.toLowerCase().includes(needle)).slice(0, 5) : []
 
@@ -111,6 +114,15 @@ export function CommandMenu({ open, onOpenChange, isAdmin }: { open: boolean; on
               {t(`common:${item.labelKey}`)}
             </CommandItem>
           ))}
+          {pluginPages.map((ui) => {
+            const Icon = PLUGIN_ICON[ui.icon]
+            return (
+              <CommandItem key={`${ui.plugin}/${ui.key}`} value={`plugin ${ui.plugin}/${ui.key}`} keywords={[ui.title, ui.pluginName]} onSelect={() => run(() => void navigate({ to: '/plugin/$plugin/$page', params: { plugin: ui.plugin, page: ui.key } }))}>
+                <Icon />
+                {ui.title}
+              </CommandItem>
+            )
+          })}
         </CommandGroup>
         <CommandSeparator />
         <CommandGroup heading={t('common:command.preferences')}>

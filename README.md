@@ -15,8 +15,9 @@ Collects bug reports from your apps, routes them by project, and runs a per-proj
 </details>
 
 - **Backend** (repository root): Kotlin, Spring Boot, MySQL. API only: the public report API (`/api/v1`, API keys)
-  and the internal API for the admin UI (`/internal/api`, own port). Decisions: [docs/adr](docs/adr/README.md).
+  the plugin API (`/api/plugin/v1`) and the internal API for the admin UI (`/internal/api`, own port). Decisions: [docs/adr](docs/adr/README.md).
 - **Admin frontend** ([frontend/](frontend/README.md)): React SPA served by nginx next to the backend.
+- **Plugins** ([plugin-sdk/](plugin-sdk/README.md)): external services that add connections, pipeline actions and UI.
 
 Current version: see [VERSION](VERSION) and the [changelog](CHANGELOG.md).
 
@@ -48,5 +49,6 @@ The full documentation is a VitePress site built from [docs/](docs/): `npm --pre
 - [Introduction and first steps](docs/guide/index.md)
 - [Sending reports](docs/guide/sending-reports.md) and the [public API](docs/reference/public-api.json) (OpenAPI; rendered on the site)
 - [Deployment, backups, upgrades](docs/guide/deployment.md)
+- [Plugins](docs/guide/plugins.md) and [building them](docs/development/plugins.md)
 - [Local setup](docs/development/index.md) and [releasing](docs/development/releasing.md)
 - [Architecture decisions](docs/adr/README.md)

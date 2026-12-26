@@ -1,7 +1,9 @@
 package com.nominori.helpdesk.pipeline.service
 
 import com.nominori.helpdesk.connection.dto.ActionResult
+import com.nominori.helpdesk.connection.dto.ConnectionDto
 import com.nominori.helpdesk.connection.dto.FieldSpec
+import com.nominori.helpdesk.connection.model.ConnectionType
 import com.nominori.helpdesk.connection.service.ConfigCodec
 import com.nominori.helpdesk.connection.service.ConnectionService
 import com.nominori.helpdesk.pipeline.action.ActionContext
@@ -9,7 +11,11 @@ import com.nominori.helpdesk.pipeline.action.ActionRegistry
 import com.nominori.helpdesk.pipeline.dto.StepDto
 import com.nominori.helpdesk.pipeline.dto.StepExecutionDto
 import com.nominori.helpdesk.pipeline.dto.StepSaveRequest
+import com.nominori.helpdesk.pipeline.dto.StepTypeDto
 import com.nominori.helpdesk.pipeline.dto.toDto
+import com.nominori.helpdesk.pipeline.extension.PluginStepGateway
+import com.nominori.helpdesk.pipeline.extension.PluginStepType
+import com.nominori.helpdesk.pipeline.extension.PluginStepUsage
 import com.nominori.helpdesk.pipeline.model.PipelineStep
 import com.nominori.helpdesk.pipeline.model.StepType
 import com.nominori.helpdesk.pipeline.repository.PipelineStepRepository
@@ -39,9 +45,41 @@ class PipelineServiceImpl(
     private val runner: PipelineRunner,
     private val summaries: SummaryGenerator,
     private val publisher: ApplicationEventPublisher,
-) : PipelineService {
+    private val plugins: PluginStepGateway,
+) : PipelineService, PluginStepUsage {
 
-    override fun fields(type: StepType): List<FieldSpec> = actions.handler(type).fields
+    override fun types(): List<StepTypeDto> =
+        (StepType.entries - StepType.PLUGIN).map { StepTypeDto(it, it.label, it.connectionType, actions.handler(it).fields) } +
+            plugins.stepTypes().map {
+                StepTypeDto(
+                    StepType.PLUGIN, it.label, it.connectionType?.let { ConnectionType.PLUGIN }, it.fields,
+                    pluginType = it.ref, connectionPluginType = it.connectionType,
+                )
+            }
+
+    /** The plugin action of a request, or null for a built-in action. */
+    private fun pluginStep(req: StepSaveRequest): PluginStepType? {
+        if (req.type != StepType.PLUGIN) return null
+        val step = requireNotNull(req.pluginType?.let(plugins::stepType)) { "Unknown plugin action" }
+        require(step.projectIds == null || req.projectId in step.projectIds) { "The plugin has no access to this project" }
+        return step
+    }
+
+    private fun fields(type: StepType, plugin: PluginStepType?): List<FieldSpec> = plugin?.fields ?: actions.handler(type).fields
+
+    /** The chosen connection, checked against what the action needs; null only for plugin actions that need none. */
+    private fun connectionFor(req: StepSaveRequest, plugin: PluginStepType?): ConnectionDto? {
+        if (plugin != null && plugin.connectionType == null) return null
+        val id = requireNotNull(req.connectionId) { "Choose a connection" }
+        val connection = requireNotNull(connections.get(id)) { "Connection not found" }
+        require(connection.type == req.type.connectionType && connection.pluginType == plugin?.connectionType) {
+            "Step type ${plugin?.label ?: req.type.label} needs a ${plugin?.connectionType ?: req.type.connectionType.label} connection"
+        }
+        return connection
+    }
+
+    @Transactional(readOnly = true)
+    override fun pluginStepsInUse(): Set<String> = steps.pluginTypes()
 
     @Transactional(readOnly = true)
     override fun list(projectId: Long): List<StepDto> {
@@ -57,18 +95,15 @@ class PipelineServiceImpl(
 
     @Transactional
     override fun save(req: StepSaveRequest): StepDto {
-        val connectionId = req.connectionId
-        requireNotNull(connectionId) { "Choose a connection" }
-        val connection = requireNotNull(connections.get(connectionId)) { "Connection not found" }
-        require(connection.type == req.type.connectionType) {
-            "Step type ${req.type.label} needs a ${req.type.connectionType.label} connection"
-        }
+        val plugin = pluginStep(req)
+        val connection = connectionFor(req, plugin)
         val existing = req.stepId?.let { steps.findById(it).orElseThrow() }
-        val config = codec.encode(fields(req.type), req.values, null)
+        val config = codec.encode(fields(req.type, plugin), req.values, null)
         val saved = if (existing != null) {
             existing.type = req.type
             existing.config = config
-            existing.connectionId = connectionId
+            existing.connectionId = connection?.id
+            existing.pluginType = plugin?.ref
             existing.minSeverity = req.minSeverity
             existing.stopOnFailure = req.stopOnFailure
             existing.enabled = req.enabled
@@ -78,11 +113,12 @@ class PipelineServiceImpl(
             val next = (steps.findByProjectIdOrderBySortOrderAsc(req.projectId).maxOfOrNull { it.sortOrder } ?: 0) + 1
             steps.save(
                 PipelineStep(
-                    project, next, req.type, config, req.enabled, req.minSeverity, req.stopOnFailure, connectionId,
+                    project, next, req.type, config, req.enabled, req.minSeverity, req.stopOnFailure,
+                    connection?.id, plugin?.ref,
                 )
             )
         }
-        return toDto(saved, mapOf(connection.id to connection.name))
+        return toDto(saved, connection?.let { mapOf(it.id to it.name) }.orEmpty())
     }
 
     @Transactional
@@ -111,7 +147,9 @@ class PipelineServiceImpl(
     }
 
     override fun test(req: StepSaveRequest): ActionResult {
-        val config = runCatching { codec.encode(fields(req.type), req.values, null) }
+        val plugin = pluginStep(req)
+        val connection = connectionFor(req, plugin)
+        val config = runCatching { codec.encode(fields(req.type, plugin), req.values, null) }
             .getOrElse { return ActionResult(false, it.message ?: "Invalid configuration") }
         val project = projects.findById(req.projectId).orElseThrow()
         val receivedAt = Instant.now()
@@ -130,8 +168,8 @@ class PipelineServiceImpl(
             status = ReportStatus.MANUAL, workflowStatus = WorkflowStatus.OPEN, source = ReportSource.MANUAL,
             summaryMarkdown = summary,
         )
-        val step = PipelineStep(project, 0, req.type, config, connectionId = req.connectionId)
-        return runner.runAction(step, ActionContext(runner.varsFor(sample)))
+        val step = PipelineStep(project, 0, req.type, config, connectionId = connection?.id, pluginType = plugin?.ref)
+        return runner.runAction(step, ActionContext(runner.varsFor(sample), project.id))
     }
 
     /**
@@ -152,11 +190,15 @@ class PipelineServiceImpl(
             StepType.GITHUB -> values["repo"].orEmpty()
             StepType.GITLAB -> values["projectId"].orEmpty()
             StepType.CUSTOM_HTTP -> values["method"].orEmpty()
+            StepType.PLUGIN -> ""
         }
+        val label = runner.label(step)
         return StepDto(
             step.id!!, step.project.id!!, step.sortOrder, step.type, step.connectionId, connectionName, values,
-            description = listOfNotNull(connectionName ?: "no connection", target.ifBlank { null }).joinToString(" · "),
+            description = if (step.type == StepType.PLUGIN) label
+            else listOfNotNull(connectionName ?: "no connection", target.ifBlank { null }).joinToString(" · "),
             minSeverity = step.minSeverity, stopOnFailure = step.stopOnFailure, enabled = step.enabled,
+            typeLabel = label, pluginType = step.pluginType,
         )
     }
 }

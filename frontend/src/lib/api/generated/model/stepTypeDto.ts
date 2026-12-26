@@ -8,6 +8,11 @@ import type { StepTypeDtoType } from './stepTypeDtoType';
 export interface StepTypeDto {
   type: StepTypeDtoType;
   label: string;
-  connectionType: StepTypeDtoConnectionType;
+  /** @nullable */
+  connectionType?: StepTypeDtoConnectionType;
   fields: FieldSpec[];
+  /** @nullable */
+  pluginType?: string | null;
+  /** @nullable */
+  connectionPluginType?: string | null;
 }

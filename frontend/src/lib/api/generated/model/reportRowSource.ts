@@ -9,4 +9,5 @@ export const ReportRowSource = {
   API: 'API',
   MANUAL: 'MANUAL',
   AGENT: 'AGENT',
+  PLUGIN: 'PLUGIN',
 } as const;

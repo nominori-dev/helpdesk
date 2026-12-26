@@ -19,21 +19,20 @@ import { invalidateConnections } from '@/lib/api/invalidate'
 import { spring } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 import { StatusSync } from './status-sync'
-import { TYPE_ICON } from './type-icon'
-
-type Type = ConnectionTypeDto['type']
+import { TYPE_ICON, typeId } from './type-icon'
 
 export function ConnectionSheet({ open, onOpenChange, connection, initialType, types }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   connection: ConnectionDto | null
-  initialType?: Type
+  /** A `typeId`. */
+  initialType?: string
   types: ConnectionTypeDto[]
 }) {
   const { t } = useTranslation(['connections', 'common'])
   const queryClient = useQueryClient()
   const editing = !!connection
-  const [type, setType] = useState<Type | undefined>()
+  const [type, setType] = useState<string>()
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [values, setValues] = useState<FieldValuesMap>({})
@@ -41,22 +40,22 @@ export function ConnectionSheet({ open, onOpenChange, connection, initialType, t
   const [result, setResult] = useState<ActionResult | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
 
-  const spec = types.find((x) => x.type === type)
+  const spec = types.find((x) => typeId(x) === type)
 
   useEffect(() => {
     if (!open) return
-    const initial = connection?.type ?? initialType ?? types[0]?.type
+    const initial = connection ? typeId(connection) : (initialType ?? (types[0] && typeId(types[0])))
     setType(initial)
     setName(connection?.name ?? '')
     setDescription(connection?.description ?? '')
-    setValues(initialValues(types.find((x) => x.type === initial)?.fields ?? [], connection?.values))
+    setValues(initialValues(types.find((x) => typeId(x) === initial)?.fields ?? [], connection?.values))
     setShowErrors(false)
     setResult(null)
   }, [open, connection, initialType, types])
 
-  const pickType = (next: Type) => {
+  const pickType = (next: string) => {
     setType(next)
-    setValues(initialValues(types.find((x) => x.type === next)?.fields ?? []))
+    setValues(initialValues(types.find((x) => typeId(x) === next)?.fields ?? []))
     setResult(null)
   }
 
@@ -68,7 +67,7 @@ export function ConnectionSheet({ open, onOpenChange, connection, initialType, t
     mutationFn: () =>
       connection
         ? connectionUpdate(connection.id, { name: name.trim(), description: description.trim() || null, values })
-        : connectionCreate({ name: name.trim(), type: type ?? null, description: description.trim() || null, values }),
+        : connectionCreate({ name: name.trim(), type: spec?.type ?? null, pluginType: spec?.pluginType, description: description.trim() || null, values }),
     onSuccess: () => {
       void invalidateConnections(queryClient)
       toast.success(editing ? t('common:form.saved') : t('connections:created'))
@@ -78,7 +77,7 @@ export function ConnectionSheet({ open, onOpenChange, connection, initialType, t
   })
 
   const test = useMutation({
-    mutationFn: () => connectionTest({ id: connection?.id ?? null, type: type ?? null, values }),
+    mutationFn: () => connectionTest({ id: connection?.id ?? null, type: spec?.type ?? null, pluginType: spec?.pluginType, values }),
     onMutate: () => setResult(null),
     onSuccess: setResult,
     onError: (e) => setResult({ success: false, message: errorMessage(e, t('common:state.error')), retryable: false }),
@@ -101,19 +100,19 @@ export function ConnectionSheet({ open, onOpenChange, connection, initialType, t
             {!editing && (
               <div role="radiogroup" aria-label={t('connections:type')} className="grid grid-cols-3 gap-2">
                 {types.map((x) => {
-                  const active = x.type === type
+                  const active = typeId(x) === type
                   return (
                     <button
-                      key={x.type}
+                      key={typeId(x)}
                       type="button"
                       role="radio"
                       aria-checked={active}
-                      onClick={() => pickType(x.type)}
+                      onClick={() => pickType(typeId(x))}
                       className={cn('relative flex flex-col items-center gap-2 rounded-lg border px-2 py-3 text-xs transition-colors', active ? 'border-foreground' : 'text-muted-foreground hover:border-foreground/30 hover:text-foreground')}
                     >
                       {active && <motion.span layoutId="connection-type" transition={spring.layout} className="absolute inset-0 rounded-lg bg-muted/60" />}
                       <span className="relative">{TYPE_ICON[x.type]}</span>
-                      <span className="relative">{t(`common:connectionType.${x.type}`)}</span>
+                      <span className="relative max-w-full truncate">{x.pluginType ? x.label : t(`common:connectionType.${x.type}`)}</span>
                     </button>
                   )
                 })}
@@ -128,7 +127,7 @@ export function ConnectionSheet({ open, onOpenChange, connection, initialType, t
             {spec && spec.fields.length > 0 && (
               <>
                 <Separator />
-                <DynamicFields key={spec.type} idPrefix="connection" fields={spec.fields} values={values} onChange={(v) => { setValues(v); setResult(null) }} editing={editing} missing={showErrors ? missing : []} />
+                <DynamicFields key={typeId(spec)} idPrefix="connection" fields={spec.fields} values={values} onChange={(v) => { setValues(v); setResult(null) }} editing={editing} missing={showErrors ? missing : []} />
               </>
             )}
             <ActionResultBanner result={result} />

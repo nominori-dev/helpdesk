@@ -5,6 +5,15 @@ Versions are `YYYY.M.N`: release year, month, and the number of the release with
 
 ## [Unreleased]
 
+### Added
+- Plugins (ADR-0013, **Plugins** page for admins): external services that add connection types, pipeline actions,
+  blocks on the report page, project tabs and pages. An admin installs a plugin from its address after reviewing what
+  it asks for, and chooses its projects.
+- Plugin API (`/api/plugin/v1`): the fixed set of operations a plugin can use, limited by its permissions and projects.
+  Texts are anonymised.
+- Component library for plugin UI: 24 components that Helpdesk draws itself. Plugins cannot send CSS, HTML or scripts.
+- TypeScript SDK (`plugin-sdk/`) and an example plugin (`samples/plugin-demo`).
+
 ## [2026.12.4] - 2026-12-24
 
 ### Added

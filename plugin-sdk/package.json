@@ -1,0 +1,21 @@
+{
+  "name": "@nominori/helpdesk-plugin-sdk",
+  "version": "1.0.0",
+  "description": "Build plugins for Helpdesk: UI components, request handling and the plugin API.",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist"],
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test",
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}

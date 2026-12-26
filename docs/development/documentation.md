@@ -17,7 +17,7 @@ npm --prefix docs run build    # static site in docs/.vitepress/dist; fails on d
 | Folder | Content |
 |---|---|
 | `guide/` | For people running Helpdesk and sending reports: setup, deployment, operations. |
-| `reference/` | Generated reference. Do not edit `api.md`. |
+| `reference/` | Generated reference. Do not edit its `.md` files. |
 | `development/` | For contributors: local setup, releasing, design specs. |
 | `adr/` | Architecture decisions, one numbered file each; a changed decision gets a new ADR. |
 | `project/` | Milestone plans. |
@@ -26,17 +26,18 @@ New site pages need an entry in the sidebar in `docs/.vitepress/config.ts` and m
 (the build fails on such dead links). Link to other pages with relative `.md`
 paths, so the links work both on GitHub and on the site. Link to files outside `docs/` with full GitHub URLs.
 
-## Public API reference
+## API reference
 
-`reference/public-api.json` is the public OpenAPI document. The backend's `OpenApiExportTest` writes it, and it is
-committed so that API changes show up in review. `npm run reference` (run by `dev` and `build`) turns it into
-`reference/api.md`. After changing the public API:
+The backend's tests write three documents to `reference/`: `public-api.json`, `plugin-api.json` (OpenAPI) and
+`plugin-ui.json` (the components plugins can use). They are committed so that changes show up in review.
+`npm run reference` (run by `dev` and `build`) turns them into pages. After changing one of them:
 
 ```bash
-./gradlew test --tests '*OpenApiExportTest'   # updates docs/reference/public-api.json
+./gradlew test --tests '*OpenApiExportTest'   # public-api.json, plugin-api.json
+./gradlew test --tests '*UiCatalogTest'       # plugin-ui.json; then: npm --prefix plugin-sdk run generate
 ```
 
-CI fails when the committed document differs from the code.
+CI fails when a committed document differs from the code.
 
 ## Publishing
 

@@ -1,57 +1,96 @@
-// Renders reference/public-api.json (written by the backend's OpenApiExportTest) into reference/api.md.
-// The generated page is not committed; the JSON is. Run: npm run reference
+// Renders the committed JSON documents of the backend into Markdown pages of the site:
+//   reference/public-api.json (OpenApiExportTest) -> reference/api.md
+//   reference/plugin-api.json (OpenApiExportTest) -> reference/plugin-api.md
+//   reference/plugin-ui.json  (UiCatalogTest)     -> reference/plugin-ui.md
+// The generated pages are not committed; the JSON is. Run: npm run reference
 import { readFileSync, writeFileSync } from 'node:fs'
 
-const spec = JSON.parse(readFileSync(new URL('../reference/public-api.json', import.meta.url), 'utf8'))
-const schemas = spec.components?.schemas ?? {}
-
-const deref = (s) => (s?.$ref ? schemas[s.$ref.split('/').pop()] : s) ?? {}
-const refName = (s) => s?.$ref?.split('/').pop()
-const types = (s) => [].concat(s.type ?? (s.$ref ? 'object' : 'any'))
-const nullable = (s) => types(s).includes('null')
-
-function typeLabel(s) {
-  if (s.$ref) return `[${refName(s)}](#${refName(s).toLowerCase()})`
-  const t = types(s).filter((x) => x !== 'null')
-  if (t.includes('array')) return `${typeLabel(s.items ?? {})}[]`
-  if (t.includes('object') && s.additionalProperties) return 'object (any keys)'
-  return t.join(' | ') + (s.format ? ` (${s.format})` : '')
+const load = (name) => JSON.parse(readFileSync(new URL(`../reference/${name}.json`, import.meta.url), 'utf8'))
+const write = (name, lines) => {
+  writeFileSync(new URL(`../reference/${name}.md`, import.meta.url), lines.join('\n'))
+  console.log(`reference/${name}.md written`)
 }
 
-function constraints(s) {
-  const out = []
-  if (s.enum) out.push(`one of ${s.enum.map((v) => `\`${v}\``).join(', ')}`)
-  if (s.maxLength != null) out.push(`max ${s.maxLength.toLocaleString('en')} characters`)
-  if (s.minLength > 0) out.push(`min ${s.minLength} characters`)
-  if (s.description) out.push(s.description)
-  return out.join('; ')
+/** Markdown lines for the endpoints and schemas of an OpenAPI document. */
+function endpoints(spec) {
+  const schemas = spec.components?.schemas ?? {}
+
+  const deref = (s) => (s?.$ref ? schemas[s.$ref.split('/').pop()] : s) ?? {}
+  const refName = (s) => s?.$ref?.split('/').pop()
+  const types = (s) => [].concat(s.type ?? (s.$ref ? 'object' : 'any'))
+  const nullable = (s) => types(s).includes('null')
+
+  function typeLabel(s) {
+    if (s.$ref) return `[${refName(s)}](#${refName(s).toLowerCase()})`
+    const t = types(s).filter((x) => x !== 'null')
+    if (t.includes('array')) return `${typeLabel(s.items ?? {})}[]`
+    if (t.includes('object') && s.additionalProperties) return 'object (any keys)'
+    return t.join(' | ') + (s.format ? ` (${s.format})` : '')
+  }
+
+  function constraints(s) {
+    const out = []
+    if (s.enum) out.push(`one of ${s.enum.map((v) => `\`${v}\``).join(', ')}`)
+    if (s.maxLength != null) out.push(`max ${s.maxLength.toLocaleString('en')} characters`)
+    if (s.minLength > 0) out.push(`min ${s.minLength} characters`)
+    if (s.description) out.push(s.description)
+    return out.join('; ')
+  }
+
+  function example(s, depth = 0) {
+    const r = deref(s)
+    if (r.enum) return r.enum[Math.min(1, r.enum.length - 1)]
+    const t = types(r).filter((x) => x !== 'null')
+    if (t.includes('object') && r.properties && depth < 3)
+      return Object.fromEntries(Object.entries(r.properties).map(([k, v]) => [k, example(v, depth + 1)]))
+    if (t.includes('object')) return { key: 'value' }
+    if (t.includes('array')) return [example(r.items ?? {}, depth + 1)]
+    if (t.includes('integer')) return 42
+    if (t.includes('number')) return 1.5
+    if (t.includes('boolean')) return true
+    return 'string'
+  }
+
+  function schemaTable(name) {
+    const s = schemas[name]
+    const required = new Set(s.required ?? [])
+    const rows = Object.entries(s.properties ?? {}).map(
+      ([k, v]) =>
+        `| \`${k}\` | ${typeLabel(v)} | ${required.has(k) && !nullable(v) ? 'yes' : ''} | ${constraints(deref(v))} |`,
+    )
+    return [`### ${name}`, '', '| Field | Type | Required | Notes |', '|---|---|---|---|', ...rows, ''].join('\n')
+  }
+
+  const lines = ['## Endpoints', '']
+  for (const [path, ops] of Object.entries(spec.paths)) {
+    for (const [method, op] of Object.entries(ops)) {
+      const body = op.requestBody?.content?.['application/json']?.schema
+      lines.push(`### ${method.toUpperCase()} \`${path}\``, '')
+      if (op.summary) lines.push(op.summary, '')
+      if (op.parameters?.length) {
+        lines.push('| Parameter | In | Type | Required |', '|---|---|---|---|')
+        for (const p of op.parameters) {
+          const notes = p.schema.enum ? `: ${p.schema.enum.map((v) => `\`${v}\``).join(', ')}` : ''
+          lines.push(`| \`${p.name}\` | ${p.in} | ${typeLabel(p.schema)}${notes} | ${p.required ? 'yes' : ''} |`)
+        }
+        lines.push('')
+      }
+      if (body) {
+        lines.push(`Request body: ${typeLabel(body)} (JSON)`, '', '```json', JSON.stringify(example(body), null, 2), '```', '')
+      }
+      lines.push('| Response | Body |', '|---|---|')
+      for (const [code, r] of Object.entries(op.responses ?? {})) {
+        const schema = Object.values(r.content ?? {})[0]?.schema
+        lines.push(`| \`${code}\` ${r.description ?? ''} | ${schema ? typeLabel(schema) : '—'} |`)
+      }
+      lines.push('')
+    }
+  }
+
+  return [...lines, '## Schemas', '', ...Object.keys(schemas).map(schemaTable)]
 }
 
-function example(s, depth = 0) {
-  const r = deref(s)
-  if (r.enum) return r.enum[Math.min(1, r.enum.length - 1)]
-  const t = types(r).filter((x) => x !== 'null')
-  if (t.includes('object') && r.properties && depth < 3)
-    return Object.fromEntries(Object.entries(r.properties).map(([k, v]) => [k, example(v, depth + 1)]))
-  if (t.includes('object')) return { key: 'value' }
-  if (t.includes('array')) return [example(r.items ?? {}, depth + 1)]
-  if (t.includes('integer')) return 42
-  if (t.includes('number')) return 1.5
-  if (t.includes('boolean')) return true
-  return 'string'
-}
-
-function schemaTable(name) {
-  const s = schemas[name]
-  const required = new Set(s.required ?? [])
-  const rows = Object.entries(s.properties ?? {}).map(
-    ([k, v]) =>
-      `| \`${k}\` | ${typeLabel(v)} | ${required.has(k) && !nullable(v) ? 'yes' : ''} | ${constraints(deref(v))} |`,
-  )
-  return [`### ${name}`, '', '| Field | Type | Required | Notes |', '|---|---|---|---|', ...rows, ''].join('\n')
-}
-
-const lines = [
+write('api', [
   '# Public API',
   '',
   '<!-- Generated by docs/scripts/api-reference.mjs from reference/public-api.json. Do not edit. -->',
@@ -78,27 +117,79 @@ const lines = [
   '| `413` | The body is larger than 512 KB. |',
   '| `429` | Too many bad keys from this address; retry after the `Retry-After` header (seconds). |',
   '',
-  '## Endpoints',
-  '',
-]
+  ...endpoints(load('public-api')),
+])
 
-for (const [path, ops] of Object.entries(spec.paths)) {
-  for (const [method, op] of Object.entries(ops)) {
-    const body = op.requestBody?.content?.['application/json']?.schema
-    lines.push(`### ${method.toUpperCase()} \`${path}\``, '')
-    if (op.summary) lines.push(op.summary, '')
-    if (body) {
-      lines.push(`Request body: ${typeLabel(body)} (JSON)`, '', '```json', JSON.stringify(example(body), null, 2), '```', '')
-    }
-    lines.push('| Response | Body |', '|---|---|')
-    for (const [code, r] of Object.entries(op.responses ?? {})) {
-      const schema = Object.values(r.content ?? {})[0]?.schema
-      lines.push(`| \`${code}\` ${r.description ?? ''} | ${schema ? typeLabel(schema) : '—'} |`)
-    }
-    lines.push('')
-  }
+write('plugin-api', [
+  '# Plugin API',
+  '',
+  '<!-- Generated by docs/scripts/api-reference.mjs from reference/plugin-api.json. Do not edit. -->',
+  '',
+  'Everything a [plugin](../development/plugins.md) can do in Helpdesk. It is served on the backend\'s main port',
+  'under `/api/plugin/v1`; the',
+  '[OpenAPI document](https://github.com/nominori-dev/helpdesk/blob/master/docs/reference/plugin-api.json) is the',
+  'source of this page.',
+  '',
+  '## Authentication',
+  '',
+  'Send the token shown when the plugin was installed as `Authorization: Bearer hdx_…`. The token has the',
+  'permissions and projects an admin approved, and stops working while the plugin is switched off.',
+  '',
+  'Personal data in texts is replaced, as in summaries.',
+  '',
+  '## Errors',
+  '',
+  'Errors are [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem details; rely on the status code.',
+  '',
+  '| Status | When |',
+  '|---|---|',
+  '| `400` | A value is not allowed (`errors` lists the fields). |',
+  '| `401` | The token is missing or unknown, or the plugin is switched off. |',
+  '| `403` | The plugin does not have the permission. |',
+  '| `404` | There is no such report or project, or the plugin may not use its project. |',
+  '| `429` | Too many bad tokens from this address; retry after the `Retry-After` header (seconds). |',
+  '',
+  ...endpoints(load('plugin-api')),
+])
+
+const catalog = load('plugin-ui')
+const list = (names) => names.map((n) => `[${n}](#${n.toLowerCase()})`).join(', ')
+const KINDS = { text: 'text', name: 'name', url: 'http(s) URL', number: 'number', flag: 'boolean', choice: '', items: 'objects', textList: 'texts', textMap: 'object of texts' }
+
+function propRows(props, prefix = '') {
+  return props.flatMap((p) => {
+    const limits = [
+      p.maxItems != null && `max ${p.maxItems} items`,
+      p.kind === 'number' && p.max < 1e15 && `${p.min} to ${p.max}`,
+      p.kind !== 'number' && p.max != null && `max ${p.max.toLocaleString('en')} characters`,
+    ].filter(Boolean)
+    const type = p.kind === 'choice' ? p.values.map((v) => `\`${v}\``).join(', ') + (p.required ? '' : ` (default \`${p.values[0]}\`)`) : KINDS[p.kind]
+    const row = `| \`${prefix}${p.name}\` | ${type} | ${p.required ? 'yes' : ''} | ${[p.description, ...limits].join('; ')} |`
+    return [row, ...(p.fields ? propRows(p.fields, `${prefix}${p.name}[].`) : [])]
+  })
 }
 
-lines.push('## Schemas', '', ...Object.keys(schemas).map(schemaTable))
-writeFileSync(new URL('../reference/api.md', import.meta.url), lines.join('\n'))
-console.log('reference/api.md written')
+write('plugin-ui', [
+  '# Plugin UI components',
+  '',
+  '<!-- Generated by docs/scripts/api-reference.mjs from reference/plugin-ui.json. Do not edit. -->',
+  '',
+  'The components a [plugin](../development/plugins.md) can build its views from. Helpdesk draws them, so they follow',
+  'its theme, dark mode, screen size and keyboard use. There is nothing for colours, sizes, CSS or HTML.',
+  '',
+  'A view is a tree of objects with a `type`: `{ "type": "Text", "text": "Hello" }`. The SDK has a function for each:',
+  '`Text({ text: "Hello" })`. A view that breaks a rule on this page is refused as a whole.',
+  '',
+  `- At most ${catalog.maxNodes} components, ${catalog.maxDepth} levels deep.`,
+  `- The outermost component is one of ${list(catalog.root)}.`,
+  '- Names of actions and fields are letters, digits, `_`, `-` and `.`.',
+  '',
+  ...catalog.components.flatMap((c) => [
+    `## ${c.name}`,
+    '',
+    c.description,
+    '',
+    ...(c.props.length ? ['| Property | Value | Required | Notes |', '|---|---|---|---|', ...propRows(c.props), ''] : []),
+    ...(c.children ? [`\`children\`: ${list(c.children)}`, ''] : []),
+  ]),
+])

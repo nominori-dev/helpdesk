@@ -1,16 +1,15 @@
 package com.nominori.helpdesk.pipeline.service
 
 import com.nominori.helpdesk.connection.dto.ActionResult
-import com.nominori.helpdesk.connection.dto.FieldSpec
 import com.nominori.helpdesk.pipeline.dto.StepDto
 import com.nominori.helpdesk.pipeline.dto.StepExecutionDto
 import com.nominori.helpdesk.pipeline.dto.StepSaveRequest
-import com.nominori.helpdesk.pipeline.model.StepType
+import com.nominori.helpdesk.pipeline.dto.StepTypeDto
 
 /** UI-facing operations on a project's pipeline. */
 interface PipelineService {
-    /** Per-step option fields of an action type (credentials are part of the connection). */
-    fun fields(type: StepType): List<FieldSpec>
+    /** Every action a step can use, plugin actions last. */
+    fun types(): List<StepTypeDto>
 
     fun list(projectId: Long): List<StepDto>
     /** One step; throws [NoSuchElementException] when unknown. */
