@@ -5,6 +5,8 @@ Versions are `YYYY.M.N`: release year, month, and the number of the release with
 
 ## [Unreleased]
 
+## [2026.12.5] - 2026-12-26
+
 ### Added
 - Performance measurements and reports for admins (ADR-0014, **Telemetry → Performance**): Helpdesk reads the metrics
   of selected applications every 15 seconds and shows response times, traffic, errors, CPU, memory, database
