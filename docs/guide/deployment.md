@@ -5,7 +5,7 @@ Production runs three containers, and optionally a fourth, from [compose.yaml](h
 | Service | Image | Published | Purpose |
 |---|---|---|---|
 | `mysql` | `mysql:8.4` | — | database; data in the `helpdesk-mysql` volume |
-| `backend` | `ghcr.io/nominori-dev/helpdesk-backend:<version>` | `8080` | public report API (`/api/v1`) |
+| `backend` | `ghcr.io/nominori-dev/helpdesk-backend:<version>` | `8080` | public report API (`/api/v1`), plugin API (`/api/plugin/v1`) |
 | `frontend` | `ghcr.io/nominori-dev/helpdesk-frontend:<version>` | `127.0.0.1:8090` | admin UI; proxies `/internal/api` to `backend:8081` |
 | `prometheus` | `prom/prometheus` | — | optional: [performance measurements](performance.md); data in the `helpdesk-prometheus` volume |
 
@@ -40,6 +40,8 @@ checkout. For a private GitHub repository, sign in first: `docker login ghcr.io`
   The backend trusts `X-Forwarded-For` / `-Proto` only from private-network addresses.
   GitHub/GitLab issue webhooks arrive there too (`/api/v1/hooks/`); set `HELPDESK_PUBLIC_URL` to the proxy's
   external address for [issue status sync](issue-sync.md).
+  [Plugins](plugins.md) call `/api/plugin/` there. The backend calls plugins, so their addresses must be reachable
+  from its container (`localhost` there is the container itself).
 - **Admin UI**: keep it off the internet. The default `127.0.0.1:8090` needs an SSH tunnel
   (`ssh -L 8090:localhost:8090 host`); set `HELPDESK_ADMIN_BIND` to an internal or VPN interface address to share it.
   Serve it over TLS too if it leaves the host, so the session cookie is marked `Secure`.

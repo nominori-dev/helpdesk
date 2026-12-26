@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component
 class PipelineReportGateway(private val pipeline: PipelineService) : ReportPipelineGateway {
     override fun executions(reportId: Long): List<ReportExecutionDto> =
         pipeline.executions(reportId).map {
-            ReportExecutionDto(it.startedAt, it.stepType.label, it.status.name, it.resultUrl, it.message)
+            ReportExecutionDto(it.startedAt, it.stepLabel, it.status.name, it.resultUrl, it.message)
         }
 
     override fun rerun(reportId: Long) = pipeline.rerun(reportId)

@@ -8,7 +8,6 @@ import com.nominori.helpdesk.pipeline.dto.StepSaveRequest
 import com.nominori.helpdesk.pipeline.dto.StepTestRequest
 import com.nominori.helpdesk.pipeline.dto.StepTypeDto
 import com.nominori.helpdesk.pipeline.dto.StepWriteRequest
-import com.nominori.helpdesk.pipeline.model.StepType
 import com.nominori.helpdesk.pipeline.service.PipelineService
 import com.nominori.helpdesk.web.InternalApi
 import jakarta.validation.Valid
@@ -30,8 +29,7 @@ import org.springframework.web.bind.annotation.RestController
 class PipelineStepController(private val pipeline: PipelineService) {
 
     @GetMapping("/step-types")
-    fun stepTypes(): List<StepTypeDto> =
-        StepType.entries.map { StepTypeDto(it, it.label, it.connectionType, pipeline.fields(it)) }
+    fun stepTypes(): List<StepTypeDto> = pipeline.types()
 
     /** Steps in execution order. */
     @GetMapping("/projects/{projectId}/steps")
@@ -67,10 +65,10 @@ class PipelineStepController(private val pipeline: PipelineService) {
     /** Runs one unsaved step against a sample report. This calls the real external system (creates a real issue). */
     @PostMapping("/steps/test")
     fun test(@Valid @RequestBody req: StepTestRequest): ActionResult = pipeline.test(
-        StepSaveRequest(req.projectId!!, null, req.type!!, req.connectionId!!, req.values),
+        StepSaveRequest(req.projectId!!, null, req.type!!, req.connectionId, req.values, pluginType = req.pluginType),
     )
 
     private fun StepWriteRequest.toSave(projectId: Long, stepId: Long?) = StepSaveRequest(
-        projectId, stepId, type!!, connectionId!!, values, minSeverity, stopOnFailure, enabled,
+        projectId, stepId, type!!, connectionId, values, minSeverity, stopOnFailure, enabled, pluginType,
     )
 }

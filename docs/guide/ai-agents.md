@@ -2,8 +2,7 @@
 
 Helpdesk is a [Model Context Protocol](https://modelcontextprotocol.io) server. AI agents such as Claude Code can
 search and read bug reports, move them on the board, read recent logs of monitored applications and design the
-[layout](layouts.md) of your web UI
-([ADR-0011](../adr/0011-mcp-agent-access.md)).
+[layout](layouts.md) of your web UI.
 
 An agent acts **as you**: never with more permissions than your role, and only with the scopes and projects you
 grant. You can see and revoke every agent's access in **Settings → AI agents**.

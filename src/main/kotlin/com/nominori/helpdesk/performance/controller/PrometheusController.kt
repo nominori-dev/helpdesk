@@ -39,7 +39,7 @@ class PrometheusSecurityConfig {
 
     /** Only the token shared with Prometheus opens these paths; a user's session does not. */
     @Bean
-    @Order(-2)
+    @Order(-3)
     fun prometheusFilterChain(http: HttpSecurity, props: PerformanceProperties): SecurityFilterChain {
         http.securityMatcher("${InternalApi.PROMETHEUS_PREFIX}/**")
             .csrf { it.disable() }

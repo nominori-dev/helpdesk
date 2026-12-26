@@ -14,6 +14,7 @@ import enPerformance from './locales/en/performance.json'
 import enSsh from './locales/en/ssh.json'
 import enAgents from './locales/en/agents.json'
 import enLayout from './locales/en/layout.json'
+import enPlugins from './locales/en/plugins.json'
 import plAuth from './locales/pl/auth.json'
 import plBoard from './locales/pl/board.json'
 import plProjects from './locales/pl/projects.json'
@@ -28,6 +29,7 @@ import plPerformance from './locales/pl/performance.json'
 import plSsh from './locales/pl/ssh.json'
 import plAgents from './locales/pl/agents.json'
 import plLayout from './locales/pl/layout.json'
+import plPlugins from './locales/pl/plugins.json'
 import ruAuth from './locales/ru/auth.json'
 import ruBoard from './locales/ru/board.json'
 import ruProjects from './locales/ru/projects.json'
@@ -42,6 +44,7 @@ import ruPerformance from './locales/ru/performance.json'
 import ruSsh from './locales/ru/ssh.json'
 import ruAgents from './locales/ru/agents.json'
 import ruLayout from './locales/ru/layout.json'
+import ruPlugins from './locales/ru/plugins.json'
 import ukAuth from './locales/uk/auth.json'
 import ukBoard from './locales/uk/board.json'
 import ukProjects from './locales/uk/projects.json'
@@ -56,6 +59,7 @@ import ukPerformance from './locales/uk/performance.json'
 import ukSsh from './locales/uk/ssh.json'
 import ukAgents from './locales/uk/agents.json'
 import ukLayout from './locales/uk/layout.json'
+import ukPlugins from './locales/uk/plugins.json'
 
 /** Supported UI languages (docs/development/frontend-design.md §6). `uk` is the ISO code for Ukrainian. */
 export const LANGUAGES = ['en', 'pl', 'uk', 'ru'] as const
@@ -71,10 +75,10 @@ export const LANGUAGE_NAMES: Record<Language, string> = {
 }
 
 export const resources = {
-  en: { common: enCommon, auth: enAuth, reports: enReports, board: enBoard, projects: enProjects, connections: enConnections, users: enUsers, settings: enSettings, vault: enVault, telemetry: enTelemetry, performance: enPerformance, ssh: enSsh, agents: enAgents, layout: enLayout },
-  pl: { common: plCommon, auth: plAuth, reports: plReports, board: plBoard, projects: plProjects, connections: plConnections, users: plUsers, settings: plSettings, vault: plVault, telemetry: plTelemetry, performance: plPerformance, ssh: plSsh, agents: plAgents, layout: plLayout },
-  uk: { common: ukCommon, auth: ukAuth, reports: ukReports, board: ukBoard, projects: ukProjects, connections: ukConnections, users: ukUsers, settings: ukSettings, vault: ukVault, telemetry: ukTelemetry, performance: ukPerformance, ssh: ukSsh, agents: ukAgents, layout: ukLayout },
-  ru: { common: ruCommon, auth: ruAuth, reports: ruReports, board: ruBoard, projects: ruProjects, connections: ruConnections, users: ruUsers, settings: ruSettings, vault: ruVault, telemetry: ruTelemetry, performance: ruPerformance, ssh: ruSsh, agents: ruAgents, layout: ruLayout },
+  en: { common: enCommon, auth: enAuth, reports: enReports, board: enBoard, projects: enProjects, connections: enConnections, users: enUsers, settings: enSettings, vault: enVault, telemetry: enTelemetry, performance: enPerformance, ssh: enSsh, agents: enAgents, layout: enLayout, plugins: enPlugins },
+  pl: { common: plCommon, auth: plAuth, reports: plReports, board: plBoard, projects: plProjects, connections: plConnections, users: plUsers, settings: plSettings, vault: plVault, telemetry: plTelemetry, performance: plPerformance, ssh: plSsh, agents: plAgents, layout: plLayout, plugins: plPlugins },
+  uk: { common: ukCommon, auth: ukAuth, reports: ukReports, board: ukBoard, projects: ukProjects, connections: ukConnections, users: ukUsers, settings: ukSettings, vault: ukVault, telemetry: ukTelemetry, performance: ukPerformance, ssh: ukSsh, agents: ukAgents, layout: ukLayout, plugins: ukPlugins },
+  ru: { common: ruCommon, auth: ruAuth, reports: ruReports, board: ruBoard, projects: ruProjects, connections: ruConnections, users: ruUsers, settings: ruSettings, vault: ruVault, telemetry: ruTelemetry, performance: ruPerformance, ssh: ruSsh, agents: ruAgents, layout: ruLayout, plugins: ruPlugins },
 } as const
 
 const STORAGE_KEY = 'helpdesk.language'

@@ -7,6 +7,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useLayout } from '@/lib/layout'
 import { spring } from '@/lib/motion'
 import { cn } from '@/lib/utils'
+import { PLUGIN_ICON } from '@/features/plugins/icons'
+import { usePluginUi } from '@/features/plugins/use-plugin-ui'
 import type { NavItem } from './nav'
 
 interface NavProps { visible: NavItem[]; hidden: NavItem[]; section: string }
@@ -84,16 +86,27 @@ function Hint({ label, children }: { label: string; children: React.ReactElement
 const moreColor = (hidden: NavItem[], section: string) =>
   hidden.some((i) => i.to === section) ? 'text-foreground' : 'text-muted-foreground transition-colors hover:text-foreground'
 
-/** Pages the layout hides: always one click away, with a shortcut to show them again. */
+/** Pages of plugins, and pages the layout hides: always one click away, with a shortcut to show them again. */
 function MoreMenu({ hidden, align, className, label, children }: { hidden: NavItem[]; align: 'start' | 'end'; className: string; label?: string; children: React.ReactNode }) {
   const { t } = useTranslation(['common', 'layout'])
   const { openCustomize } = useLayout()
-  if (!hidden.length) return null
+  const plugins = usePluginUi('page')
+  if (!hidden.length && !plugins.length) return null
   return (
     <DropdownMenu>
       <DropdownMenuTrigger aria-label={label} className={cn(className, 'rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring')}>{children}</DropdownMenuTrigger>
       <DropdownMenuContent align={align} className="min-w-48">
-        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">{t('layout:hiddenPages')}</DropdownMenuLabel>
+        {plugins.length > 0 && <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">{t('common:nav.plugins')}</DropdownMenuLabel>}
+        {plugins.map((ui) => {
+          const Icon = PLUGIN_ICON[ui.icon]
+          return (
+            <DropdownMenuItem key={`${ui.plugin}/${ui.key}`} asChild>
+              <Link to="/plugin/$plugin/$page" params={{ plugin: ui.plugin, page: ui.key }}><Icon />{ui.title}</Link>
+            </DropdownMenuItem>
+          )
+        })}
+        {plugins.length > 0 && hidden.length > 0 && <DropdownMenuSeparator />}
+        {hidden.length > 0 && <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">{t('layout:hiddenPages')}</DropdownMenuLabel>}
         {hidden.map((item) => (
           <DropdownMenuItem key={item.page} asChild>
             <Link to={item.to}><item.icon />{t(`common:${item.labelKey}`)}</Link>

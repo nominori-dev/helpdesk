@@ -1,6 +1,9 @@
 # Documentation
 
-This site is built with [VitePress](https://vitepress.dev) from the Markdown files in `docs/` of the repository.
+The public site is built with [VitePress](https://vitepress.dev) from `docs/`. It contains only what people who use and
+run Helpdesk need: `guide/`, `reference/` and the changelog. The other folders are for contributors and are read in the
+repository (`srcExclude` in `docs/.vitepress/config.ts`).
+
 Docs change in the same pull request as the code they describe.
 
 ```bash
@@ -14,25 +17,27 @@ npm --prefix docs run build    # static site in docs/.vitepress/dist; fails on d
 | Folder | Content |
 |---|---|
 | `guide/` | For people running Helpdesk and sending reports: setup, deployment, operations. |
-| `reference/` | Generated reference. Do not edit `api.md`. |
+| `reference/` | Generated reference. Do not edit its `.md` files. |
 | `development/` | For contributors: local setup, releasing, design specs. |
 | `adr/` | Architecture decisions, one numbered file each; a changed decision gets a new ADR. |
 | `project/` | Milestone plans. |
 
-New pages need an entry in the sidebar in `docs/.vitepress/config.ts`. Link to other pages with relative `.md`
+New site pages need an entry in the sidebar in `docs/.vitepress/config.ts` and must not link to contributor folders
+(the build fails on such dead links). Link to other pages with relative `.md`
 paths, so the links work both on GitHub and on the site. Link to files outside `docs/` with full GitHub URLs.
 
-## Public API reference
+## API reference
 
-`reference/public-api.json` is the public OpenAPI document. The backend's `OpenApiExportTest` writes it, and it is
-committed so that API changes show up in review. `npm run reference` (run by `dev` and `build`) turns it into
-`reference/api.md`. After changing the public API:
+The backend's tests write three documents to `reference/`: `public-api.json`, `plugin-api.json` (OpenAPI) and
+`plugin-ui.json` (the components plugins can use). They are committed so that changes show up in review.
+`npm run reference` (run by `dev` and `build`) turns them into pages. After changing one of them:
 
 ```bash
-./gradlew test --tests '*OpenApiExportTest'   # updates docs/reference/public-api.json
+./gradlew test --tests '*OpenApiExportTest'   # public-api.json, plugin-api.json
+./gradlew test --tests '*UiCatalogTest'       # plugin-ui.json; then: npm --prefix plugin-sdk run generate
 ```
 
-CI fails when the committed document differs from the code.
+CI fails when a committed document differs from the code.
 
 ## Publishing
 

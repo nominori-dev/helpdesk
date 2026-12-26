@@ -16,6 +16,9 @@ object InternalApi {
     /** Read by an optional Prometheus next to the backend (ADR-0014); not forwarded by the frontend's nginx. */
     const val PROMETHEUS_PREFIX = "/prometheus"
 
+    /** Plugin API (ADR-0013): below the public prefix, but for installed plugins with their own token. */
+    const val PLUGIN_PREFIX = "$PUBLIC_PREFIX/plugin"
+
     /**
      * Agent endpoints (ADR-0011: MCP and its OAuth server). Users reach them where they reach the admin frontend,
      * so they are served with the internal API, never on the public port.

@@ -13,6 +13,13 @@ Versions are `YYYY.M.N`: release year, month, and the number of the release with
   backend.
 - Optional `prometheus` service in `compose.yaml` that keeps these measurements outside Helpdesk's database. Off by
   default; enabled with three settings in `.env` ([guide](https://github.com/nominori-dev/helpdesk/blob/master/docs/guide/performance.md)).
+- Plugins (ADR-0013, **Plugins** page for admins): external services that add connection types, pipeline actions,
+  blocks on the report page, project tabs and pages. An admin installs a plugin from its address after reviewing what
+  it asks for, and chooses its projects.
+- Plugin API (`/api/plugin/v1`): the fixed set of operations a plugin can use, limited by its permissions and projects.
+  Texts are anonymised.
+- Component library for plugin UI: 24 components that Helpdesk draws itself. Plugins cannot send CSS, HTML or scripts.
+- TypeScript SDK (`plugin-sdk/`) and an example plugin (`samples/plugin-demo`).
 
 ### Changed
 - `compose.yaml` needs Docker Compose 2.23.1 or newer.

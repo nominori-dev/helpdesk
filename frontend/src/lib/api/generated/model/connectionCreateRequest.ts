@@ -21,4 +21,10 @@ export interface ConnectionCreateRequest {
   description?: string | null;
   /** @nullable */
   values?: ConnectionCreateRequestValues;
+  /**
+     * @minLength 0
+     * @maxLength 100
+     * @nullable
+     */
+  pluginType?: string | null;
 }

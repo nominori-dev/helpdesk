@@ -1,5 +1,5 @@
 import { useDndMonitor, useDraggable } from '@dnd-kit/core'
-import { Bot } from 'lucide-react'
+import { Bot, Puzzle } from 'lucide-react'
 import { motion, useMotionValue, useSpring, useTransform, useVelocity } from 'motion/react'
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -35,10 +35,10 @@ function CardBody({ card, inverted }: { card: ReportRow; inverted?: boolean }) {
       )}
       {card.createdByAgent && has('AGENT') && (
         <div
-          title={`${t('source.AGENT')}: ${card.createdByAgent}`}
+          title={`${t(`source.${card.source}`)}: ${card.createdByAgent}`}
           className={cn('mt-2 flex min-w-0 items-center gap-1.5 text-xs', inverted ? 'text-background/70' : 'text-muted-foreground')}
         >
-          <Bot className="size-3.5 shrink-0" aria-label={t('source.AGENT')} />
+          {card.source === 'PLUGIN' ? <Puzzle className="size-3.5 shrink-0" aria-label={t('source.PLUGIN')} /> : <Bot className="size-3.5 shrink-0" aria-label={t('source.AGENT')} />}
           <span className="truncate">{card.createdByAgent}</span>
         </div>
       )}

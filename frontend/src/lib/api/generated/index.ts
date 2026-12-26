@@ -6,6 +6,8 @@ export * from './layout/layout';
 export * from './me/me';
 export * from './performance/performance';
 export * from './pipeline-step/pipeline-step';
+export * from './plugin/plugin';
+export * from './plugin-ui/plugin-ui';
 export * from './project/project';
 export * from './report/report';
 export * from './ssh/ssh';

@@ -10,6 +10,12 @@ export interface StepTestRequest {
   /** @nullable */
   type: StepTestRequestType;
   /** @nullable */
-  connectionId: number | null;
+  connectionId?: number | null;
   values: StepTestRequestValues;
+  /**
+     * @minLength 0
+     * @maxLength 100
+     * @nullable
+     */
+  pluginType?: string | null;
 }

@@ -12,6 +12,7 @@ import { ConfirmDialog } from '@/components/confirm-dialog'
 import { EmptyState } from '@/components/empty-state'
 import { HiddenItems } from '@/components/hidden-items'
 import { Markdown } from '@/components/markdown'
+import { Section } from '@/components/section'
 import { ReportStatusBadge, SeverityBadge } from '@/components/status'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -31,6 +32,8 @@ import {
 } from '@/lib/api/generated/report/report'
 import { blockLabel } from '@/features/layout/labels'
 import { CUSTOMIZE_NS } from '@/features/layout/namespaces'
+import { PluginPanel } from '@/features/plugins/plugin-panel'
+import { usePluginUi } from '@/features/plugins/use-plugin-ui'
 import { formatDateTime, formatRelative } from '@/lib/format'
 import { useLayoutSpec } from '@/lib/layout'
 import { spring } from '@/lib/motion'
@@ -54,6 +57,9 @@ export function ReportDetailPage({ id }: { id: number }) {
   const [assignOpen, setAssignOpen] = useState(false)
   const layout = useLayoutSpec().report
   const [revealed, setRevealed] = useState(false)
+  const projectId = detail.data?.report.project.id
+  const pluginMain = usePluginUi('report.main', projectId)
+  const pluginSide = usePluginUi('report.sidebar', projectId)
 
   const workflow = useMutation({
     mutationFn: (status: Workflow) => reportMoveToWorkflow(id, { status }),
@@ -163,7 +169,12 @@ export function ReportDetailPage({ id }: { id: number }) {
   const placed = present.filter((b) => revealed || !layout.hidden.includes(b))
   const mainBlocks = placed.filter((b) => !layout.sidebar.includes(b))
   const sideBlocks = placed.filter((b) => layout.sidebar.includes(b))
-  const twoColumns = layout.sidebarPosition !== 'BELOW' && (mainBlocks.length > 0 || !report) && sideBlocks.length > 0
+  // Plugins come after the layout's own blocks; they are not part of a layout.
+  const mainPlugins = report ? pluginMain : []
+  const sidePlugins = report ? pluginSide : []
+  const hasMain = mainBlocks.length + mainPlugins.length > 0 || !report
+  const hasSide = sideBlocks.length + sidePlugins.length > 0
+  const twoColumns = layout.sidebarPosition !== 'BELOW' && hasMain && hasSide
 
   return (
     <>
@@ -248,7 +259,7 @@ export function ReportDetailPage({ id }: { id: number }) {
 
       <div className="@container">
         <div className={cn('grid gap-6', twoColumns && (layout.sidebarPosition === 'LEFT' ? '@min-[56rem]:grid-cols-[20rem_minmax(0,1fr)]' : '@min-[56rem]:grid-cols-[minmax(0,1fr)_20rem]'))}>
-          {(mainBlocks.length > 0 || !report) && (
+          {hasMain && (
             <div className="grid min-w-0 content-start gap-6">
               {!report && (
                 <>
@@ -257,11 +268,13 @@ export function ReportDetailPage({ id }: { id: number }) {
                 </>
               )}
               {mainBlocks.map((b) => <Fragment key={b}>{blocks[b]}</Fragment>)}
+              {mainPlugins.map((ui) => <PluginPanel key={`${ui.plugin}/${ui.key}`} ui={ui} reportId={id} />)}
             </div>
           )}
-          {sideBlocks.length > 0 && (
+          {hasSide && (
             <aside className={cn('grid min-w-0 content-start gap-6', layout.sidebarPosition === 'BELOW' ? '@2xl:grid-cols-2' : layout.sidebarPosition === 'LEFT' && '@min-[56rem]:order-first')}>
               {sideBlocks.map((b) => <Fragment key={b}>{blocks[b]}</Fragment>)}
+              {sidePlugins.map((ui) => <PluginPanel key={`${ui.plugin}/${ui.key}`} ui={ui} reportId={id} />)}
             </aside>
           )}
         </div>
@@ -299,18 +312,6 @@ export function ReportDetailPage({ id }: { id: number }) {
         </>
       )}
     </>
-  )
-}
-
-function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
-  return (
-    <section className="min-w-0 rounded-xl border bg-card">
-      <header className="flex items-baseline justify-between gap-3 border-b px-4 py-3">
-        <h2 className="text-[13px] font-medium">{title}</h2>
-        {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
-      </header>
-      <div className="p-4">{children}</div>
-    </section>
   )
 }
 

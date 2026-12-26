@@ -8,4 +8,8 @@ export interface ConnectionTypeDto {
   type: ConnectionTypeDtoType;
   label: string;
   fields: FieldSpec[];
+  /** @nullable */
+  pluginType?: string | null;
+  /** @nullable */
+  pluginName?: string | null;
 }

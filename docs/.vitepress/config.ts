@@ -12,15 +12,12 @@ export default defineConfig({
   lastUpdated: true,
   // esbuild 0.28 cannot lower destructuring to VitePress's default es2020-era targets
   vite: { build: { target: 'es2022' } },
-  // GitHub shows README.md for a folder; the site serves it as the folder's index page.
-  rewrites: { 'adr/README.md': 'adr/index.md' },
-  srcExclude: ['node_modules/**', 'scripts/**'],
+  // The site is for people who use and run Helpdesk; contributor docs are read in the repository.
+  srcExclude: ['node_modules/**', 'scripts/**', 'adr/**', 'development/**', 'project/**'],
   themeConfig: {
     nav: [
       { text: 'Guide', link: '/guide/', activeMatch: '^/guide/' },
       { text: 'API', link: '/reference/api', activeMatch: '^/reference/' },
-      { text: 'Development', link: '/development/', activeMatch: '^/development/' },
-      { text: 'Decisions', link: '/adr/', activeMatch: '^/adr/' },
       { text: 'Changelog', link: '/changelog' },
     ],
     sidebar: {
@@ -35,21 +32,38 @@ export default defineConfig({
             { text: 'Performance', link: '/guide/performance' },
             { text: 'AI agents (MCP)', link: '/guide/ai-agents' },
             { text: 'Layouts', link: '/guide/layouts' },
+            { text: 'Plugins', link: '/guide/plugins' },
             { text: 'Web SSH (deprecated)', link: '/guide/ssh' },
             { text: 'Deployment', link: '/guide/deployment' },
           ],
         },
-        { text: 'Reference', items: [{ text: 'Public API', link: '/reference/api' }] },
+        {
+          text: 'Reference',
+          items: [
+            { text: 'Public API', link: '/reference/api' },
+            { text: 'Plugin API', link: '/reference/plugin-api' },
+            { text: 'Plugin UI components', link: '/reference/plugin-ui' },
+          ],
+        },
       ],
       '/reference/': [
-        { text: 'Reference', items: [{ text: 'Public API', link: '/reference/api' }] },
+        {
+          text: 'Reference',
+          items: [
+            { text: 'Public API', link: '/reference/api' },
+            { text: 'Plugin API', link: '/reference/plugin-api' },
+            { text: 'Plugin UI components', link: '/reference/plugin-ui' },
+          ],
+        },
         { text: 'Guide', items: [{ text: 'Sending reports', link: '/guide/sending-reports' }] },
+        { text: 'Development', items: [{ text: 'Building plugins', link: '/development/plugins' }] },
       ],
       '/development/': [
         {
           text: 'Development',
           items: [
             { text: 'Local setup', link: '/development/' },
+            { text: 'Building plugins', link: '/development/plugins' },
             { text: 'Releasing', link: '/development/releasing' },
             { text: 'Documentation', link: '/development/documentation' },
             { text: 'Frontend design spec', link: '/development/frontend-design' },
@@ -89,6 +103,7 @@ export default defineConfig({
             { text: '0010 Background monitoring', link: '/adr/0010-background-app-monitoring' },
             { text: '0011 AI agents over MCP', link: '/adr/0011-mcp-agent-access' },
             { text: '0012 UI layouts', link: '/adr/0012-ui-layouts' },
+            { text: '0013 Plugins', link: '/adr/0013-plugins' },
             { text: '0014 Performance measurements', link: '/adr/0014-performance-measurements' },
           ],
         },
@@ -96,7 +111,6 @@ export default defineConfig({
     },
     search: { provider: 'local' },
     socialLinks: [{ icon: 'github', link: repo }],
-    editLink: { pattern: `${repo}/edit/master/docs/:path`, text: 'Edit this page on GitHub' },
     outline: [2, 3],
   },
 })

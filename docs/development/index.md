@@ -19,6 +19,8 @@ is served on the main port and the Vite dev server proxies `/internal/api` to it
 | Frontend checks | `npm --prefix frontend run typecheck`, `test`, `build` |
 | Export the OpenAPI documents | `./gradlew test --tests '*OpenApiExportTest'` |
 | Regenerate the API client | the export, then `npm --prefix frontend run api:generate` |
+| Regenerate the plugin components | `./gradlew test --tests '*UiCatalogTest'`, then `npm --prefix plugin-sdk run generate` |
+| Plugin SDK checks | `npm --prefix plugin-sdk run typecheck`, `test` |
 | Documentation site | `npm --prefix docs run dev` ([details](documentation.md)) |
 
 CI runs all of these on every pull request and fails when the generated API client or the exported public API
@@ -33,6 +35,7 @@ start the backend with `HELPDESK_PROMETHEUS_URL=http://localhost:9090` and `HELP
 ## Layout
 
 - `src/main/kotlin/com/nominori/helpdesk/`: one package per feature slice (`report`, `project`, `connection`,
-  `pipeline`, `summary`, `security`, `web`), each layered `controller` → `dto` → `service` → `repository` → `model`.
+  `pipeline`, `plugin`, `summary`, `security`, `web`), each layered `controller` → `dto` → `service` → `repository` → `model`.
 - `frontend/`: the admin UI ([design spec](frontend-design.md), [ADR-0005](../adr/0005-frontend-stack.md)).
+- `plugin-sdk/`: TypeScript SDK for plugins ([guide](plugins.md)). `samples/`: example plugin and telemetry source.
 - `docs/`: this site. `scripts/`: release, backup and restore.

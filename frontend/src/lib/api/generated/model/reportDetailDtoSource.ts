@@ -9,4 +9,5 @@ export const ReportDetailDtoSource = {
   API: 'API',
   MANUAL: 'MANUAL',
   AGENT: 'AGENT',
+  PLUGIN: 'PLUGIN',
 } as const;

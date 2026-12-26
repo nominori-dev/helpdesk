@@ -2,7 +2,7 @@
 
 Admins can let Helpdesk measure how applications perform over time and turn any period into a **report**: response
 times, traffic, errors, CPU, memory, database connections and the slowest endpoints, compared with the period before
-or with another report ([ADR-0014](../adr/0014-performance-measurements.md)).
+or with another report.
 
 The measurements are kept in **Prometheus**, never in Helpdesk's database. Prometheus is optional: without it
 everything else works, and **Telemetry → Performance** says that measuring is not set up.

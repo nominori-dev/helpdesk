@@ -95,7 +95,6 @@ export function PipelineEditor({ projectId }: { projectId: number }) {
     move.mutate({ id: Number(active.id), delta: to - from, from, to })
   }
 
-  const typeLabel = (step: StepDto) => types.find((x) => x.type === step.type)?.label ?? t(`common:connectionType.${step.type}`)
   const active = list.find((s) => s.id === activeId)
 
   if (steps.isError) {
@@ -134,7 +133,7 @@ export function PipelineEditor({ projectId }: { projectId: number }) {
                     key={step.id}
                     step={step}
                     index={i}
-                    label={typeLabel(step)}
+                    label={step.typeLabel}
                     dropped={droppedId === step.id}
                     onToggle={(enabled) => toggle.mutate({ id: step.id, enabled })}
                     onEdit={() => setSheet({ open: true, step })}
@@ -145,7 +144,7 @@ export function PipelineEditor({ projectId }: { projectId: number }) {
             </ol>
           </SortableContext>
           <DragOverlay dropAnimation={{ duration: 220, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1.2)' }}>
-            {active ? <LiftedStep step={active} index={list.indexOf(active)} label={typeLabel(active)} /> : null}
+            {active ? <LiftedStep step={active} index={list.indexOf(active)} label={active.typeLabel} /> : null}
           </DragOverlay>
         </DndContext>
       )}

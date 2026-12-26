@@ -87,7 +87,7 @@ class ConnectionControllerTests(
     fun `lists types with their field specs`() {
         client.perform(client.login(), get("/internal/api/connection-types"))
             .andExpect(status().isOk)
-            .andExpect(jsonPath("$.length()").value(ConnectionType.entries.size))
+            .andExpect(jsonPath("$.length()").value((ConnectionType.entries - ConnectionType.PLUGIN).size))
             .andExpect(jsonPath("$[?(@.type == 'GITHUB')].label").value("GitHub"))
             .andExpect(jsonPath("$[?(@.type == 'GITHUB')].fields[?(@.name == 'token')].secret").value(true))
             .andExpect(jsonPath("$[?(@.type == 'GITHUB')].fields[?(@.name == 'apiUrl')].default").value("https://api.github.com"))

@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Switch } from '@/components/ui/switch'
+import { typeId } from '@/features/connections/type-icon'
 import { errorMessage } from '@/lib/api/errors'
 import { useConnectionList } from '@/lib/api/generated/connection/connection'
 import type { ActionResult, StepDto, StepTypeDto, StepWriteRequest } from '@/lib/api/generated/model'
@@ -32,7 +33,7 @@ export function StepSheet({ open, onOpenChange, projectId, step, stepTypes }: {
   const { t } = useTranslation(['projects', 'common'])
   const queryClient = useQueryClient()
   const editing = !!step
-  const [type, setType] = useState<StepTypeDto['type'] | ''>('')
+  const [type, setType] = useState('')
   const [connectionId, setConnectionId] = useState('')
   const [values, setValues] = useState<FieldValuesMap>({})
   const [minSeverity, setMinSeverity] = useState<string>(ANY)
@@ -41,14 +42,17 @@ export function StepSheet({ open, onOpenChange, projectId, step, stepTypes }: {
   const [showErrors, setShowErrors] = useState(false)
   const [result, setResult] = useState<ActionResult | null>(null)
 
-  const spec = stepTypes.find((s) => s.type === type)
-  const connections = useConnectionList(spec ? { type: spec.connectionType } : undefined, { query: { enabled: open && !!spec } })
+  const spec = stepTypes.find((s) => typeId(s) === type)
+  const connections = useConnectionList(
+    spec?.connectionType ? { type: spec.connectionType, pluginType: spec.connectionPluginType ?? undefined } : undefined,
+    { query: { enabled: open && !!spec?.connectionType } },
+  )
 
   // Reset the form whenever the sheet opens for a step (or for a new one).
   useEffect(() => {
     if (!open) return
-    const initialType = step?.type ?? stepTypes[0]?.type ?? ''
-    const s = stepTypes.find((x) => x.type === initialType)
+    const initialType = step ? typeId(step) : stepTypes[0] ? typeId(stepTypes[0]) : ''
+    const s = stepTypes.find((x) => typeId(x) === initialType)
     setType(initialType)
     setConnectionId(step?.connectionId ? String(step.connectionId) : '')
     setValues(initialValues(s?.fields ?? [], step?.values))
@@ -60,26 +64,25 @@ export function StepSheet({ open, onOpenChange, projectId, step, stepTypes }: {
   }, [open, step, stepTypes])
 
   // Preselect the only connection of the chosen type.
-  const available = connections.data
+  const available = spec?.connectionType ? connections.data : undefined
   useEffect(() => {
     if (available && !connectionId && available.length === 1 && available[0]) setConnectionId(String(available[0].id))
   }, [available, connectionId])
 
   const changeType = (next: string) => {
-    const s = stepTypes.find((x) => x.type === next)
-    setType(next as StepTypeDto['type'])
+    const s = stepTypes.find((x) => typeId(x) === next)
+    setType(next)
     setConnectionId('')
     setValues(initialValues(s?.fields ?? []))
     setResult(null)
   }
 
   const missing = useMemo(() => (spec ? missingFields(spec.fields, values, editing) : []), [spec, values, editing])
-  const valid = !!spec && !!connectionId && missing.length === 0
+  const valid = !!spec && (!spec.connectionType || !!connectionId) && missing.length === 0
 
+  const action = () => ({ type: spec?.type ?? null, pluginType: spec?.pluginType, connectionId: spec?.connectionType && connectionId ? Number(connectionId) : null, values })
   const body = (): StepWriteRequest => ({
-    type: type || null,
-    connectionId: connectionId ? Number(connectionId) : null,
-    values,
+    ...action(),
     minSeverity: minSeverity === ANY ? null : (minSeverity as StepWriteRequest['minSeverity']),
     stopOnFailure,
     enabled,
@@ -96,7 +99,7 @@ export function StepSheet({ open, onOpenChange, projectId, step, stepTypes }: {
   })
 
   const test = useMutation({
-    mutationFn: () => pipelineStepTest({ projectId, type: type || null, connectionId: Number(connectionId), values }),
+    mutationFn: () => pipelineStepTest({ projectId, ...action() }),
     onMutate: () => setResult(null),
     onSuccess: setResult,
     onError: (e) => setResult({ success: false, message: errorMessage(e, t('common:state.error')), retryable: false }),
@@ -119,18 +122,18 @@ export function StepSheet({ open, onOpenChange, projectId, step, stepTypes }: {
             <Select value={type} onValueChange={changeType} disabled={editing}>
               <SelectTrigger id="step-type" className="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
-                {stepTypes.map((s) => <SelectItem key={s.type} value={s.type}>{s.label}</SelectItem>)}
+                {stepTypes.map((s) => <SelectItem key={typeId(s)} value={typeId(s)}>{s.label}</SelectItem>)}
               </SelectContent>
             </Select>
           </FormField>
 
-          <FormField
+          {spec?.connectionType && <FormField
             id="step-connection"
             label={t('projects:steps.connection')}
             error={showErrors && !connectionId ? t('common:form.required') : undefined}
             hint={available && available.length === 0 ? (
               <>
-                {t('projects:steps.noConnections', { type: spec ? t(`common:connectionType.${spec.connectionType}`) : '' })}{' '}
+                {t('projects:steps.noConnections', { type: spec?.pluginType ? spec.label : spec?.connectionType ? t(`common:connectionType.${spec.connectionType}`) : '' })}{' '}
                 <Link to="/connections" className="text-foreground underline underline-offset-4">{t('projects:steps.createConnection')}</Link>
               </>
             ) : undefined}
@@ -143,7 +146,7 @@ export function StepSheet({ open, onOpenChange, projectId, step, stepTypes }: {
                 {(available ?? []).map((c) => <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>)}
               </SelectContent>
             </Select>
-          </FormField>
+          </FormField>}
 
           {spec && spec.fields.length > 0 && (
             <>

@@ -5,6 +5,7 @@
     "board": "Board",
     "projects": "Projects",
     "connections": "Connections",
+    "plugins": "Plugins",
     "telemetry": "Telemetry",
     "ssh": "SSH",
     "users": "Users",
@@ -64,7 +65,8 @@
   "source": {
     "API": "API",
     "MANUAL": "Manual",
-    "AGENT": "AI agent"
+    "AGENT": "AI agent",
+    "PLUGIN": "Plugin"
   },
   "state": {
     "error": "Something went wrong",
@@ -110,7 +112,8 @@
   "connectionType": {
     "GITHUB": "GitHub",
     "GITLAB": "GitLab",
-    "CUSTOM_HTTP": "Custom HTTP"
+    "CUSTOM_HTTP": "Custom HTTP",
+    "PLUGIN": "Plugin"
   },
   "execStatus": {
     "SUCCESS": "Succeeded",

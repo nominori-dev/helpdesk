@@ -13,4 +13,4 @@ enum class WorkflowStatus(val label: String) {
     CLOSED("Closed"),
 }
 
-enum class ReportSource { API, MANUAL, AGENT }
+enum class ReportSource { API, MANUAL, AGENT, PLUGIN }
