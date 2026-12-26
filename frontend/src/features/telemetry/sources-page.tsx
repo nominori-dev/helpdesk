@@ -15,6 +15,7 @@ import { useLayoutSpec } from '@/lib/layout'
 import { useMe } from '@/lib/session'
 import { MonitoringDialog } from './monitoring-dialog'
 import { SourceSheet } from './source-sheet'
+import { TelemetryTabs } from './telemetry-tabs'
 import { ViewTokenDialog } from './view-token-dialog'
 
 const KIND_ICON = { SPRING_ACTUATOR: Activity, PROMETHEUS: Radio, OTLP_PUSH: ScrollText } as const
@@ -40,6 +41,7 @@ export function TelemetrySourcesPage() {
           <Button size="sm" onClick={() => setSheet({ open: true, source: null })}><Plus />{t('telemetry:sources.create')}</Button>
         )}
       />
+      <TelemetryTabs value="sources" />
       {sources.isError ? (
         <EmptyState icon={SearchX} title={t('common:state.error')} description={t('common:state.errorDescription')} action={<Button size="sm" variant="outline" onClick={() => void sources.refetch()}>{t('common:actions.retry')}</Button>} />
       ) : !sources.data ? (

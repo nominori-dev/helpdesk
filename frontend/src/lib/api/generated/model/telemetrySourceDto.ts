@@ -18,4 +18,5 @@ export interface TelemetrySourceDto {
   dashboard?: string | null;
   monitored: boolean;
   hasMonitorCredential: boolean;
+  hasMetrics: boolean;
 }

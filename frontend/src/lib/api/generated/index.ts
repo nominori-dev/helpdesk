@@ -4,6 +4,7 @@ export * from './connection/connection';
 export * from './issue-sync/issue-sync';
 export * from './layout/layout';
 export * from './me/me';
+export * from './performance/performance';
 export * from './pipeline-step/pipeline-step';
 export * from './project/project';
 export * from './report/report';

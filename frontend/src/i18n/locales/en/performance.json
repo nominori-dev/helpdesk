@@ -1,0 +1,154 @@
+{
+  "description": "How your applications perform over time, and reports about it.",
+  "back": "Back to performance",
+  "prometheusDown": "Prometheus does not answer, so no measurements can be shown. Check that its container is running.",
+  "tabs": {
+    "sources": "Sources",
+    "performance": "Performance"
+  },
+  "disabled": {
+    "title": "Performance measuring is not set up",
+    "description": "Measurements are kept in Prometheus, which is optional. To enable it, set COMPOSE_PROFILES, HELPDESK_PROMETHEUS_URL and HELPDESK_PROMETHEUS_TOKEN in the server's .env file and restart. See the Performance page of the guide."
+  },
+  "sources": {
+    "title": "Applications",
+    "emptyTitle": "No applications yet",
+    "emptyDescription": "Add a telemetry source first.",
+    "measure": "Measure {{name}}",
+    "unsupported": "Sends logs only; cannot be measured",
+    "off": "Not measured",
+    "waiting": "Waiting for the first reading…",
+    "stale": "Prometheus has stopped reading this application",
+    "on": "Measured, last reading {{time}}",
+    "checkAccess": "Check access"
+  },
+  "problem": {
+    "TIMEOUT": "The application does not answer in time.",
+    "UNREACHABLE": "The application cannot be reached.",
+    "HTTP_ERROR": "The application answers with an error.",
+    "UNAUTHORIZED": "The application refuses the access stored for this source.",
+    "NOT_FOUND": "There is no metrics endpoint at this address.",
+    "TOO_LARGE": "The application reports too many metrics.",
+    "NO_METRICS": "The endpoint answers, but has none of the metrics Helpdesk measures.",
+    "CREDENTIAL_UNREADABLE": "The stored access cannot be decrypted; the server's secret key has changed.",
+    "INVALID_ADDRESS": "The address or the stored access is not valid."
+  },
+  "period": {
+    "label": "Period",
+    "15m": "Last 15 minutes",
+    "1h": "Last hour",
+    "6h": "Last 6 hours",
+    "24h": "Last 24 hours",
+    "7d": "Last 7 days",
+    "custom": "Custom",
+    "from": "From",
+    "to": "To",
+    "refresh": "Refresh"
+  },
+  "create": {
+    "open": "Create report",
+    "title": "New performance report",
+    "description": "{{from}} – {{to}}. The report can be opened for as long as Prometheus keeps these measurements.",
+    "name": "Title"
+  },
+  "reports": {
+    "title": "Reports",
+    "emptyTitle": "No reports yet",
+    "emptyDescription": "Open a measured application, choose a period and create a report.",
+    "name": "Title",
+    "application": "Application",
+    "period": "Period",
+    "created": "Created",
+    "delete": "Delete {{title}}",
+    "deleteTitle": "Delete {{title}}?",
+    "deleteDescription": "Only the report is deleted; the measurements stay in Prometheus.",
+    "notShown": "The report cannot be shown",
+    "expiredTitle": "No measurements left",
+    "expiredDescription": "Prometheus no longer has the measurements of this period."
+  },
+  "view": {
+    "attention": "Needs attention",
+    "nothing": "Nothing stands out in this period.",
+    "coverage": "Measured in {{measured}} of {{total}} minutes. The figures describe only those.",
+    "value": "Value",
+    "change": "Change",
+    "previous": "Previous period",
+    "compare": "Compare with",
+    "ofLimit": "of {{limit}}",
+    "noPercentiles": "Percentiles are missing because the application publishes no latency histogram. The guide shows the setting.",
+    "emptyTitle": "Nothing measured in this period",
+    "emptyDescription": "Switch measuring on and wait a minute or two, or choose another period."
+  },
+  "group": {
+    "latency": "Response time",
+    "traffic": "Traffic",
+    "reliability": "Reliability",
+    "resources": "Resources"
+  },
+  "figure": {
+    "latencyAvg": "Average",
+    "latencyP50": "Median",
+    "latencyP95": "95th percentile",
+    "latencyP99": "99th percentile",
+    "latencyMax": "Slowest request",
+    "requests": "Requests",
+    "requestRate": "Average rate",
+    "requestRatePeak": "Busiest minute",
+    "clientErrors": "Client errors (4xx)",
+    "availability": "Availability",
+    "errorRate": "Share of server errors (5xx)",
+    "serverErrors": "Server errors (5xx)",
+    "errorLogs": "Error log entries",
+    "restarts": "Restarts",
+    "cpuAvg": "CPU, average",
+    "cpuMax": "CPU, highest",
+    "heapAvg": "Heap, average",
+    "heapMax": "Heap, highest",
+    "gcShare": "Time in garbage collection",
+    "threadsMax": "Threads, highest",
+    "dbActiveMax": "Database connections, highest",
+    "dbPendingMax": "Waiting for a connection, highest"
+  },
+  "finding": {
+    "availability": "The application answered only {{value}} of the readings.",
+    "errorRate": "{{value}} of requests ended with a server error.",
+    "latency": "Responses are slow: {{value}}.",
+    "slower": "Responses take {{value}} longer than in the comparison.",
+    "cpu": "The CPU is busy: {{value}} on average.",
+    "heap": "The heap is nearly full: {{value}} on average.",
+    "gc": "Garbage collection takes {{value}} of the time.",
+    "dbPending": "Requests waited for a database connection, up to {{value}} at once.",
+    "restarts": "The application restarted. Restarts: {{value}}."
+  },
+  "chart": {
+    "latency": "Response time",
+    "requests": "Requests",
+    "errors": "Share of server errors",
+    "cpu": "CPU",
+    "heap": "Heap",
+    "gc": "Time in garbage collection",
+    "threads": "Threads",
+    "db": "Database connections"
+  },
+  "series": {
+    "latencyAvg": "Average",
+    "latencyP95": "95th percentile",
+    "requestRate": "Requests",
+    "errorRate": "Errors",
+    "cpu": "CPU",
+    "heap": "Heap",
+    "gcShare": "GC",
+    "threads": "Threads",
+    "dbActive": "Connections"
+  },
+  "endpoints": {
+    "title": "Endpoints by total response time",
+    "endpoint": "Endpoint",
+    "requests": "Requests",
+    "errors": "Errors",
+    "average": "Average",
+    "max": "Slowest",
+    "share": "Share of time",
+    "other": "All others"
+  }
+}

@@ -1,12 +1,18 @@
 package com.nominori.helpdesk.telemetry.live
 
 import com.nominori.helpdesk.telemetry.dto.LogLine
+import java.io.IOException
 import java.io.InputStream
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import java.net.http.HttpTimeoutException
 import java.time.Duration
+import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledExecutorService
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** HTTP status other than success from the watched application. */
 class AppHttpException(val status: Int) : RuntimeException("HTTP $status")
@@ -39,12 +45,15 @@ class AppClient(private val authorization: String?, private val http: HttpClient
             .apply { range?.let { header("Range", it) } }
             .build()
         val res = http.send(req, HttpResponse.BodyHandlers.ofInputStream())
-        val body = res.body().use { it.readAtMost(maxBytes) }
+        val body = res.body().readBefore(maxBytes)
         return Triple(res.statusCode(), body, res.headers().firstValue("Content-Range").orElse(null))
     }
 
     companion object {
         private val TIMEOUT = Duration.ofSeconds(5)
+        private val BODY_TIMEOUT = Duration.ofSeconds(5)
+        private val watchdog: ScheduledExecutorService =
+            Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "telemetry-watchdog").apply { isDaemon = true } }
         private val shared: HttpClient = HttpClient.newBuilder().connectTimeout(TIMEOUT)
             .followRedirects(HttpClient.Redirect.NEVER).build()
 
@@ -58,7 +67,18 @@ class AppClient(private val authorization: String?, private val http: HttpClient
         /** Whether [token] can be sent in a header: printable ASCII only. */
         fun validToken(token: String) = token.trim().all { it in ' '..'~' }
 
-        private fun InputStream.readAtMost(max: Int): ByteArray = readNBytes(max)
+        /** Reads at most [max] bytes. The request timeout ends with the headers, so a stalling body needs its own. */
+        private fun InputStream.readBefore(max: Int): ByteArray {
+            val expired = AtomicBoolean()
+            val deadline = watchdog.schedule({ expired.set(true); close() }, BODY_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS)
+            try {
+                return use { it.readNBytes(max) }
+            } catch (e: IOException) {
+                throw if (expired.get()) HttpTimeoutException("Response body timed out") else e
+            } finally {
+                deadline.cancel(false)
+            }
+        }
     }
 }
 

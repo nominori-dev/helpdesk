@@ -18,6 +18,7 @@ Status values: Proposed → Accepted → (Deprecated | Superseded by ADR-NNNN).
 | [0009](0009-web-ssh-browser-keys.md) | Web SSH with browser-held keys | Deprecated |
 | [0010](0010-background-app-monitoring.md) | Background monitoring of applications | Proposed |
 | [0011](0011-mcp-agent-access.md) | AI agent access over MCP with per-user scoped tokens | Proposed |
+| [0014](0014-performance-measurements.md) | Performance measurements and reports | Proposed |
 
 Milestone plan that applies these decisions: [milestone 1](../project/milestone-1-frontend-preparation.md).
 

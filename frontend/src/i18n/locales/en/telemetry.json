@@ -31,7 +31,7 @@
     "emptyTitle": "No telemetry sources yet",
     "emptyDescription": "Add a Spring Boot application, a Prometheus endpoint or an OpenTelemetry log stream.",
     "deleteTitle": "Delete {{name}}?",
-    "deleteDescription": "Its dashboard layout is removed. Open live sessions end."
+    "deleteDescription": "Its dashboard layout is removed. Open live sessions end. Saved performance reports of this application are deleted too."
   },
   "token": {
     "title": "Viewer token for {{name}}",

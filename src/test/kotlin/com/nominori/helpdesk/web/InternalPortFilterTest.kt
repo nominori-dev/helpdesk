@@ -22,6 +22,7 @@ class InternalPortFilterTest {
         val (res, chain) = run(InternalPortFilter(8081), "/internal/api/projects", 8080)
         assertEquals(404, res.status)
         assertNull(chain.request)
+        assertNull(run(InternalPortFilter(8081), "/prometheus/targets", 8080).second.request)
     }
 
     @Test

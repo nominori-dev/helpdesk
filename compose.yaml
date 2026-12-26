@@ -50,12 +50,15 @@ services:
       HELPDESK_ADMIN_PASSWORD: ${HELPDESK_ADMIN_PASSWORD:?set in .env}
       HELPDESK_PUBLIC_URL: ${HELPDESK_PUBLIC_URL:-}
       HELPDESK_MCP_BASE_URL: ${HELPDESK_MCP_BASE_URL:-}
+      # Optional performance measuring, off while empty (docs/guide/performance.md)
+      HELPDESK_PROMETHEUS_URL: ${HELPDESK_PROMETHEUS_URL:-}
+      HELPDESK_PROMETHEUS_TOKEN: ${HELPDESK_PROMETHEUS_TOKEN:-}
       TZ: ${TZ:-UTC}
     # Public API (/api/v1) only. Put a TLS reverse proxy in front of it. The internal API (8081) stays on the
     # compose network for the frontend; health (8082) stays inside the container.
     ports:
       - "${HELPDESK_PUBLIC_BIND:-8080}:8080"
-    networks: [data, app]
+    networks: [data, app, performance]
     logging: *logging
 
   frontend:
@@ -76,10 +79,55 @@ services:
     networks: [app]
     logging: *logging
 
+  # Optional: stores performance measurements. Started only with COMPOSE_PROFILES=performance in .env. It has no login,
+  # so it is not published and shares a network only with the backend.
+  prometheus:
+    image: prom/prometheus:v3.13.7
+    profiles: [performance]
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${HELPDESK_PROMETHEUS_RETENTION:-90d}
+      - --storage.tsdb.retention.size=${HELPDESK_PROMETHEUS_MAX_SIZE:-10GB}
+    configs:
+      - source: prometheus
+        target: /etc/prometheus/prometheus.yml
+    volumes:
+      - prometheus-data:/prometheus
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    networks: [performance]
+    logging: *logging
+
+configs:
+  # Prometheus reads the figures from Helpdesk, which holds the application tokens.
+  prometheus:
+    content: |
+      global:
+        scrape_interval: 15s
+        scrape_timeout: 14s
+      scrape_configs:
+        - job_name: helpdesk
+          authorization:
+            credentials: '${HELPDESK_PROMETHEUS_TOKEN:-}'
+          http_sd_configs:
+            - url: http://backend:8081/prometheus/targets
+              refresh_interval: 15s
+              authorization:
+                credentials: '${HELPDESK_PROMETHEUS_TOKEN:-}'
+
 networks:
   data: {}
   app: {}
+  performance: {}
 
 volumes:
   mysql-data:
     name: ${HELPDESK_DB_VOLUME:-helpdesk-mysql}
+  prometheus-data:
+    name: ${HELPDESK_PROMETHEUS_VOLUME:-helpdesk-prometheus}
