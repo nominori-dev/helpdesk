@@ -38,7 +38,7 @@ internal object BuiltInLayouts {
             "FOCUS", "Focus", "Roomy and quiet: only reports and the board, one column to read.",
             LayoutSpec(
                 shell = ShellSpec(density = Density.SPACIOUS, corners = Corners.SOFT),
-                pages = PagesSpec(hidden = listOf(PageId.PROJECTS, PageId.CONNECTIONS, PageId.TELEMETRY, PageId.SSH, PageId.USERS)),
+                pages = PagesSpec(hidden = listOf(PageId.PROJECTS, PageId.CONNECTIONS, PageId.PLUGINS, PageId.TELEMETRY, PageId.SSH, PageId.USERS)),
                 reports = ReportsSpec(view = ReportsView.CARDS, hidden = listOf(ReportColumn.STATUS)),
                 board = BoardSpec(view = BoardView.ROWS, hiddenFields = listOf(CardField.STATUS)),
                 report = ReportDetailSpec(sidebarPosition = SidebarPosition.BELOW, hidden = listOf(ReportBlock.METADATA)),

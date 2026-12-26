@@ -13,6 +13,9 @@ object InternalApi {
     const val PREFIX = "/internal/api"
     const val PUBLIC_PREFIX = "/api"
 
+    /** Plugin API (ADR-0013): below the public prefix, but for installed plugins with their own token. */
+    const val PLUGIN_PREFIX = "$PUBLIC_PREFIX/plugin"
+
     /**
      * Agent endpoints (ADR-0011: MCP and its OAuth server). Users reach them where they reach the admin frontend,
      * so they are served with the internal API, never on the public port.

@@ -5,6 +5,7 @@
     "board": "Tablica",
     "projects": "Projekty",
     "connections": "Połączenia",
+    "plugins": "Wtyczki",
     "telemetry": "Telemetria",
     "ssh": "SSH",
     "users": "Użytkownicy",
@@ -64,7 +65,8 @@
   "source": {
     "API": "API",
     "MANUAL": "Ręcznie",
-    "AGENT": "Agent AI"
+    "AGENT": "Agent AI",
+    "PLUGIN": "Wtyczka"
   },
   "state": {
     "error": "Coś poszło nie tak",
@@ -110,7 +112,8 @@
   "connectionType": {
     "GITHUB": "GitHub",
     "GITLAB": "GitLab",
-    "CUSTOM_HTTP": "Własny HTTP"
+    "CUSTOM_HTTP": "Własny HTTP",
+    "PLUGIN": "Wtyczka"
   },
   "execStatus": {
     "SUCCESS": "Sukces",

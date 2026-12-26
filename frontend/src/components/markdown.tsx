@@ -3,7 +3,7 @@ import remarkGfm from 'remark-gfm'
 import { cn } from '@/lib/utils'
 
 /** Renders trusted-shape Markdown (the pipeline summary). Raw HTML is not rendered. */
-export function Markdown({ children, className }: { children: string; className?: string }) {
+export function Markdown({ children, className, images = true }: { children: string; className?: string; /** False: nothing is loaded from other servers. */ images?: boolean }) {
   return (
     <div
       className={cn(
@@ -18,7 +18,7 @@ export function Markdown({ children, className }: { children: string; className?
         className,
       )}
     >
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ a: (props) => <a {...props} target="_blank" rel="noreferrer" /> }}>
+      <ReactMarkdown disallowedElements={images ? undefined : ['img']} remarkPlugins={[remarkGfm]} components={{ a: (props) => <a {...props} target="_blank" rel="noreferrer" /> }}>
         {children}
       </ReactMarkdown>
     </div>

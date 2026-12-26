@@ -11,4 +11,10 @@ export interface ConnectionTestRequest {
   type: ConnectionTestRequestType;
   /** @nullable */
   values?: ConnectionTestRequestValues;
+  /**
+     * @minLength 0
+     * @maxLength 100
+     * @nullable
+     */
+  pluginType?: string | null;
 }

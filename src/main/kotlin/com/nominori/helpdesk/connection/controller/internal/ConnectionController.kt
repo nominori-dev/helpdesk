@@ -30,6 +30,8 @@ data class ConnectionCreateRequest(
     @field:NotNull val type: ConnectionType?,
     @field:Size(max = 255) val description: String? = null,
     val values: Map<String, String>? = null,
+    /** Required when [type] is PLUGIN. */
+    @field:Size(max = 100) val pluginType: String? = null,
 )
 
 /** Changes a connection; its type is fixed. A blank secret value keeps the stored secret. */
@@ -44,6 +46,7 @@ data class ConnectionTestRequest(
     val id: Long? = null,
     @field:NotNull val type: ConnectionType?,
     val values: Map<String, String>? = null,
+    @field:Size(max = 100) val pluginType: String? = null,
 )
 
 /**
@@ -60,7 +63,10 @@ class ConnectionController(private val connections: ConnectionService) {
     fun types(): List<ConnectionTypeDto> = connections.types()
 
     @GetMapping("/connections")
-    fun list(@RequestParam(required = false) type: ConnectionType?): List<ConnectionDto> = connections.list(type)
+    fun list(
+        @RequestParam(required = false) type: ConnectionType?,
+        @RequestParam(required = false) pluginType: String?,
+    ): List<ConnectionDto> = connections.list(type, pluginType)
 
     @GetMapping("/connections/{id}")
     fun get(@PathVariable id: Long): ConnectionDto = find(id)
@@ -68,7 +74,7 @@ class ConnectionController(private val connections: ConnectionService) {
     @PostMapping("/connections")
     @ResponseStatus(HttpStatus.CREATED)
     fun create(@Valid @RequestBody req: ConnectionCreateRequest): ConnectionDto =
-        connections.save(ConnectionSaveRequest(null, req.name!!, req.type!!, req.description, req.values.orEmpty()))
+        connections.save(ConnectionSaveRequest(null, req.name!!, req.type!!, req.description, req.values.orEmpty(), req.pluginType))
 
     @PutMapping("/connections/{id}")
     fun update(@PathVariable id: Long, @Valid @RequestBody req: ConnectionUpdateRequest): ConnectionDto =
@@ -85,7 +91,7 @@ class ConnectionController(private val connections: ConnectionService) {
     @PostMapping("/connections/test")
     fun test(@Valid @RequestBody req: ConnectionTestRequest): ActionResult {
         req.id?.let(::find)
-        return connections.test(req.id, req.type!!, req.values.orEmpty())
+        return connections.test(req.id, req.type!!, req.values.orEmpty(), req.pluginType)
     }
 
     private fun find(id: Long): ConnectionDto = connections.get(id) ?: throw NoSuchElementException("Connection not found")

@@ -5,12 +5,16 @@ import com.nominori.helpdesk.connection.service.ConfigCodec
 import com.nominori.helpdesk.connection.service.ConnectionService
 import com.nominori.helpdesk.pipeline.action.ActionContext
 import com.nominori.helpdesk.pipeline.action.ActionRegistry
+import com.nominori.helpdesk.pipeline.action.Templates
 import com.nominori.helpdesk.pipeline.dto.PipelineProgressDto
 import com.nominori.helpdesk.pipeline.event.IssueLinkedEvent
 import com.nominori.helpdesk.pipeline.dto.ProgressKind
 import com.nominori.helpdesk.pipeline.model.ExecStatus
 import com.nominori.helpdesk.pipeline.model.PipelineStep
+import com.nominori.helpdesk.pipeline.extension.PluginStepGateway
+import com.nominori.helpdesk.pipeline.extension.PluginStepRun
 import com.nominori.helpdesk.pipeline.model.StepExecution
+import com.nominori.helpdesk.pipeline.model.StepType
 import com.nominori.helpdesk.pipeline.repository.PipelineStepRepository
 import com.nominori.helpdesk.pipeline.repository.StepExecutionRepository
 import com.nominori.helpdesk.report.dto.ReportDetailDto
@@ -23,6 +27,7 @@ import org.springframework.context.ApplicationEventPublisher
 import org.springframework.modulith.events.ApplicationModuleListener
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Propagation
+import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
@@ -50,6 +55,7 @@ class PipelineRunner(
     private val props: PipelineProperties,
     private val progress: PipelineProgressBroadcaster,
     private val publisher: ApplicationEventPublisher,
+    private val plugins: PluginStepGateway,
 ) {
     private val log = LoggerFactory.getLogger(javaClass)
 
@@ -76,9 +82,31 @@ class PipelineRunner(
 
     /** Runs one action attempt: resolves the step's connection and executes the handler. Never throws. */
     fun runAction(step: PipelineStep, ctx: ActionContext): ActionResult = runCatching {
-        val connectionId = step.connectionId ?: error("No connection selected for this step")
-        actions.handler(step.type).execute(ctx, connections.resolve(connectionId), codec.decode(step.config))
+        if (step.type == StepType.PLUGIN) {
+            runPluginAction(step, ctx)
+        } else {
+            val connectionId = step.connectionId ?: error("No connection selected for this step")
+            actions.handler(step.type).execute(ctx, connections.resolve(connectionId), codec.decode(step.config))
+        }
     }.getOrElse { ActionResult(false, "${it.javaClass.simpleName}: ${it.message}") }
+
+    private fun runPluginAction(step: PipelineStep, ctx: ActionContext): ActionResult {
+        val test = step.id == null
+        return plugins.execute(
+            step.pluginType ?: error("Unknown plugin action"),
+            PluginStepRun(
+                projectId = ctx.projectId ?: error("No project"),
+                idempotencyKey = if (test) "test-${UUID.randomUUID()}" else "report-${ctx.vars["report.id"]}-step-${step.id}",
+                test = test,
+                vars = ctx.vars.toMap(),
+                connection = step.connectionId?.let(connections::resolve),
+                config = codec.decode(step.config).mapValues { Templates.render(it.value, ctx.vars) },
+            ),
+        )
+    }
+
+    /** Name of the step's action; for plugin actions the name the plugin gives it. */
+    fun label(step: PipelineStep): String = step.pluginType?.let { plugins.stepType(it)?.label ?: it } ?: step.type.label
 
     /** Runs the pipeline; runs of the same report are serialised so the idempotency check cannot race. */
     fun execute(reportId: Long) = withReportLock(reportId) { run(reportId) }
@@ -87,7 +115,7 @@ class PipelineRunner(
         val report = reports.detail(reportId) ?: return
         reports.updateStatus(reportId, ReportStatus.PROCESSING)
         progress.publish(PipelineProgressDto(ProgressKind.RUN_STARTED, reportId, ReportStatus.PROCESSING))
-        val ctx = ActionContext(varsFor(report))
+        val ctx = ActionContext(varsFor(report), report.project.id)
         // Latest SUCCESS per step: those steps are done for this report and must not run again.
         val succeeded = executions.findByReportIdOrderByStartedAtAsc(reportId)
             .filter { it.status == ExecStatus.SUCCESS && it.stepId != null }
@@ -161,17 +189,19 @@ class PipelineRunner(
         }.onFailure { log.warn("Could not record the issue link of report {} (step {})", reportId, step.id, it) }
     }
 
-    private fun urlVar(step: PipelineStep) = "steps.${step.type.name.lowercase()}.url"
+    /** `steps.github.url`; for a plugin action `steps.<plugin>.<step>.url`. */
+    private fun urlVar(step: PipelineStep) = "steps.${step.pluginType?.replace('/', '.') ?: step.type.name.lowercase()}.url"
 
     private fun record(report: ReportDetailDto, step: PipelineStep, status: ExecStatus, message: String, url: String?) {
-        executions.save(StepExecution(report.id, step.id, step.type, status, resultUrl = url, message = message.take(2000)))
+        val label = step.pluginType?.let { label(step) }
+        executions.save(StepExecution(report.id, step.id, step.type, status, resultUrl = url, message = message.take(2000), stepLabel = label))
         stepProgress(report.id, step, status, url)
     }
 
     private fun stepProgress(reportId: Long, step: PipelineStep, status: ExecStatus, url: String?) =
         progress.publish(
             PipelineProgressDto(
-                ProgressKind.STEP, reportId, ReportStatus.PROCESSING, step.id, step.type, step.type.label, status, url,
+                ProgressKind.STEP, reportId, ReportStatus.PROCESSING, step.id, step.type, label(step), status, url,
             )
         )
 

@@ -34,21 +34,38 @@ export default defineConfig({
             { text: 'Live telemetry', link: '/guide/telemetry' },
             { text: 'AI agents (MCP)', link: '/guide/ai-agents' },
             { text: 'Layouts', link: '/guide/layouts' },
+            { text: 'Plugins', link: '/guide/plugins' },
             { text: 'Web SSH (deprecated)', link: '/guide/ssh' },
             { text: 'Deployment', link: '/guide/deployment' },
           ],
         },
-        { text: 'Reference', items: [{ text: 'Public API', link: '/reference/api' }] },
+        {
+          text: 'Reference',
+          items: [
+            { text: 'Public API', link: '/reference/api' },
+            { text: 'Plugin API', link: '/reference/plugin-api' },
+            { text: 'Plugin UI components', link: '/reference/plugin-ui' },
+          ],
+        },
       ],
       '/reference/': [
-        { text: 'Reference', items: [{ text: 'Public API', link: '/reference/api' }] },
+        {
+          text: 'Reference',
+          items: [
+            { text: 'Public API', link: '/reference/api' },
+            { text: 'Plugin API', link: '/reference/plugin-api' },
+            { text: 'Plugin UI components', link: '/reference/plugin-ui' },
+          ],
+        },
         { text: 'Guide', items: [{ text: 'Sending reports', link: '/guide/sending-reports' }] },
+        { text: 'Development', items: [{ text: 'Building plugins', link: '/development/plugins' }] },
       ],
       '/development/': [
         {
           text: 'Development',
           items: [
             { text: 'Local setup', link: '/development/' },
+            { text: 'Building plugins', link: '/development/plugins' },
             { text: 'Releasing', link: '/development/releasing' },
             { text: 'Documentation', link: '/development/documentation' },
             { text: 'Frontend design spec', link: '/development/frontend-design' },
@@ -88,6 +105,7 @@ export default defineConfig({
             { text: '0010 Background monitoring', link: '/adr/0010-background-app-monitoring' },
             { text: '0011 AI agents over MCP', link: '/adr/0011-mcp-agent-access' },
             { text: '0012 UI layouts', link: '/adr/0012-ui-layouts' },
+            { text: '0013 Plugins', link: '/adr/0013-plugins' },
           ],
         },
       ],

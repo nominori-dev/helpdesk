@@ -10,6 +10,7 @@ export const PagesSpecOrderItem = {
   BOARD: 'BOARD',
   PROJECTS: 'PROJECTS',
   CONNECTIONS: 'CONNECTIONS',
+  PLUGINS: 'PLUGINS',
   TELEMETRY: 'TELEMETRY',
   SSH: 'SSH',
   USERS: 'USERS',

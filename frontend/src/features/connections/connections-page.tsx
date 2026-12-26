@@ -7,20 +7,27 @@ import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useConnectionList, useConnectionTypes } from '@/lib/api/generated/connection/connection'
-import type { ConnectionDto, ConnectionTypeDto } from '@/lib/api/generated/model'
+import type { ConnectionDto } from '@/lib/api/generated/model'
 import { listItem, spring } from '@/lib/motion'
 import { ConnectionSheet } from './connection-sheet'
-import { TYPE_ICON } from './type-icon'
+import { TYPE_ICON, typeId } from './type-icon'
 
 export function ConnectionsPage() {
   const { t } = useTranslation(['connections', 'common'])
   const connections = useConnectionList()
   const types = useConnectionTypes()
-  const [sheet, setSheet] = useState<{ open: boolean; connection: ConnectionDto | null; type?: ConnectionTypeDto['type'] }>({ open: false, connection: null })
+  const [sheet, setSheet] = useState<{ open: boolean; connection: ConnectionDto | null; type?: string }>({ open: false, connection: null })
 
   const list = connections.data ?? []
   const typeList = types.data ?? []
-  const openNew = (type?: ConnectionTypeDto['type']) => setSheet({ open: true, connection: null, type })
+  const openNew = (type?: string) => setSheet({ open: true, connection: null, type })
+
+  // connections of a disabled plugin stay reachable, although no new ones can be made
+  const groups = [
+    ...typeList.map((x) => ({ id: typeId(x), type: x.type, label: x.pluginType ? x.label : t(`common:connectionType.${x.type}`), plugin: x.pluginName, canAdd: true })),
+    ...[...new Set(list.filter((c) => c.pluginType && !typeList.some((x) => typeId(x) === typeId(c))).map(typeId))]
+      .map((id) => ({ id, type: 'PLUGIN' as const, label: id, plugin: undefined, canAdd: false })),
+  ]
 
   return (
     <>
@@ -42,20 +49,23 @@ export function ConnectionsPage() {
         <EmptyState icon={Plug} title={t('connections:emptyTitle')} description={t('connections:emptyDescription')} action={<Button size="sm" variant="outline" onClick={() => openNew()}><Plus />{t('connections:create')}</Button>} />
       ) : (
         <div className="grid gap-8">
-          {typeList.map((type) => {
-            const items = list.filter((c) => c.type === type.type).sort((a, b) => a.name.localeCompare(b.name))
+          {groups.map((group) => {
+            const items = list.filter((c) => typeId(c) === group.id).sort((a, b) => a.name.localeCompare(b.name))
             return (
-              <section key={type.type}>
+              <section key={group.id}>
                 <div className="mb-2 flex items-center justify-between">
                   <h2 className="flex items-center gap-2 text-[13px] font-medium">
-                    {TYPE_ICON[type.type]}
-                    {t(`common:connectionType.${type.type}`)}
+                    {TYPE_ICON[group.type]}
+                    {group.label}
+                    {group.plugin && <span className="font-normal text-muted-foreground">{group.plugin}</span>}
                     <span className="text-muted-foreground tabular-nums">{items.length}</span>
                   </h2>
-                  <Button variant="ghost" size="xs" onClick={() => openNew(type.type)}>
-                    <Plus />
-                    {t('connections:add')}
-                  </Button>
+                  {group.canAdd && (
+                    <Button variant="ghost" size="xs" onClick={() => openNew(group.id)}>
+                      <Plus />
+                      {t('connections:add')}
+                    </Button>
+                  )}
                 </div>
                 {items.length === 0 ? (
                   <p className="rounded-xl border border-dashed px-4 py-5 text-center text-[13px] text-muted-foreground">{t('connections:noneOfType')}</p>

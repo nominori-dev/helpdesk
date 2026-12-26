@@ -13,6 +13,7 @@ import com.nominori.helpdesk.report.dto.ReportRow
 import com.nominori.helpdesk.report.dto.toDetail
 import com.nominori.helpdesk.report.dto.toRow
 import com.nominori.helpdesk.report.event.ReportAttachedEvent
+import com.nominori.helpdesk.report.event.ReportCreatedEvent
 import com.nominori.helpdesk.report.event.ReportDeletingEvent
 import com.nominori.helpdesk.report.event.ReportWorkflowChangedEvent
 import com.nominori.helpdesk.report.model.BugReport
@@ -71,12 +72,13 @@ class ReportServiceImpl(
         )
         report.summaryMarkdown = summaries.generate(report.toSummaryInput())
         reports.save(report)
+        publisher.publishEvent(ReportCreatedEvent(report.id!!))
         if (!target.isDefault) publisher.publishEvent(ReportAttachedEvent(report.id!!))
         return ReportAccepted(report.id!!, target.name, report.status)
     }
 
     @Transactional
-    override fun createManual(req: CreateIssueRequest, agent: String?): ReportAccepted {
+    override fun createManual(req: CreateIssueRequest, agent: String?, plugin: String?): ReportAccepted {
         val title = req.title.clean().trim()
         require(title.isNotEmpty()) { "Title is required" }
         require(title.length <= 300) { "Title is too long (max 300)" }
@@ -91,11 +93,16 @@ class ReportServiceImpl(
             os = req.os?.trim()?.ifEmpty { null },
             reproSteps = req.reproSteps?.trim()?.ifEmpty { null },
             status = if (run) ReportStatus.NEW else ReportStatus.MANUAL,
-            source = if (agent != null) ReportSource.AGENT else ReportSource.MANUAL,
-            createdByAgent = agent?.take(250),
+            source = when {
+                agent != null -> ReportSource.AGENT
+                plugin != null -> ReportSource.PLUGIN
+                else -> ReportSource.MANUAL
+            },
+            createdByAgent = (agent ?: plugin)?.take(250),
         )
         report.summaryMarkdown = summaries.generate(report.toSummaryInput())
         reports.save(report)
+        publisher.publishEvent(ReportCreatedEvent(report.id!!))
         if (run) publisher.publishEvent(ReportAttachedEvent(report.id!!))
         return ReportAccepted(report.id!!, target.name, report.status)
     }

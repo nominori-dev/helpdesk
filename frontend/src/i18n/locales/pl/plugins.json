@@ -1,0 +1,79 @@
+{
+  "title": "Wtyczki",
+  "description": "Usługi, które dodają połączenia, akcje potoku i części tego interfejsu. Wtyczka dostaje tylko te uprawnienia i projekty, które zatwierdzisz.",
+  "install": "Zainstaluj wtyczkę",
+  "installed": "Wtyczka zainstalowana",
+  "emptyTitle": "Nie ma jeszcze wtyczek",
+  "emptyDescription": "Wtyczka to usługa uruchomiona przez Ciebie lub kogoś innego. Zainstaluj ją, podając jej adres.",
+  "url": "Adres",
+  "urlDescription": "Helpdesk zapyta wtyczkę pod tym adresem, co dodaje i czego potrzebuje. Nic nie zostanie zainstalowane bez Twojej zgody.",
+  "disabled": "Wyłączona",
+  "enabled": "{{name}} włączona",
+  "allProjects": "Wszystkie projekty",
+  "changeProjects": "Zmień projekty",
+  "projectsDescription": "Gdzie działa {{name}}: jej akcje, widoki i zgłoszenia, do których ma dostęp.",
+  "lastError": "Ostatnie wywołanie nie powiodło się {{when}}:",
+  "update": {
+    "action": "Sprawdź aktualizację",
+    "title": "Zaktualizuj {{name}}",
+    "confirm": "Zatwierdź i zaktualizuj",
+    "done": "Wtyczka zaktualizowana"
+  },
+  "review": {
+    "action": "Sprawdź",
+    "description": "Zanim zatwierdzisz, sprawdź, o co prosi ta wtyczka.",
+    "confirm": "Zatwierdź i zainstaluj",
+    "can": "Będzie mogła",
+    "adds": "Dodaje",
+    "nothing": "Nic: nie prosi o dostęp",
+    "events": "Dowiadywać się o nowych zgłoszeniach i zmianach statusu",
+    "stepData": "Otrzymywać zgłoszenia wysyłane przez potok, z zamienionymi danymi osobowymi",
+    "uiData": "Widzieć, kto otwiera jej widoki oraz dla którego zgłoszenia lub projektu",
+    "connection": "Typ połączenia: {{label}}",
+    "step": "Akcja potoku: {{label}}",
+    "new": "nowe",
+    "warning": "Wtyczka działa poza Helpdeskiem. Instaluj ją tylko wtedy, gdy ufasz temu, kto ją prowadzi."
+  },
+  "permission": {
+    "projectsRead": "Czytać nazwy projektów",
+    "reportsRead": "Czytać zgłoszenia, z zamienionymi danymi osobowymi",
+    "reportsWrite": "Tworzyć zgłoszenia i zmieniać ich status"
+  },
+  "slot": {
+    "reportMain": "Strona zgłoszenia: {{title}}",
+    "reportSidebar": "Strona zgłoszenia, kolumna boczna: {{title}}",
+    "projectTab": "Karta projektu: {{title}}",
+    "page": "Strona: {{title}}"
+  },
+  "rotate": {
+    "title": "Nowe dane dostępowe dla {{name}}?",
+    "description": "Obecny token i sekret podpisu natychmiast przestaną działać. Wtyczka nie będzie działać, dopóki nie dostanie nowych.",
+    "confirm": "Nowe dane dostępowe"
+  },
+  "uninstall": {
+    "title": "Odinstalować {{name}}?",
+    "description": "Straci cały dostęp. Nie jest to możliwe, dopóki używają jej połączenia lub kroki potoku.",
+    "confirm": "Odinstaluj",
+    "done": "Odinstalowano {{name}}"
+  },
+  "credentials": {
+    "title": "Dane dostępowe dla {{name}}",
+    "description": "Wpisz teraz oba w ustawieniach wtyczki. Nie zostaną pokazane ponownie.",
+    "secret": "Sekret podpisu",
+    "secretHint": "Wtyczka sprawdza nim, czy wywołania pochodzą z tego Helpdesku.",
+    "copySecret": "Kopiuj sekret podpisu",
+    "token": "Token API",
+    "tokenHint": "Wtyczka wysyła go, gdy wywołuje Helpdesk.",
+    "copyToken": "Kopiuj token API"
+  },
+  "view": {
+    "failed": "{{plugin}} jest niedostępna",
+    "confirm": "Czy chcesz kontynuować?",
+    "from": "Z wtyczki {{plugin}}",
+    "notFound": "Ta strona nie istnieje"
+  },
+  "projects_one": "{{count}} projekt",
+  "projects_few": "{{count}} projekty",
+  "projects_many": "{{count}} projektów",
+  "projects_other": "{{count}} projektu"
+}

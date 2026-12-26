@@ -15,18 +15,23 @@ import { ApiError } from '@/lib/api/http'
 import { invalidateProjects, invalidateReports } from '@/lib/api/invalidate'
 import type { IssuedKeyDto } from '@/lib/api/generated/model'
 import { projectDelete, projectRotateKey, useProjectGet } from '@/lib/api/generated/project/project'
+import { PluginContent } from '@/features/plugins/plugin-panel'
+import { usePluginUi } from '@/features/plugins/use-plugin-ui'
 import { PipelineEditor } from './pipeline-editor'
 
-export type ProjectTab = 'pipeline' | 'settings'
+/** `pipeline`, `settings` or a plugin's tab as `<plugin>/<key>`. */
+export type ProjectTab = string
 
 export function ProjectPage({ id, tab }: { id: number; tab: ProjectTab }) {
-  const { t } = useTranslation(['projects', 'common'])
+  const { t } = useTranslation(['projects', 'common', 'plugins'])
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const project = useProjectGet(id)
   const [issued, setIssued] = useState<IssuedKeyDto | null>(null)
   const [confirm, setConfirm] = useState<'rotate' | 'delete' | null>(null)
   const p = project.data
+  const pluginTabs = usePluginUi('project.tab', id)
+  const pluginTab = pluginTabs.find((ui) => `${ui.plugin}/${ui.key}` === tab)
 
   if (project.isError) {
     const notFound = project.error instanceof ApiError && project.error.status === 404
@@ -65,12 +70,17 @@ export function ProjectPage({ id, tab }: { id: number; tab: ProjectTab }) {
       <UnderlineTabs
         value={tab}
         onChange={(next) => void navigate({ to: '/projects/$id', params: { id: String(id) }, search: { tab: next === 'pipeline' ? undefined : next }, replace: true })}
-        tabs={[{ value: 'pipeline', label: t('projects:tabs.pipeline') }, { value: 'settings', label: t('projects:tabs.settings') }]}
+        tabs={[{ value: 'pipeline', label: t('projects:tabs.pipeline') }, { value: 'settings', label: t('projects:tabs.settings') }, ...pluginTabs.map((ui) => ({ value: `${ui.plugin}/${ui.key}`, label: ui.title }))]}
       />
 
       {!p ? (
         <Skeleton className="h-48 rounded-xl" />
-      ) : tab === 'pipeline' ? (
+      ) : pluginTab ? (
+        <div key={tab} className="grid gap-4">
+          <PluginContent ui={pluginTab} projectId={p.id} />
+          <p className="text-xs text-muted-foreground">{t('plugins:view.from', { plugin: pluginTab.pluginName })}</p>
+        </div>
+      ) : tab !== 'settings' ? (
         p.isDefault ? (
           <div className="flex gap-3 rounded-xl border bg-muted/30 p-4 text-sm">
             <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" />

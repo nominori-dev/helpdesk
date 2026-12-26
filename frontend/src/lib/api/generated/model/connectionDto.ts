@@ -12,4 +12,6 @@ export interface ConnectionDto {
   description?: string | null;
   summary: string;
   values: ConnectionDtoValues;
+  /** @nullable */
+  pluginType?: string | null;
 }

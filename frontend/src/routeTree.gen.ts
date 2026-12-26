@@ -15,6 +15,7 @@ import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAuthorizeRouteImport } from './routes/_app/authorize'
 import { Route as AppBoardRouteImport } from './routes/_app/board'
 import { Route as AppConnectionsRouteImport } from './routes/_app/connections'
+import { Route as AppPluginsRouteImport } from './routes/_app/plugins'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppUsersRouteImport } from './routes/_app/users'
 import { Route as AppProjectsIndexRouteImport } from './routes/_app/projects/index'
@@ -25,6 +26,7 @@ import { Route as AppSshIndexRouteImport } from './routes/_app/ssh/index'
 import { Route as AppSshIdRouteImport } from './routes/_app/ssh/$id'
 import { Route as AppTelemetryIndexRouteImport } from './routes/_app/telemetry/index'
 import { Route as AppTelemetryIdRouteImport } from './routes/_app/telemetry/$id'
+import { Route as AppPluginPluginPageRouteImport } from './routes/_app/plugin/$plugin.$page'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -53,6 +55,11 @@ const AppBoardRoute = AppBoardRouteImport.update({
 const AppConnectionsRoute = AppConnectionsRouteImport.update({
   id: '/connections',
   path: '/connections',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPluginsRoute = AppPluginsRouteImport.update({
+  id: '/plugins',
+  path: '/plugins',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
@@ -105,6 +112,11 @@ const AppTelemetryIdRoute = AppTelemetryIdRouteImport.update({
   path: '/telemetry/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPluginPluginPageRoute = AppPluginPluginPageRouteImport.update({
+  id: '/plugin/$plugin/$page',
+  path: '/plugin/$plugin/$page',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -112,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/authorize': typeof AppAuthorizeRoute
   '/board': typeof AppBoardRoute
   '/connections': typeof AppConnectionsRoute
+  '/plugins': typeof AppPluginsRoute
   '/settings': typeof AppSettingsRoute
   '/users': typeof AppUsersRoute
   '/projects/$id': typeof AppProjectsIdRoute
@@ -122,12 +135,14 @@ export interface FileRoutesByFullPath {
   '/reports/': typeof AppReportsIndexRoute
   '/ssh/': typeof AppSshIndexRoute
   '/telemetry/': typeof AppTelemetryIndexRoute
+  '/plugin/$plugin/$page': typeof AppPluginPluginPageRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/authorize': typeof AppAuthorizeRoute
   '/board': typeof AppBoardRoute
   '/connections': typeof AppConnectionsRoute
+  '/plugins': typeof AppPluginsRoute
   '/settings': typeof AppSettingsRoute
   '/users': typeof AppUsersRoute
   '/': typeof AppIndexRoute
@@ -139,6 +154,7 @@ export interface FileRoutesByTo {
   '/reports': typeof AppReportsIndexRoute
   '/ssh': typeof AppSshIndexRoute
   '/telemetry': typeof AppTelemetryIndexRoute
+  '/plugin/$plugin/$page': typeof AppPluginPluginPageRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -147,6 +163,7 @@ export interface FileRoutesById {
   '/_app/authorize': typeof AppAuthorizeRoute
   '/_app/board': typeof AppBoardRoute
   '/_app/connections': typeof AppConnectionsRoute
+  '/_app/plugins': typeof AppPluginsRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/users': typeof AppUsersRoute
   '/_app/': typeof AppIndexRoute
@@ -158,6 +175,7 @@ export interface FileRoutesById {
   '/_app/reports/': typeof AppReportsIndexRoute
   '/_app/ssh/': typeof AppSshIndexRoute
   '/_app/telemetry/': typeof AppTelemetryIndexRoute
+  '/_app/plugin/$plugin/$page': typeof AppPluginPluginPageRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -167,6 +185,7 @@ export interface FileRouteTypes {
     | '/authorize'
     | '/board'
     | '/connections'
+    | '/plugins'
     | '/settings'
     | '/users'
     | '/projects/$id'
@@ -177,12 +196,14 @@ export interface FileRouteTypes {
     | '/reports/'
     | '/ssh/'
     | '/telemetry/'
+    | '/plugin/$plugin/$page'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
     | '/authorize'
     | '/board'
     | '/connections'
+    | '/plugins'
     | '/settings'
     | '/users'
     | '/'
@@ -194,6 +215,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/ssh'
     | '/telemetry'
+    | '/plugin/$plugin/$page'
   id:
     | '__root__'
     | '/_app'
@@ -201,6 +223,7 @@ export interface FileRouteTypes {
     | '/_app/authorize'
     | '/_app/board'
     | '/_app/connections'
+    | '/_app/plugins'
     | '/_app/settings'
     | '/_app/users'
     | '/_app/'
@@ -212,6 +235,7 @@ export interface FileRouteTypes {
     | '/_app/reports/'
     | '/_app/ssh/'
     | '/_app/telemetry/'
+    | '/_app/plugin/$plugin/$page'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -261,6 +285,13 @@ declare module '@tanstack/react-router' {
       path: '/connections'
       fullPath: '/connections'
       preLoaderRoute: typeof AppConnectionsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/plugins': {
+      id: '/_app/plugins'
+      path: '/plugins'
+      fullPath: '/plugins'
+      preLoaderRoute: typeof AppPluginsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/settings': {
@@ -333,6 +364,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTelemetryIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/plugin/$plugin/$page': {
+      id: '/_app/plugin/$plugin/$page'
+      path: '/plugin/$plugin/$page'
+      fullPath: '/plugin/$plugin/$page'
+      preLoaderRoute: typeof AppPluginPluginPageRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -340,6 +378,7 @@ interface AppRouteChildren {
   AppAuthorizeRoute: typeof AppAuthorizeRoute
   AppBoardRoute: typeof AppBoardRoute
   AppConnectionsRoute: typeof AppConnectionsRoute
+  AppPluginsRoute: typeof AppPluginsRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppUsersRoute: typeof AppUsersRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -351,12 +390,14 @@ interface AppRouteChildren {
   AppReportsIndexRoute: typeof AppReportsIndexRoute
   AppSshIndexRoute: typeof AppSshIndexRoute
   AppTelemetryIndexRoute: typeof AppTelemetryIndexRoute
+  AppPluginPluginPageRoute: typeof AppPluginPluginPageRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAuthorizeRoute: AppAuthorizeRoute,
   AppBoardRoute: AppBoardRoute,
   AppConnectionsRoute: AppConnectionsRoute,
+  AppPluginsRoute: AppPluginsRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppUsersRoute: AppUsersRoute,
   AppIndexRoute: AppIndexRoute,
@@ -368,6 +409,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppReportsIndexRoute: AppReportsIndexRoute,
   AppSshIndexRoute: AppSshIndexRoute,
   AppTelemetryIndexRoute: AppTelemetryIndexRoute,
+  AppPluginPluginPageRoute: AppPluginPluginPageRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

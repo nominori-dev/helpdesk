@@ -1,6 +1,6 @@
 package com.nominori.helpdesk.layout.dto
 
-enum class PageId { REPORTS, BOARD, PROJECTS, CONNECTIONS, TELEMETRY, SSH, USERS, SETTINGS }
+enum class PageId { REPORTS, BOARD, PROJECTS, CONNECTIONS, PLUGINS, TELEMETRY, SSH, USERS, SETTINGS }
 enum class NavPosition { TOP, SIDE, RAIL }
 enum class NavLabels { TEXT, ICON_TEXT }
 enum class ContentWidth { NORMAL, WIDE, FULL }

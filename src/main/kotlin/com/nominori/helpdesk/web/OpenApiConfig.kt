@@ -9,7 +9,10 @@ import org.springframework.boot.info.BuildProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
-/** Two OpenAPI groups (ADR-0002): `public` is the published contract, `internal` feeds the generated frontend client. */
+/**
+ * OpenAPI groups (ADR-0002): `public` and `plugin` (ADR-0013) are published contracts, `internal` feeds the generated
+ * frontend client.
+ */
 @Configuration
 class OpenApiConfig {
     /** Title and release version (from build-info; `dev` when started without a Gradle build). */
@@ -19,7 +22,11 @@ class OpenApiConfig {
 
     @Bean
     fun publicApi(): GroupedOpenApi = GroupedOpenApi.builder().group("public")
-        .pathsToMatch("${InternalApi.PUBLIC_PREFIX}/**").addOperationCustomizer(stableOperationIds).build()
+        .pathsToMatch("${InternalApi.PUBLIC_PREFIX}/**").pathsToExclude("${InternalApi.PLUGIN_PREFIX}/**").addOperationCustomizer(stableOperationIds).build()
+
+    @Bean
+    fun pluginApi(): GroupedOpenApi = GroupedOpenApi.builder().group("plugin")
+        .pathsToMatch("${InternalApi.PLUGIN_PREFIX}/**").addOperationCustomizer(stableOperationIds).build()
 
     @Bean
     fun internalApi(): GroupedOpenApi = GroupedOpenApi.builder().group("internal")

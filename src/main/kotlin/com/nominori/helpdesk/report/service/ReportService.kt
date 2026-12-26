@@ -25,9 +25,9 @@ interface ReportService {
 
     /**
      * Manually entered issue: by a person in the web UI, or by an AI agent over MCP when [agent] names it
-     * (with its user, e.g. "Claude Code (alice)").
+     * (with its user, e.g. "Claude Code (alice)"), or by the plugin named [plugin].
      */
-    fun createManual(req: CreateIssueRequest, agent: String? = null): ReportAccepted
+    fun createManual(req: CreateIssueRequest, agent: String? = null, plugin: String? = null): ReportAccepted
 
     fun recent(limit: Int = 500): List<ReportRow>
 

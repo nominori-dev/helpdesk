@@ -9,10 +9,16 @@ export interface StepWriteRequest {
   /** @nullable */
   type: StepWriteRequestType;
   /** @nullable */
-  connectionId: number | null;
+  connectionId?: number | null;
   values: StepWriteRequestValues;
   /** @nullable */
   minSeverity?: StepWriteRequestMinSeverity;
   stopOnFailure: boolean;
   enabled: boolean;
+  /**
+     * @minLength 0
+     * @maxLength 100
+     * @nullable
+     */
+  pluginType?: string | null;
 }

@@ -17,7 +17,10 @@ class ConfigCodec(private val json: JsonMapper, private val cipher: SecretCipher
     /** Values safe to show in the UI: secrets are blanked. */
     fun masked(fields: List<FieldSpec>, stored: String): Map<String, String> {
         val secrets = fields.filter { it.secret }.map { it.name }.toSet()
-        return json.readValue<Map<String, String>>(stored).mapValues { if (it.key in secrets) "" else it.value }
+        return json.readValue<Map<String, String>>(stored).mapValues {
+            // also blank values whose field was secret when they were stored, e.g. in an older version of a plugin
+            if (it.key in secrets || it.value.startsWith(SecretCipher.PREFIX)) "" else it.value
+        }
     }
 
     /** A blank secret keeps the previously stored value (secrets are write-only in the UI). */

@@ -51,7 +51,7 @@ data class ReportRow(
     val id: Long, val title: String, val project: String, val projectId: Long,
     val severity: Severity, val status: ReportStatus, val workflowStatus: WorkflowStatus,
     val source: ReportSource, val receivedAt: Instant,
-    /** The AI agent that created the report, with its user; null unless [source] is AGENT. */
+    /** The AI agent (with its user) or plugin that created the report; null unless [source] is AGENT or PLUGIN. */
     val createdByAgent: String? = null,
 )
 
@@ -72,7 +72,7 @@ data class ReportDetailDto(
     val workflowStatus: WorkflowStatus,
     val source: ReportSource,
     val summaryMarkdown: String?,
-    /** The AI agent that created the report, with its user; null unless [source] is AGENT. */
+    /** The AI agent (with its user) or plugin that created the report; null unless [source] is AGENT or PLUGIN. */
     val createdByAgent: String? = null,
 )
 

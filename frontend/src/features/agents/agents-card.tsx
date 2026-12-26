@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Bot, Check, Copy, KeyRound, Loader2, Plus, Trash2 } from 'lucide-react'
+import { Bot, KeyRound, Loader2, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { CopyLine } from '@/components/copy-line'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { FormField } from '@/components/form-field'
 import { Badge } from '@/components/ui/badge'
@@ -111,21 +112,6 @@ export function AgentsCard() {
         onConfirm={() => (revoking ? revoke.mutateAsync(revoking.id) : Promise.resolve())}
       />
     </section>
-  )
-}
-
-function CopyLine({ value, label }: { value: string; label: string }) {
-  const [copied, setCopied] = useState(false)
-  return (
-    <div className="flex w-full min-w-0 items-center gap-2 rounded-md border bg-background p-1 pl-3">
-      <code className="min-w-0 flex-1 overflow-x-auto font-mono text-xs whitespace-nowrap">{value}</code>
-      <Button
-        size="icon" variant="ghost" className="size-7 shrink-0" aria-label={label}
-        onClick={async () => { await navigator.clipboard.writeText(value); setCopied(true); window.setTimeout(() => setCopied(false), 1600) }}
-      >
-        {copied ? <Check /> : <Copy />}
-      </Button>
-    </div>
   )
 }
 

@@ -19,6 +19,7 @@ It has two parts, deployed together:
    get one for it.
 3. **Connections** → add GitHub, GitLab or custom HTTP credentials. They are encrypted at rest and never shown
    again.
+   [Plugins](plugins.md) add other systems.
 4. **Projects → Pipeline** → add steps that use those connections. *Test* sends a real request.
 5. [Send a report](sending-reports.md) from your app.
 

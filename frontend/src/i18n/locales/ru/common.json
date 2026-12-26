@@ -5,6 +5,7 @@
     "board": "Доска",
     "projects": "Проекты",
     "connections": "Подключения",
+    "plugins": "Плагины",
     "telemetry": "Телеметрия",
     "ssh": "SSH",
     "users": "Пользователи",
@@ -64,7 +65,8 @@
   "source": {
     "API": "API",
     "MANUAL": "Вручную",
-    "AGENT": "AI-агент"
+    "AGENT": "AI-агент",
+    "PLUGIN": "Плагин"
   },
   "state": {
     "error": "Что-то пошло не так",
@@ -110,7 +112,8 @@
   "connectionType": {
     "GITHUB": "GitHub",
     "GITLAB": "GitLab",
-    "CUSTOM_HTTP": "Свой HTTP"
+    "CUSTOM_HTTP": "Свой HTTP",
+    "PLUGIN": "Плагин"
   },
   "execStatus": {
     "SUCCESS": "Успешно",

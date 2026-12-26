@@ -20,6 +20,9 @@ enum class StepType(val label: String, val connectionType: ConnectionType) {
     GITHUB("GitHub issue", ConnectionType.GITHUB),
     GITLAB("GitLab issue", ConnectionType.GITLAB),
     CUSTOM_HTTP("Custom HTTP request", ConnectionType.CUSTOM_HTTP),
+
+    /** An action an installed plugin adds (ADR-0013); [PipelineStep.pluginType] says which one. */
+    PLUGIN("Plugin", ConnectionType.PLUGIN),
 }
 
 enum class ExecStatus { SUCCESS, FAILED, SKIPPED }
@@ -46,6 +49,9 @@ class PipelineStep(
     /** Connection to run against; a plain id so the pipeline slice does not depend on connection entities. */
     @Column(name = "connection_id")
     var connectionId: Long? = null,
+    /** `<plugin key>/<step key>` for [StepType.PLUGIN], else null. */
+    @Column(name = "plugin_type")
+    var pluginType: String? = null,
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null,
 )
@@ -69,6 +75,9 @@ class StepExecution(
     var resultUrl: String? = null,
     @Column(columnDefinition = "TEXT")
     var message: String? = null,
+    /** Name of the plugin step that ran; kept here so history stays readable without the plugin. */
+    @Column(name = "step_label")
+    var stepLabel: String? = null,
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     val id: Long? = null,
 )

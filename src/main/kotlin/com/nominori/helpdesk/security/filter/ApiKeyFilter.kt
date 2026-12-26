@@ -41,9 +41,15 @@ private class LimitedRequest(req: HttpServletRequest, private val limit: Long) :
     }
 }
 
+/**
+ * Authenticates machine clients by a key and limits their request bodies. The defaults are those of the report API;
+ * the plugin API (ADR-0013) reads another header and grants other authorities.
+ */
 class ApiKeyFilter(
     private val authenticator: ApiKeyAuthenticator,
     private val failures: AttemptLimiter = AttemptLimiter(maxFailures = 20, windowMillis = 60_000),
+    private val credential: (HttpServletRequest) -> String? = { it.getHeader("X-Api-Key") },
+    private val authorities: (Principal) -> List<String> = { listOf("ROLE_REPORTER") },
 ) : OncePerRequestFilter() {
 
     override fun doFilterInternal(req: HttpServletRequest, res: HttpServletResponse, chain: FilterChain) {
@@ -57,12 +63,12 @@ class ApiKeyFilter(
             res.sendError(429)
             return
         }
-        val key = req.getHeader("X-Api-Key")
+        val key = credential(req)
         val principal = key?.takeIf { it.isNotBlank() }?.let(authenticator::authenticate)
         if (principal == null) failures.recordFailure(client)
         if (principal != null) {
             SecurityContextHolder.getContext().authentication = UsernamePasswordAuthenticationToken(
-                principal, null, listOf(SimpleGrantedAuthority("ROLE_REPORTER"))
+                principal, null, authorities(principal).map(::SimpleGrantedAuthority)
             )
         }
         chain.doFilter(LimitedRequest(req, MAX_BODY_BYTES), res)

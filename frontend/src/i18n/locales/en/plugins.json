@@ -1,0 +1,77 @@
+{
+  "title": "Plugins",
+  "description": "Services that add connections, pipeline actions and parts of this UI. A plugin only gets the permissions and projects you approve.",
+  "install": "Install plugin",
+  "installed": "Plugin installed",
+  "emptyTitle": "No plugins yet",
+  "emptyDescription": "A plugin is a service that you or someone else runs. Install it with its address.",
+  "url": "Address",
+  "urlDescription": "Helpdesk asks the plugin at this address what it adds and needs. Nothing is installed before you approve it.",
+  "disabled": "Disabled",
+  "enabled": "{{name}} enabled",
+  "allProjects": "All projects",
+  "changeProjects": "Change projects",
+  "projectsDescription": "Where {{name}} works: its actions, its views and the reports it can reach.",
+  "lastError": "Last call failed {{when}}:",
+  "update": {
+    "action": "Check for update",
+    "title": "Update {{name}}",
+    "confirm": "Approve and update",
+    "done": "Plugin updated"
+  },
+  "review": {
+    "action": "Review",
+    "description": "Check what this plugin asks for before you approve it.",
+    "confirm": "Approve and install",
+    "can": "It will be able to",
+    "adds": "It adds",
+    "nothing": "Nothing: it asks for no access",
+    "events": "Hear about new reports and status changes",
+    "stepData": "Receive reports that a pipeline sends it, with personal data replaced",
+    "uiData": "See who opens its views, and for which report or project",
+    "connection": "Connection type: {{label}}",
+    "step": "Pipeline action: {{label}}",
+    "new": "new",
+    "warning": "The plugin runs outside Helpdesk. Install it only if you trust whoever runs it."
+  },
+  "permission": {
+    "projectsRead": "Read the names of projects",
+    "reportsRead": "Read reports, with personal data replaced",
+    "reportsWrite": "Create reports and change their status"
+  },
+  "slot": {
+    "reportMain": "Report page: {{title}}",
+    "reportSidebar": "Report page, side column: {{title}}",
+    "projectTab": "Project tab: {{title}}",
+    "page": "Page: {{title}}"
+  },
+  "rotate": {
+    "title": "New credentials for {{name}}?",
+    "description": "The current token and signing secret stop working at once. The plugin fails until it has the new ones.",
+    "confirm": "New credentials"
+  },
+  "uninstall": {
+    "title": "Uninstall {{name}}?",
+    "description": "It loses all access. Not possible while connections or pipeline steps use the plugin.",
+    "confirm": "Uninstall",
+    "done": "{{name}} uninstalled"
+  },
+  "credentials": {
+    "title": "Credentials for {{name}}",
+    "description": "Put both into the settings of the plugin now. They are not shown again.",
+    "secret": "Signing secret",
+    "secretHint": "The plugin checks with it that calls come from this Helpdesk.",
+    "copySecret": "Copy signing secret",
+    "token": "API token",
+    "tokenHint": "The plugin sends it when it calls Helpdesk.",
+    "copyToken": "Copy API token"
+  },
+  "view": {
+    "failed": "{{plugin}} is not available",
+    "confirm": "Do you want to continue?",
+    "from": "From the plugin {{plugin}}",
+    "notFound": "This page doesn't exist"
+  },
+  "projects_one": "{{count}} project",
+  "projects_other": "{{count}} projects"
+}
