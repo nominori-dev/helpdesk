@@ -10,7 +10,7 @@ A plugin is a service, run by you or someone else, that adds to Helpdesk:
 | Project tabs | **Projects** → a project |
 | Pages | The **More** menu and <kbd>⌘K</kbd> |
 
-Everything a plugin adds shows the plugin's name. To write one, see [Building plugins](../development/plugins.md).
+Everything a plugin adds shows the plugin's name. To write one, see [Building plugins](https://github.com/nominori-dev/helpdesk/blob/master/docs/development/plugins.md).
 
 ## Install
 
