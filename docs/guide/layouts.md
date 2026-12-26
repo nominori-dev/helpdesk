@@ -2,7 +2,7 @@
 
 A layout decides how the web UI is arranged: where the navigation is, which pages and columns come first, whether
 reports are a table or cards. Like the theme, it is saved to your account and used on every device you sign in on. It
-changes only what you see, never what you may do ([ADR-0012](../adr/0012-ui-layouts.md)).
+changes only what you see, never what you may do.
 
 ## Pick one
 
